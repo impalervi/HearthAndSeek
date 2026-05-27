@@ -55,15 +55,22 @@ them on first run. If stubs are missing, run
 
 ### Phase 1: Prepare for In-Game Dump
 
-1. Start from `main`. Determine the next minor version by bumping the patch
-   component of the current `## Version:` line in `HearthAndSeek.toc` (e.g.
-   `1.5.2` → `1.5.3`). Then:
-   - Create a release branch off `main`: `release/v<next>` (e.g.
-     `release/v1.5.3`).
-   - Off that release branch, create a feature branch named
+1. A scan ALWAYS runs on a feature branch off a release branch — never
+   directly on a release branch, and never off main. Before creating
+   anything, ask the user which release branch to target:
+
+   > "Is there an existing `release/*` branch you want this scan to land
+   > on, or should I cut a new one — and what version (e.g. `v2.0.3`)?"
+
+   Then:
+   - If an existing release branch was named, check it out.
+   - If a new release branch is needed, create it off `main` using
+     `release/v<version>` per the user's answer. Do NOT guess the next
+     version by bumping the TOC patch yourself; the user picks it.
+   - Off the chosen release branch, create a feature branch named
      `feature/update-item-database-<YYYY-MM-DD>` using today's date.
-   - Do NOT bump the version in the TOC or `Core/Constants.lua` yet; that
-     happens later, only if new items are actually found and merged.
+   - Do NOT bump the version in the TOC or `Core/Constants.lua` here;
+     that happens later, only if new items are actually found and merged.
 2. Enable DEV_MODE in `Core/Constants.lua`:
    ```lua
    NS.DEV_MODE = true
