@@ -53,6 +53,28 @@ On a fresh clone the cache dirs may not exist yet; the pipeline creates
 them on first run. If stubs are missing, run
 `scripts/init_cache_readmes.sh` to re-create them.
 
+### Item notes — READ AFTER EVERY SCAN
+
+`Tools/scraper/item_notes/` holds persistent Markdown notes about specific
+items (one Markdown file per topic, with a small YAML frontmatter block).
+This is durable memory across scans. See `Tools/scraper/item_notes/README.md`
+for the schema.
+
+- **Always read every `Tools/scraper/item_notes/*.md` with `status: open`
+  during a scan** and surface them to the user in the Phase 8 report, so
+  recurring decisions aren't re-litigated each week.
+- Notes with `action: exclude` are read automatically by
+  `parse_catalog_dump.py`: their `decorIDs` are filtered out of the catalog
+  at parse time AND pruned from `catalog_dump.json` if previously merged
+  (logged to `filtered_items.json` with the note's title). This is how we
+  permanently keep out items that can't ship — e.g. items whose 3D models
+  don't exist in our region. A fresh `/hs dump new` re-discovers them
+  in-game every time, but the parse step drops them on every run.
+- To add a new exclusion: create a note with `action: exclude` and the
+  `decorIDs`, then re-run `parse_catalog_dump.py --merge` (the self-heal
+  prune removes any already-merged copies). To un-exclude: set the note's
+  `status: resolved` (or delete it) and re-scan.
+
 ### Phase 1: Prepare for In-Game Dump
 
 1. A scan ALWAYS runs on a feature branch off a release branch — never
@@ -232,24 +254,43 @@ python categorize_new_items.py --annotate
 ```
 
 #### 5b: Aesthetic Themes
-New items are NOT in `visual_classifications.json` (that file comes from montage grid visual review of existing items). Instead, use `classify_new_aesthetics.py` which only processes items not already classified:
 
-1. List items needing aesthetic classification:
+**How aesthetics are actually assigned (important — don't reach for the
+keyword tool first).** `compute_item_themes.py` treats the two theme groups
+very differently:
+
+- **Culture themes** are algorithmic: housing.wowdb.com per-item tags
+  (weight 3.0) + community set voting + name patterns. New items get culture
+  themes automatically from the WoWDB scrape — no manual step needed.
+- **Aesthetic themes are visual-only.** Because `visual_classifications.json`
+  exists, `compute_item_themes.py` **strips ALL algorithmic (wowdb/name)
+  aesthetic assignments** and uses ONLY: (1) `visual_classifications.json`
+  and (2) manual annotations. So a new item that hasn't been visually
+  classified gets **zero aesthetic themes**, even though it has WoWDB style
+  tags. The WoWDB "style" tags do NOT drive aesthetics while a visual file
+  is present.
+
+**Therefore the correct way to give NEW items aesthetics is the visual
+montage workflow** (gold standard, ~77% accuracy):
 ```bash
-python classify_new_aesthetics.py
+python download_thumbnails.py                            # thumbnails for new items
+# Montage EXACTLY this scan's new items. parse_catalog_dump.py --merge writes
+# data/last_scan_new_ids.json (the new decorIDs); feed it to --ids-file.
+python build_montages.py --ids-file data/last_scan_new_ids.json --cols 4 --rows 5
+# Show the montage PNGs to a vision model (the agent can Read the images),
+# classify each item's aesthetic(s), and merge into
+# data/montages/visual_classifications.json
 ```
 
-2. Auto-classify high-confidence items first (confidence >= 0.8):
-```bash
-python classify_new_aesthetics.py --auto
-```
+> Do NOT use `--unthemed` for new items: it only includes items with NO
+> theme at all, but new items get CULTURE themes automatically from the
+> WoWDB scrape, so `--unthemed` would silently skip them and they'd end up
+> with zero aesthetics. Use `--ids-file` (the new batch) instead.
 
-3. If items remain at low confidence, classify interactively (shows suggestions, user picks):
-```bash
-python classify_new_aesthetics.py --classify
-```
-
-Results are saved to `data/manual_theme_annotations.json`. This file is additive — it never touches existing annotations or visual_classifications.json.
+`classify_new_aesthetics.py --auto` / `--classify` is only a **keyword
+stopgap** (~55% accuracy) that writes `manual_theme_annotations.json`. Prefer
+the visual workflow. Only use the keyword tool if the user explicitly wants a
+quick, lower-quality pass and doesn't want to run the montage classification.
 
 #### 5c: Regenerate
 After all theme assignment, recompute themes and regenerate the Lua data:
@@ -301,6 +342,41 @@ in-place) and regenerate the Lua with `output_catalog_lua.py`.
 See `docs/WOWHEAD_EXTRACTION.md` for the full design of why this is
 necessary and when to reach for it.
 
+### Phase 6c: Announce new items — What's New + changelog (REQUIRED when items were added)
+
+Whenever a scan actually adds new items to the catalog, you MUST surface
+them to users. This is not optional — a release that adds items without a
+"What's New" callout is incomplete. (If 0 items were merged, skip this.)
+
+1. **What's New callout** — add a new version block at the TOP of the
+   `WHATS_NEW` table in `UI/WhatsNew.lua` (newest first), and bump
+   `NS.ADDON_VERSION` in `Core/Constants.lua` to the release version so the
+   callout actually fires for upgrading users (the system compares
+   `lastSeenVersion` against `NS.ADDON_VERSION`, not the TOC). Standard
+   entry for a new-items release:
+   ```lua
+   {
+       version = "<release version>",
+       entries = {
+           {
+               text = "|cffffd200What's New|r\n\nAdded <N> new decor items that can be found under the Collections > Recently Added tab.",
+               anchorTo = "filterBar",
+               targetPoint = "BottomEdgeCenter",
+               alignment = "Center",
+           },
+       },
+   },
+   ```
+   Use plain ASCII `>` (not a Unicode arrow → / U+2192): WoW's default font
+   has no arrow glyph and renders it as a tofu square. Replace `<N>` with the
+   real new-item count. The `filterBar` anchor is registered in
+   `UI/CatalogFrame.lua`.
+2. **Changelog** — add `Changelogs/v<version>.txt` with a `New Items`
+   section (match the format of prior changelogs), e.g.
+   `Added <N> new decor items from patch <patch> (<total> total) ...`.
+3. Bump the TOC `## Version:` to the release version too, so TOC, changelog
+   and What's New all agree.
+
 ### Phase 7: Finalize
 
 1. Disable DEV_MODE in `Core/Constants.lua`:
@@ -343,9 +419,15 @@ After all other phases are complete, produce a report to the user containing:
    `parse_catalog_dump.py` now writes on every merge. If the file is empty
    or missing, say "No items were filtered".
 
-3. **Any issues or warnings encountered** — e.g. Wowhead rate-limit/Cloudflare
+3. **Open item notes** — read every `Tools/scraper/item_notes/*.md` with
+   `status: open` and summarise them for the user (title + why it matters +
+   affected decorIDs). This reminds the user of standing decisions (e.g.
+   items excluded for missing 3D models) and surfaces anything that needs
+   their verification this run.
+
+4. **Any issues or warnings encountered** — e.g. Wowhead rate-limit/Cloudflare
    blocks that prevented filling in drop rates / vendor costs / profession
    skills for some new items. Be explicit about what was left incomplete so
    the user can decide whether to re-run the enrichment later.
 
-4. Ask the user if they want to commit the changes.
+5. Ask the user if they want to commit the changes.

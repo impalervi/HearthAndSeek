@@ -2,3 +2,7 @@ requests>=2.31.0
 beautifulsoup4>=4.12.0
 lxml>=5.0.0
 Pillow>=10.0.0
+# Required: item_notes exclusions (action: exclude) are parsed from YAML
+# frontmatter. If PyYAML is missing, exclusions silently lapse and excluded
+# items (e.g. no-model placeholders) get re-added on the next scan.
+PyYAML>=6.0

@@ -43,6 +43,17 @@ NS.UI = NS.UI or {}
 local WHATS_NEW = {
     -- Newest version first. Each block = one addon release.
     {
+        version = "2.0.2",
+        entries = {
+            {
+                text = "|cffffd200What's New|r\n\nAdded 116 new decor items that can be found under the Collections > Recently Added tab.",
+                anchorTo = "collectionsBtn",
+                targetPoint = "BottomEdgeCenter",
+                alignment = "Left",
+            },
+        },
+    },
+    {
         version = "2.0.1",
         entries = {
             {

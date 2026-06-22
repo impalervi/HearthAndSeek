@@ -1,0 +1,4 @@
+v2.0.2
+
+New Items
+- Added 116 new decor items from patch 12.0.7 (1851 total) — Player Housing furnishings from Founder's Point and Razorwind Shores, the Elegant Elven bath set, tavern lighting, and Lightforged decor. Find them under Collections → Recently Added.

@@ -143,6 +143,11 @@ def main():
                         help="Include all items")
     parser.add_argument("--sample", type=int, default=0,
                         help="Random sample of themed items for validation")
+    parser.add_argument("--ids-file",
+                        help="JSON file containing a list of decorIDs to build "
+                             "montages for (e.g. a scan's new-item IDs). Use "
+                             "this to classify exactly one batch regardless of "
+                             "whether they already have culture themes.")
     parser.add_argument("--cols", type=int, default=4)
     parser.add_argument("--rows", type=int, default=4)
     args = parser.parse_args()
@@ -152,7 +157,16 @@ def main():
 
     MONTAGE_DIR.mkdir(parents=True, exist_ok=True)
 
-    if args.unthemed:
+    if args.ids_file:
+        with open(args.ids_file, encoding="utf-8") as f:
+            wanted = [str(i) for i in json.load(f)]
+        # Keep only IDs we actually have catalog entries for, preserve order.
+        target_ids = [did for did in wanted if did in items]
+        missing = [did for did in wanted if did not in items]
+        if missing:
+            print(f"Note: {len(missing)} requested IDs not in catalog (skipped): {missing[:10]}")
+        prefix = "ids"
+    elif args.unthemed:
         target_ids = get_unthemed_ids(items, themes_data)
         prefix = "unthemed"
     elif args.all:

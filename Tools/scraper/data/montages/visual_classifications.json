@@ -485,6 +485,36 @@
       "notes": "Very plain/generic narrow wall, no distinctive aesthetic"
     },
     {
+      "decorID": 582,
+      "name": "Wild Violet Bellflowers",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Potted violet bellflowers — decorative garden flora"
+    },
+    {
+      "decorID": 584,
+      "name": "Reaching Violet Bellflowers",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Potted violet bellflowers — decorative garden flora"
+    },
+    {
+      "decorID": 586,
+      "name": "Arched Violet Bellflowers",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Potted violet bellflowers — decorative garden flora"
+    },
+    {
       "decorID": 673,
       "name": "Moon-Blessed Storage Crate",
       "aesthetics": [
@@ -5470,6 +5500,16 @@
       "notes": "Hanging brazier with glowing blue/purple mana energy, Blood Elf magical lighting"
     },
     {
+      "decorID": 2506,
+      "name": "Arched Wooden Bench",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Plain arched wooden bench — rustic"
+    },
+    {
       "decorID": 2510,
       "name": "Kafa Press",
       "aesthetics": [
@@ -5641,6 +5681,76 @@
       "notes": "Wall mirror with rough orcish frame, functional frontier decor"
     },
     {
+      "decorID": 2536,
+      "name": "Farmer's Water Trough",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Farm water trough — pastoral/farmhouse"
+    },
+    {
+      "decorID": 2537,
+      "name": "Hay-Filled Sturdy Feeding Trough",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Hay-filled feeding trough — farm"
+    },
+    {
+      "decorID": 2538,
+      "name": "Carved Stone Bench",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Simple carved stone bench — rustic"
+    },
+    {
+      "decorID": 2540,
+      "name": "Sturdy Brazier",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Standing fire brazier — frontier/camp lighting"
+    },
+    {
+      "decorID": 2541,
+      "name": "Founder's Point Street Light",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Town street lamp — frontier town infrastructure"
+    },
+    {
+      "decorID": 2542,
+      "name": "Founder's Point Lamppost",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Town lamppost"
+    },
+    {
+      "decorID": 2543,
+      "name": "Sturdy Feeding Trough",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wooden feeding trough — farm"
+    },
+    {
       "decorID": 2545,
       "name": "Tusked Hanging Sconce",
       "aesthetics": [
@@ -5699,6 +5809,26 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Open version of the crude banded crate"
+    },
+    {
+      "decorID": 2578,
+      "name": "Small Covered Wooden Table",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Small covered wooden table — rustic"
+    },
+    {
+      "decorID": 2579,
+      "name": "Small Sturdy Wooden Table",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Small wooden table — rustic"
     },
     {
       "decorID": 2588,
@@ -5779,6 +5909,17 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Platter of cooked ribs, meat/food item"
+    },
+    {
+      "decorID": 2606,
+      "name": "Luminous Rotshroom",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "low",
+      "unclear": false,
+      "notes": "Luminous glowing mushroom (no thumbnail; by name)"
     },
     {
       "decorID": 3826,
@@ -6857,6 +6998,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Large natural boulder, landscape element"
+    },
+    {
+      "decorID": 4422,
+      "name": "Founder's Point Signpost",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wooden town signpost"
     },
     {
       "decorID": 4423,
@@ -7963,6 +8114,26 @@
       "notes": "Barrel covered with mushrooms/fungal growth, natural and storage-related"
     },
     {
+      "decorID": 5687,
+      "name": "Founder's Point Street Sign",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wooden street sign"
+    },
+    {
+      "decorID": 5688,
+      "name": "Founder's Point Navigation Sign",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wooden navigation sign"
+    },
+    {
       "decorID": 5689,
       "name": "Devastator's Brazier",
       "aesthetics": [
@@ -7972,6 +8143,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Dark brazier with ominous military styling"
+    },
+    {
+      "decorID": 5851,
+      "name": "Small Wooden Footstool",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Small wooden footstool"
     },
     {
       "decorID": 5853,
@@ -7993,6 +8174,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Crude metal bathtub in orcish Orgrimmar style, rough but functional"
+    },
+    {
+      "decorID": 5855,
+      "name": "Runed Stone Placard",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Runed stone placard/marker — rustic stonework"
     },
     {
       "decorID": 5877,
@@ -8268,6 +8459,46 @@
       "notes": "Purple arcane-themed banner with Tirisgarde mage order iconography"
     },
     {
+      "decorID": 7582,
+      "name": "Founder's Point Gravestone",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Gravestone — cemetery/macabre"
+    },
+    {
+      "decorID": 7583,
+      "name": "Small Founder's Point Gravestone",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Gravestone — cemetery/macabre"
+    },
+    {
+      "decorID": 7584,
+      "name": "Tall Founder's Point Gravestone",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Gravestone — cemetery/macabre"
+    },
+    {
+      "decorID": 7585,
+      "name": "Large Founder's Point Gravestone",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Gravestone — cemetery/macabre"
+    },
+    {
       "decorID": 7606,
       "name": "Netherlight Conclave Voidwell",
       "aesthetics": [
@@ -8429,6 +8660,26 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Large ornate torch with green fel fire, demonic eredar styling"
+    },
+    {
+      "decorID": 7688,
+      "name": "Tusked Leather Tapestry",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Tusked leather wall tapestry — tribal/orcish"
+    },
+    {
+      "decorID": 7689,
+      "name": "Razorwind Banner Pelt",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Banner pelt — tribal/orcish"
     },
     {
       "decorID": 7690,
@@ -8813,6 +9064,26 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Rough hanging wall sconce with horned design, frontier/outpost lighting"
+    },
+    {
+      "decorID": 7871,
+      "name": "Painted Wood Scraps",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Painted wood scraps — rustic debris"
+    },
+    {
+      "decorID": 7872,
+      "name": "Painted Wood Scrap Pile",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Painted wood scrap pile — rustic debris"
     },
     {
       "decorID": 7873,
@@ -9363,6 +9634,57 @@
       "notes": "Gold gilded candelabra, Blood Elf luxury lighting"
     },
     {
+      "decorID": 8974,
+      "name": "Wooden Planter Pot",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wooden planter pot with plant"
+    },
+    {
+      "decorID": 8975,
+      "name": "Wooden Planter Row",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wooden planter row"
+    },
+    {
+      "decorID": 8976,
+      "name": "Founder's Point Fence",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wooden fence — rustic"
+    },
+    {
+      "decorID": 8977,
+      "name": "Long Founder's Point Fence",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Long wooden fence — rustic"
+    },
+    {
+      "decorID": 8978,
+      "name": "Razorwind Wheelbarrow",
+      "aesthetics": [
+        "Cottage Hearth",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Wooden work wheelbarrow"
+    },
+    {
       "decorID": 8982,
       "name": "Ornate Ironforge Bench",
       "aesthetics": [
@@ -9394,6 +9716,26 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Bookcase with nautical Kul Tiran styling, scholarly maritime"
+    },
+    {
+      "decorID": 8985,
+      "name": "Covered Wooden Desk",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Covered wooden desk — rustic"
+    },
+    {
+      "decorID": 8986,
+      "name": "Sturdy Wooden Desk",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Sturdy wooden desk — rustic"
     },
     {
       "decorID": 8987,
@@ -9656,6 +9998,76 @@
       "notes": "Green market tent from Boralus marketplace"
     },
     {
+      "decorID": 9056,
+      "name": "Founder's Point Framed Torch",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Town wall torch"
+    },
+    {
+      "decorID": 9057,
+      "name": "Long Old Founder's Point Fence",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Old wooden fence — rustic"
+    },
+    {
+      "decorID": 9058,
+      "name": "Old Founder's Point Fence",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Old wooden fence — rustic"
+    },
+    {
+      "decorID": 9059,
+      "name": "Founder's Point Fencepost",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wooden fencepost"
+    },
+    {
+      "decorID": 9060,
+      "name": "Old Founder's Point Fencepost",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Old wooden fencepost"
+    },
+    {
+      "decorID": 9062,
+      "name": "Broken Founder's Point Fence",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Broken wooden fence — rustic"
+    },
+    {
+      "decorID": 9063,
+      "name": "Old Broken Founder's Point Fence",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Old broken wooden fence — rustic"
+    },
+    {
       "decorID": 9064,
       "name": "Plush Cushioned Chair",
       "aesthetics": [
@@ -9841,6 +10253,26 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Stone hot tub, Earthen spa-style item"
+    },
+    {
+      "decorID": 9176,
+      "name": "Founder's Point Standing Torch",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Standing town torch"
+    },
+    {
+      "decorID": 9177,
+      "name": "Razorwind Banded Planter",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Banded planter"
     },
     {
       "decorID": 9178,
@@ -10644,6 +11076,16 @@
       "notes": "Unframed painting of holy light blooming, sacred subject"
     },
     {
+      "decorID": 9630,
+      "name": "Open Sturdy Wooden Crate",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Open wooden storage crate"
+    },
+    {
       "decorID": 10273,
       "name": "Sin'dorei Artisan's Easel",
       "aesthetics": [
@@ -10663,6 +11105,56 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Small orcish bed with tusk decorations, rough frontier construction"
+    },
+    {
+      "decorID": 10334,
+      "name": "Razorwind Smith's Hammer",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Smith's hammer — frontier crafting tool decor"
+    },
+    {
+      "decorID": 10335,
+      "name": "Razorwind Miner's Pickaxe",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Miner's pickaxe — frontier tool decor"
+    },
+    {
+      "decorID": 10336,
+      "name": "Razorwind Woodworker's Hand Saw",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Woodworker's hand saw — frontier tool decor"
+    },
+    {
+      "decorID": 10337,
+      "name": "Razorwind Crafter's Chisel",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Crafter's chisel — frontier tool decor"
+    },
+    {
+      "decorID": 10338,
+      "name": "Razorwind Peon's Shovel",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Peon's shovel — frontier tool decor"
     },
     {
       "decorID": 10339,
@@ -10847,6 +11339,16 @@
       "notes": "Small rough wooden table, orcish frontier style"
     },
     {
+      "decorID": 10381,
+      "name": "Razorwind Logger's Axe",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Logger's axe — frontier tool decor"
+    },
+    {
       "decorID": 10537,
       "name": "Ineffective Mechanical Privacy Screen",
       "aesthetics": [
@@ -10969,6 +11471,26 @@
       "notes": "Goblin-style lamp with skull motif and mechanical/industrial look"
     },
     {
+      "decorID": 10890,
+      "name": "Razorwind Iron Chandelier",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Iron chandelier — rustic interior lighting"
+    },
+    {
+      "decorID": 10891,
+      "name": "Low-Hanging Razorwind Iron Chandelier",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Low-hanging iron chandelier — rustic lighting"
+    },
+    {
       "decorID": 10892,
       "name": "Small Jagged Orgrimmar Trellis",
       "aesthetics": [
@@ -10977,6 +11499,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Rough iron and wood construction, Horde frontier style"
+    },
+    {
+      "decorID": 10893,
+      "name": "Razorwind Shores Canoe",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Canoe — coastal/nautical"
     },
     {
       "decorID": 10913,
@@ -11078,6 +11610,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Food container/takeout box, clearly tavern/food category"
+    },
+    {
+      "decorID": 11129,
+      "name": "Razorwind Standing Tusk",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Standing tusk — tribal trophy"
     },
     {
       "decorID": 11130,
@@ -12943,6 +13485,16 @@
       "notes": "Hanging cage made of felsteel, dark dungeon/demonic imprisonment"
     },
     {
+      "decorID": 11943,
+      "name": "Sparse Razorwind Fisher's Rack",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Fisher's rack — fishing/coastal"
+    },
+    {
       "decorID": 11944,
       "name": "Gilnean Washing Line",
       "aesthetics": [
@@ -12983,6 +13535,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Ethereal/broker warp platform, void technology"
+    },
+    {
+      "decorID": 11949,
+      "name": "Razorwind Fisher's Rack",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Fisher's rack — fishing/coastal"
     },
     {
       "decorID": 11952,
@@ -13062,6 +13624,26 @@
       "notes": "Blue-white Kyrian-style rolled cushion with luminous sacred feel"
     },
     {
+      "decorID": 12169,
+      "name": "Reinforced Wooden Barrel",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Reinforced wooden barrel — rustic storage"
+    },
+    {
+      "decorID": 12170,
+      "name": "Empty Reinforced Wooden Barrel",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Empty wooden barrel — rustic storage"
+    },
+    {
       "decorID": 12171,
       "name": "Lush Garden Fungal Chair",
       "aesthetics": [
@@ -13097,6 +13679,16 @@
       "notes": "Large ornate gazebo structure with pink cherry blossom trees and purple-tinted roof"
     },
     {
+      "decorID": 12174,
+      "name": "Refined Wooden Bed",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Refined wooden bed — rustic"
+    },
+    {
       "decorID": 12189,
       "name": "Elwynn Autumn Apple Tree",
       "aesthetics": [
@@ -13115,6 +13707,36 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Another apple tree variant with golden-green foliage"
+    },
+    {
+      "decorID": 12192,
+      "name": "Razorwind River Paddle",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "River paddle — nautical"
+    },
+    {
+      "decorID": 12193,
+      "name": "Tusk-Adorned Stitched Rug",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Tusk-adorned stitched rug — tribal"
+    },
+    {
+      "decorID": 12194,
+      "name": "Small Stitched Rug",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Small stitched rug — homespun"
     },
     {
       "decorID": 12195,
@@ -13308,6 +13930,26 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Long pipe with exposed purple void energy, K'areshi industrial"
+    },
+    {
+      "decorID": 12214,
+      "name": "Padded Wooden Bench",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Padded wooden bench — rustic"
+    },
+    {
+      "decorID": 12215,
+      "name": "Sturdy Wooden Crate",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Sturdy wooden crate — rustic storage"
     },
     {
       "decorID": 12217,
@@ -13543,6 +14185,76 @@
       "notes": "Plain brown paper bag, completely generic household item"
     },
     {
+      "decorID": 12453,
+      "name": "Rolled Razorwind Leathers",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Rolled leathers — tribal/frontier"
+    },
+    {
+      "decorID": 12454,
+      "name": "Low-Hanging Razorwind Ropes",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Hanging ropes — camp decor"
+    },
+    {
+      "decorID": 12455,
+      "name": "Knotted Hanging Razorwind Ropes",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Knotted hanging ropes — camp decor"
+    },
+    {
+      "decorID": 12456,
+      "name": "Tusked Hanging Razorwind Ropes",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tusked hanging ropes — tribal camp decor"
+    },
+    {
+      "decorID": 12457,
+      "name": "Plain Hanging Razorwind Ropes",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Plain hanging ropes — camp decor"
+    },
+    {
+      "decorID": 12458,
+      "name": "Adorned Hanging Razorwind Ropes",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Adorned hanging ropes — tribal camp decor"
+    },
+    {
+      "decorID": 12459,
+      "name": "Lightly Adorned Hanging Razorwind Ropes",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightly adorned hanging ropes — camp decor"
+    },
+    {
       "decorID": 14204,
       "name": "Visage of Akil'zon, Loa of Victory",
       "aesthetics": [
@@ -13563,6 +14275,36 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Ornate dragon-themed bookcase filled with books, elegant scholarly furniture"
+    },
+    {
+      "decorID": 14346,
+      "name": "Large Razorwind Farmer's Hay Pile",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Farmer's hay pile — pastoral"
+    },
+    {
+      "decorID": 14347,
+      "name": "Razorwind Farmer's Hay Pile",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Farmer's hay pile — pastoral"
+    },
+    {
+      "decorID": 14348,
+      "name": "Small Razorwind Farmer's Hay Pile",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Farmer's hay pile — pastoral"
     },
     {
       "decorID": 14350,
@@ -14481,6 +15223,16 @@
       "notes": "Tattered military battle banner, worn military equipment"
     },
     {
+      "decorID": 14807,
+      "name": "Carved Wooden Chair",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Carved wooden chair — rustic"
+    },
+    {
       "decorID": 14808,
       "name": "Haranir Pennant",
       "aesthetics": [
@@ -14534,6 +15286,26 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Dark magical brazier with eerie purple/green flames, sinister magical fire"
+    },
+    {
+      "decorID": 14817,
+      "name": "Twisted Rope Coil",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Coiled rope — nautical"
+    },
+    {
+      "decorID": 14818,
+      "name": "Razorwind Fishing Net",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Fishing net — coastal/nautical"
     },
     {
       "decorID": 14820,
@@ -15127,6 +15899,46 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Dark purple void elf storage trunk"
+    },
+    {
+      "decorID": 15261,
+      "name": "Razorwind Roofer's Shingle",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Roofer's shingle — building material"
+    },
+    {
+      "decorID": 15262,
+      "name": "Razorwind Roofer's Shingle Pile",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Roofer's shingle pile — building material"
+    },
+    {
+      "decorID": 15263,
+      "name": "Tiny Clump of Hay",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Clump of hay — pastoral"
+    },
+    {
+      "decorID": 15264,
+      "name": "Razorwind Construction Crane",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Wooden construction crane — frontier construction"
     },
     {
       "decorID": 15399,
@@ -15854,6 +16666,26 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Purple void elf banner with ornate design, military standard"
+    },
+    {
+      "decorID": 15598,
+      "name": "Elegant Elven Bathtub",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Ornate elegant elven bathtub — opulent"
+    },
+    {
+      "decorID": 15599,
+      "name": "Empty Elegant Elven Bathtub",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Ornate elegant elven bathtub — opulent"
     },
     {
       "decorID": 15605,
@@ -16681,6 +17513,26 @@
       "notes": "Stuffed toy murloc in ochre/yellow-brown color"
     },
     {
+      "decorID": 17358,
+      "name": "Elegant Storage Table",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Elegant elven storage table — opulent"
+    },
+    {
+      "decorID": 17359,
+      "name": "Elegant Elven Washbasin",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Elegant elven washbasin — opulent"
+    },
+    {
       "decorID": 17439,
       "name": "Preyseeker's Magister Effigy",
       "aesthetics": [
@@ -17050,6 +17902,36 @@
       "notes": "Red glowing bust of a Farstrider ranger on ornate pedestal"
     },
     {
+      "decorID": 17609,
+      "name": "High-Mounted Razorwind Bowl Chandelier",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Orcish fire-bowl chandelier — camp lighting"
+    },
+    {
+      "decorID": 17610,
+      "name": "Razorwind Bowl Chandelier",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Orcish fire-bowl chandelier — camp lighting"
+    },
+    {
+      "decorID": 17611,
+      "name": "Low-Hanging Razorwind Bowl Chandelier",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Orcish fire-bowl chandelier — camp lighting"
+    },
+    {
       "decorID": 17628,
       "name": "March on Quel'Danas Vanquisher's Aureate Trophy",
       "aesthetics": [
@@ -17082,6 +17964,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Golden victory trophy with Voidspire theme"
+    },
+    {
+      "decorID": 17862,
+      "name": "Short Hanging Tavern Lantern",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Tavern lantern — pub/tavern"
     },
     {
       "decorID": 17863,
@@ -17202,6 +18094,26 @@
       "notes": "Plain stone path arc piece, generic construction element"
     },
     {
+      "decorID": 17879,
+      "name": "Hanging Tavern Lantern",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Tavern lantern — pub/tavern"
+    },
+    {
+      "decorID": 17880,
+      "name": "Long Hanging Tavern Lantern",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Tavern lantern — pub/tavern"
+    },
+    {
       "decorID": 17886,
       "name": "Altar of the Shul'ka",
       "aesthetics": [
@@ -17295,6 +18207,17 @@
       "notes": "Troll-style training dummy for combat practice"
     },
     {
+      "decorID": 18614,
+      "name": "Ornate Elven Stove",
+      "aesthetics": [
+        "Feast Hall",
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Ornate elven stove — kitchen + opulent elven"
+    },
+    {
       "decorID": 18617,
       "name": "Ornate Cosmic Table",
       "aesthetics": [
@@ -17304,6 +18227,77 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Elegant table with cosmic/void purple coloring and ornate design"
+    },
+    {
+      "decorID": 18618,
+      "name": "Razorwind Campfire Grill",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Campfire grill — camp cooking"
+    },
+    {
+      "decorID": 18619,
+      "name": "Founder's Point Hay Bale",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Hay bale — pastoral"
+    },
+    {
+      "decorID": 18620,
+      "name": "Iron Candlelight Lantern",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Iron candlelight lantern — rustic lighting"
+    },
+    {
+      "decorID": 18793,
+      "name": "Elegant Elven Water Well",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Elegant elven water well — opulent"
+    },
+    {
+      "decorID": 18802,
+      "name": "Luminant Scout's Golden Fence",
+      "aesthetics": [
+        "Sacred Temple",
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged golden fence — holy/gilded"
+    },
+    {
+      "decorID": 18897,
+      "name": "Banner of Five Dawns",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Ceremonial heraldic banner"
+    },
+    {
+      "decorID": 19159,
+      "name": "Loose Wisps of Hay",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wisps of hay — pastoral"
     },
     {
       "decorID": 19197,
@@ -17328,6 +18322,56 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Silver/argent victory trophy, Quel'Danas holy/noble theme"
+    },
+    {
+      "decorID": 19215,
+      "name": "Scattered Wisps of Hay",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wisps of hay — pastoral"
+    },
+    {
+      "decorID": 19216,
+      "name": "Windblown Wisps of Hay",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wisps of hay — pastoral"
+    },
+    {
+      "decorID": 19217,
+      "name": "Trampled Wisps of Hay",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Wisps of hay — pastoral"
+    },
+    {
+      "decorID": 19218,
+      "name": "Mounted Founder's Point Lantern",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Mounted town wall lantern"
+    },
+    {
+      "decorID": 19219,
+      "name": "Mounted Tavern Lantern",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Mounted tavern wall lantern — pub"
     },
     {
       "decorID": 19229,
@@ -17374,6 +18418,131 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Silver/argent victory trophy from the Voidspire"
+    },
+    {
+      "decorID": 20679,
+      "name": "Bartender Bob's \"No Weapons Allowed\" Rack",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Tavern weapon-check rack/bar fixture"
+    },
+    {
+      "decorID": 21857,
+      "name": "Tome of Kings",
+      "aesthetics": [
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Large tome/book"
+    },
+    {
+      "decorID": 21950,
+      "name": "Square Woolen Rug",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Woolen rug — homespun"
+    },
+    {
+      "decorID": 23706,
+      "name": "Prized Orb of Azeroth",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Glowing orb of Azeroth — magical artifact"
+    },
+    {
+      "decorID": 24193,
+      "name": "Framed Horde Pride",
+      "aesthetics": [
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Framed Horde faction emblem — martial pride"
+    },
+    {
+      "decorID": 24194,
+      "name": "Framed Alliance Pride",
+      "aesthetics": [
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Framed Alliance faction emblem — martial pride"
+    },
+    {
+      "decorID": 25307,
+      "name": "Sunstrider Omnium Simulacrum",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Blood elf arcane simulacrum device"
+    },
+    {
+      "decorID": 25564,
+      "name": "Luminant Defender's Golden Barricade",
+      "aesthetics": [
+        "Sacred Temple",
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged golden defensive barricade"
+    },
+    {
+      "decorID": 25565,
+      "name": "Luminant Soldier's War Banner",
+      "aesthetics": [
+        "War Room",
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged golden war banner"
+    },
+    {
+      "decorID": 25566,
+      "name": "Lightveil's Transport Pad",
+      "aesthetics": [
+        "Sacred Temple",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged glowing transport pad"
+    },
+    {
+      "decorID": 25664,
+      "name": "De-Powered Lightforged Siegebreaker",
+      "aesthetics": [
+        "Tinker's Workshop",
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged mechanical siege engine"
+    },
+    {
+      "decorID": 25665,
+      "name": "Grand Artificer's Lightforged Console",
+      "aesthetics": [
+        "Tinker's Workshop",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged control console"
     }
   ]
 }

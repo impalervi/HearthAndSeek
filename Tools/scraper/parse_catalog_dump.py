@@ -25,6 +25,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
 OUTPUT_DIR = SCRIPT_DIR / "data"
 OUTPUT_FILE = OUTPUT_DIR / "catalog_dump.json"
+ITEM_NOTES_DIR = SCRIPT_DIR / "item_notes"
 
 ADDON_NAME = "HearthAndSeek"
 SAVED_VARS_FILENAME = f"{ADDON_NAME}.lua"
@@ -331,6 +332,59 @@ def is_placeholder_name(name: str) -> bool:
     )
 
 
+def load_item_note_exclusions():
+    """Read item_notes/*.md and collect decorIDs to exclude from the catalog.
+
+    Each note is Markdown with a YAML frontmatter block. A note contributes
+    exclusions when it is `status: open` and `action: exclude`; its `decorIDs`
+    list is mapped to the note's `title` so the reason is traceable in
+    filtered_items.json. Notes marked `status: resolved` (or any non-exclude
+    action) are ignored. See item_notes/README.md for the schema.
+
+    Returns: dict {decorID: reason_string}
+    """
+    exclusions = {}
+    if not ITEM_NOTES_DIR.is_dir():
+        return exclusions
+
+    try:
+        import yaml
+    except ImportError:
+        print("WARNING: PyYAML not available; item_notes exclusions skipped.")
+        return exclusions
+
+    for note_path in sorted(ITEM_NOTES_DIR.glob("*.md")):
+        text = note_path.read_text(encoding="utf-8")
+        m = re.match(r"^\s*---\s*\n(.*?)\n---\s*\n", text, re.S)
+        if not m:
+            continue  # no frontmatter (e.g. README.md) -> not a note
+        try:
+            meta = yaml.safe_load(m.group(1)) or {}
+        except yaml.YAMLError as exc:
+            print(f"WARNING: bad frontmatter in {note_path.name}: {exc}")
+            continue
+        if str(meta.get("status", "open")).lower() != "open":
+            continue
+        if str(meta.get("action", "")).lower() != "exclude":
+            continue
+        reason = f"item_notes: {meta.get('title', note_path.stem)}"
+        ids = meta.get("decorIDs", [])
+        # Must be an explicit list. A bare scalar (`decorIDs: 555`) or a
+        # quoted digit-string (`decorIDs: "123"`) is an authoring error: the
+        # former would crash on iteration, the latter would silently iterate
+        # characters. Reject both with a clear warning rather than mis-parse.
+        if not isinstance(ids, (list, tuple)):
+            print(f"WARNING: {note_path.name}: 'decorIDs' must be a YAML list "
+                  f"(e.g. [123, 456]); got {type(ids).__name__}. Skipping note.")
+            continue
+        for did in ids:
+            try:
+                exclusions[int(did)] = reason
+            except (TypeError, ValueError):
+                continue
+    return exclusions
+
+
 def parse_source_text(source_text):
     """
     Parse the sourceText field from C_HousingCatalog.
@@ -533,6 +587,13 @@ def main():
     quest_count = 0
     vendor_count = 0
 
+    # Durable per-item exclusions declared in item_notes/*.md (e.g. items with
+    # no 3D model in our region). These persist across scans so a fresh
+    # `/hs dump new` never re-adds them. See item_notes/README.md.
+    note_exclusions = load_item_note_exclusions()
+    if note_exclusions:
+        print(f"item_notes: {len(note_exclusions)} decorID(s) marked for exclusion.")
+
     for entry in entries:
         if not isinstance(entry, dict):
             continue
@@ -545,6 +606,14 @@ def main():
         if is_placeholder_name(entry_name):
             filtered_entries.append(
                 (entry.get("decorID"), entry_name, "Blizzard internal [DNT]/[AUTOGEN] placeholder")
+            )
+            continue
+
+        # Filter out items explicitly excluded by an item_notes entry.
+        entry_did = entry.get("decorID")
+        if entry_did in note_exclusions:
+            filtered_entries.append(
+                (entry_did, entry_name, note_exclusions[entry_did])
             )
             continue
 
@@ -597,6 +666,16 @@ def main():
             with open(output_file, encoding="utf-8") as fh:
                 existing = json.load(fh)
             existing_by_id = {e["decorID"]: e for e in existing if e.get("decorID")}
+            # Self-heal: drop any already-merged items that an item_notes entry
+            # now excludes (the parse-time filter above only skips them on the
+            # incoming dump; this removes ones merged before the note existed).
+            pruned = 0
+            for did in list(existing_by_id):
+                if did in note_exclusions:
+                    del existing_by_id[did]
+                    pruned += 1
+            if pruned:
+                print(f"item_notes: pruned {pruned} previously-merged excluded item(s).")
             new_count = 0
             new_decor_ids = []
             for entry in output_entries:
@@ -611,6 +690,15 @@ def main():
             # Auto-stamp new items into item_versions.json
             if new_decor_ids:
                 _stamp_new_versions(new_decor_ids, output_file.parent)
+                # Emit a ready-made ID list for `build_montages.py --ids-file`
+                # so the visual-classification step can montage exactly this
+                # scan's new items. Only written when there ARE new items, so a
+                # re-run (0 new) doesn't clobber the last real scan's list.
+                ids_path = output_file.parent / "last_scan_new_ids.json"
+                with open(ids_path, "w", encoding="utf-8") as fh:
+                    json.dump(sorted(new_decor_ids), fh)
+                print(f"Wrote {len(new_decor_ids)} new IDs to {ids_path.name} "
+                      f"(use: build_montages.py --ids-file {ids_path})")
         else:
             print(f"No existing {output_file.name} found, writing fresh file.")
 
