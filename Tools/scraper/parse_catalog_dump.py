@@ -368,7 +368,16 @@ def load_item_note_exclusions():
         if str(meta.get("action", "")).lower() != "exclude":
             continue
         reason = f"item_notes: {meta.get('title', note_path.stem)}"
-        for did in meta.get("decorIDs", []) or []:
+        ids = meta.get("decorIDs", [])
+        # Must be an explicit list. A bare scalar (`decorIDs: 555`) or a
+        # quoted digit-string (`decorIDs: "123"`) is an authoring error: the
+        # former would crash on iteration, the latter would silently iterate
+        # characters. Reject both with a clear warning rather than mis-parse.
+        if not isinstance(ids, (list, tuple)):
+            print(f"WARNING: {note_path.name}: 'decorIDs' must be a YAML list "
+                  f"(e.g. [123, 456]); got {type(ids).__name__}. Skipping note.")
+            continue
+        for did in ids:
             try:
                 exclusions[int(did)] = reason
             except (TypeError, ValueError):
@@ -681,6 +690,15 @@ def main():
             # Auto-stamp new items into item_versions.json
             if new_decor_ids:
                 _stamp_new_versions(new_decor_ids, output_file.parent)
+                # Emit a ready-made ID list for `build_montages.py --ids-file`
+                # so the visual-classification step can montage exactly this
+                # scan's new items. Only written when there ARE new items, so a
+                # re-run (0 new) doesn't clobber the last real scan's list.
+                ids_path = output_file.parent / "last_scan_new_ids.json"
+                with open(ids_path, "w", encoding="utf-8") as fh:
+                    json.dump(sorted(new_decor_ids), fh)
+                print(f"Wrote {len(new_decor_ids)} new IDs to {ids_path.name} "
+                      f"(use: build_montages.py --ids-file {ids_path})")
         else:
             print(f"No existing {output_file.name} found, writing fresh file.")
 

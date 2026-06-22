@@ -273,12 +273,19 @@ very differently:
 **Therefore the correct way to give NEW items aesthetics is the visual
 montage workflow** (gold standard, ~77% accuracy):
 ```bash
-python download_thumbnails.py                         # thumbnails for new items
-python build_montages.py --unthemed --cols 4 --rows 4 # contact-sheet grids
+python download_thumbnails.py                            # thumbnails for new items
+# Montage EXACTLY this scan's new items. parse_catalog_dump.py --merge writes
+# data/last_scan_new_ids.json (the new decorIDs); feed it to --ids-file.
+python build_montages.py --ids-file data/last_scan_new_ids.json --cols 4 --rows 5
 # Show the montage PNGs to a vision model (the agent can Read the images),
 # classify each item's aesthetic(s), and merge into
 # data/montages/visual_classifications.json
 ```
+
+> Do NOT use `--unthemed` for new items: it only includes items with NO
+> theme at all, but new items get CULTURE themes automatically from the
+> WoWDB scrape, so `--unthemed` would silently skip them and they'd end up
+> with zero aesthetics. Use `--ids-file` (the new batch) instead.
 
 `classify_new_aesthetics.py --auto` / `--classify` is only a **keyword
 stopgap** (~55% accuracy) that writes `manual_theme_annotations.json`. Prefer
