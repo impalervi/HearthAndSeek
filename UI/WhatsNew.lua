@@ -46,7 +46,7 @@ local WHATS_NEW = {
         version = "2.0.2",
         entries = {
             {
-                text = "|cffffd200What's New|r\n\n|cffffd200116 New Decor Items|r\nPatch 12.0.7 housing decor is in the catalog — find it fast under Collections \226\134\146 Recently Added.",
+                text = "|cffffd200What's New|r\n\nAdded 116 new decor items that can be found under the Collections \226\134\146 Recently Added tab.",
                 anchorTo = "filterBar",
                 targetPoint = "BottomEdgeCenter",
                 alignment = "Center",
