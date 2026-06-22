@@ -14,7 +14,7 @@ NS.DEV_MODE = false
 -- Addon metadata
 -------------------------------------------------------------------------------
 NS.ADDON_NAME    = "HearthAndSeek"
-NS.ADDON_VERSION = "2.0.1"
+NS.ADDON_VERSION = "2.0.2"
 NS.ADDON_PREFIX  = "|cff00ccff[Hearth & Seek]|r "
 
 -------------------------------------------------------------------------------
