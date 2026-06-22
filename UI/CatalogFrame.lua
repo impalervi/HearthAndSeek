@@ -1541,6 +1541,12 @@ local function InitFilterBar(parentFrame)
             end
         end
 
+        -- Register the Collections button as a What's New anchor so callouts
+        -- can point directly at it (e.g. "new items under Collections > Recently Added").
+        if btnDef.key == "favorites" then
+            NS.UI.RegisterWhatsNewAnchor("collectionsBtn", btn)
+        end
+
         filterBarButtons[#filterBarButtons + 1] = btn
         prevBtn = btn
     end

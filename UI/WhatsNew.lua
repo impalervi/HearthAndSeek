@@ -47,9 +47,9 @@ local WHATS_NEW = {
         entries = {
             {
                 text = "|cffffd200What's New|r\n\nAdded 116 new decor items that can be found under the Collections > Recently Added tab.",
-                anchorTo = "filterBar",
+                anchorTo = "collectionsBtn",
                 targetPoint = "BottomEdgeCenter",
-                alignment = "Center",
+                alignment = "Left",
             },
         },
     },
