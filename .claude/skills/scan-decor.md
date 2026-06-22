@@ -342,6 +342,40 @@ in-place) and regenerate the Lua with `output_catalog_lua.py`.
 See `docs/WOWHEAD_EXTRACTION.md` for the full design of why this is
 necessary and when to reach for it.
 
+### Phase 6c: Announce new items — What's New + changelog (REQUIRED when items were added)
+
+Whenever a scan actually adds new items to the catalog, you MUST surface
+them to users. This is not optional — a release that adds items without a
+"What's New" callout is incomplete. (If 0 items were merged, skip this.)
+
+1. **What's New callout** — add a new version block at the TOP of the
+   `WHATS_NEW` table in `UI/WhatsNew.lua` (newest first), and bump
+   `NS.ADDON_VERSION` in `Core/Constants.lua` to the release version so the
+   callout actually fires for upgrading users (the system compares
+   `lastSeenVersion` against `NS.ADDON_VERSION`, not the TOC). Standard
+   entry for a new-items release:
+   ```lua
+   {
+       version = "<release version>",
+       entries = {
+           {
+               text = "|cffffd200What's New|r\n\nAdded <N> new decor items that can be found under the Collections \226\134\146 Recently Added tab.",
+               anchorTo = "filterBar",
+               targetPoint = "BottomEdgeCenter",
+               alignment = "Center",
+           },
+       },
+   },
+   ```
+   Use the Lua decimal escape `\226\134\146` for the → arrow (avoids any
+   file-encoding ambiguity). Replace `<N>` with the real new-item count.
+   The `filterBar` anchor is registered in `UI/CatalogFrame.lua`.
+2. **Changelog** — add `Changelogs/v<version>.txt` with a `New Items`
+   section (match the format of prior changelogs), e.g.
+   `Added <N> new decor items from patch <patch> (<total> total) ...`.
+3. Bump the TOC `## Version:` to the release version too, so TOC, changelog
+   and What's New all agree.
+
 ### Phase 7: Finalize
 
 1. Disable DEV_MODE in `Core/Constants.lua`:
