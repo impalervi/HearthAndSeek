@@ -359,7 +359,7 @@ them to users. This is not optional — a release that adds items without a
        version = "<release version>",
        entries = {
            {
-               text = "|cffffd200What's New|r\n\nAdded <N> new decor items that can be found under the Collections \226\134\146 Recently Added tab.",
+               text = "|cffffd200What's New|r\n\nAdded <N> new decor items that can be found under the Collections > Recently Added tab.",
                anchorTo = "filterBar",
                targetPoint = "BottomEdgeCenter",
                alignment = "Center",
@@ -367,9 +367,10 @@ them to users. This is not optional — a release that adds items without a
        },
    },
    ```
-   Use the Lua decimal escape `\226\134\146` for the → arrow (avoids any
-   file-encoding ambiguity). Replace `<N>` with the real new-item count.
-   The `filterBar` anchor is registered in `UI/CatalogFrame.lua`.
+   Use plain ASCII `>` (not a Unicode arrow → / U+2192): WoW's default font
+   has no arrow glyph and renders it as a tofu square. Replace `<N>` with the
+   real new-item count. The `filterBar` anchor is registered in
+   `UI/CatalogFrame.lua`.
 2. **Changelog** — add `Changelogs/v<version>.txt` with a `New Items`
    section (match the format of prior changelogs), e.g.
    `Added <N> new decor items from patch <patch> (<total> total) ...`.
