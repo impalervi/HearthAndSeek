@@ -55,13 +55,19 @@ Before every release:
    - Cross-check `Tools/scraper/data/catalog_dump.json` metadata
      (`gameVersion` / "Midnight 120005" etc.) — set by the in-game dump.
 3. If the TOC value is older, **bump it AND commit before packaging.**
-   Same commit as the `## Version:` and `Core/Constants.lua`
-   `NS.ADDON_VERSION` bump is fine.
-4. Mention the bump explicitly in the version-bump commit message so
-   it's traceable in `git log`.
+4. Mention the bump explicitly in the commit message so it's traceable
+   in `git log`.
 
-A mismatch is a release-blocker. Do not proceed to packaging until the
-TOC Interface is correct.
+`## Interface:` is the only version field that may need bumping here —
+it tracks the live game build, not the addon. The addon version
+(`## Version:` and `Core/Constants.lua` `NS.ADDON_VERSION`) is bumped
+**when the release branch is created**, not at packaging time, so by now
+it should already equal the release version. Just verify the two match
+the `release/v<X.Y.Z>` branch you're shipping; if they somehow don't,
+fix and commit before packaging.
+
+A mismatch (either the Interface or the addon version) is a
+release-blocker. Do not proceed to packaging until both are correct.
 
 ### 1b. Validate included files
 

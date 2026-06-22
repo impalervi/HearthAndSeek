@@ -75,6 +75,20 @@ for the schema.
   prune removes any already-merged copies). To un-exclude: set the note's
   `status: resolved` (or delete it) and re-scan.
 
+### Version bump — do it immediately when a release branch is created
+
+Whenever a NEW `release/v<X.Y.Z>` branch is created, bump the addon version
+to match **right away**, as the first commit on that branch — do not defer
+it to packaging time. Set both:
+- `HearthAndSeek.toc` → `## Version: <X.Y.Z>`
+- `Core/Constants.lua` → `NS.ADDON_VERSION = "<X.Y.Z>"`
+
+(Leave `## Interface:` alone — that tracks the live game build, not the
+addon version; it only changes on a new game patch.) Commit as e.g.
+`Bump version to <X.Y.Z> (new release branch)`. This keeps the branch
+self-describing from commit one; a later release that adds items only
+needs the What's New + changelog, not a version bump.
+
 ### Phase 1: Prepare for In-Game Dump
 
 1. A scan ALWAYS runs on a feature branch off a release branch — never
@@ -86,13 +100,14 @@ for the schema.
 
    Then:
    - If an existing release branch was named, check it out.
-   - If a new release branch is needed, create it off `main` using
-     `release/v<version>` per the user's answer. Do NOT guess the next
-     version by bumping the TOC patch yourself; the user picks it.
+   - If a NEW release branch is needed, create it off `main` using
+     `release/v<version>` per the user's answer (the user picks the
+     version — don't guess it). **Immediately bump the version to match
+     the branch** (see the "Version bump" rule above) and commit, before
+     anything else. If the scan later finds 0 items and the release branch
+     is deleted, the bump is discarded with it — no harm.
    - Off the chosen release branch, create a feature branch named
      `feature/update-item-database-<YYYY-MM-DD>` using today's date.
-   - Do NOT bump the version in the TOC or `Core/Constants.lua` here;
-     that happens later, only if new items are actually found and merged.
 2. Enable DEV_MODE in `Core/Constants.lua`:
    ```lua
    NS.DEV_MODE = true
@@ -348,34 +363,36 @@ Whenever a scan actually adds new items to the catalog, you MUST surface
 them to users. This is not optional — a release that adds items without a
 "What's New" callout is incomplete. (If 0 items were merged, skip this.)
 
+The version was already bumped when the release branch was created (see
+the "Version bump" rule above), so the What's New callout will fire for
+upgrading users — the system compares `lastSeenVersion` against
+`NS.ADDON_VERSION`. Just confirm `NS.ADDON_VERSION` matches the release
+version; don't bump it again here.
+
 1. **What's New callout** — add a new version block at the TOP of the
-   `WHATS_NEW` table in `UI/WhatsNew.lua` (newest first), and bump
-   `NS.ADDON_VERSION` in `Core/Constants.lua` to the release version so the
-   callout actually fires for upgrading users (the system compares
-   `lastSeenVersion` against `NS.ADDON_VERSION`, not the TOC). Standard
-   entry for a new-items release:
+   `WHATS_NEW` table in `UI/WhatsNew.lua` (newest first). Standard entry
+   for a new-items release:
    ```lua
    {
        version = "<release version>",
        entries = {
            {
                text = "|cffffd200What's New|r\n\nAdded <N> new decor items that can be found under the Collections > Recently Added tab.",
-               anchorTo = "filterBar",
+               anchorTo = "collectionsBtn",
                targetPoint = "BottomEdgeCenter",
-               alignment = "Center",
+               alignment = "Left",
            },
        },
    },
    ```
    Use plain ASCII `>` (not a Unicode arrow → / U+2192): WoW's default font
    has no arrow glyph and renders it as a tofu square. Replace `<N>` with the
-   real new-item count. The `filterBar` anchor is registered in
-   `UI/CatalogFrame.lua`.
+   real new-item count. The `collectionsBtn` anchor (the Collections filter-
+   bar button) is registered in `UI/CatalogFrame.lua` — it points the bubble
+   right at the tab users need to open.
 2. **Changelog** — add `Changelogs/v<version>.txt` with a `New Items`
    section (match the format of prior changelogs), e.g.
    `Added <N> new decor items from patch <patch> (<total> total) ...`.
-3. Bump the TOC `## Version:` to the release version too, so TOC, changelog
-   and What's New all agree.
 
 ### Phase 7: Finalize
 
