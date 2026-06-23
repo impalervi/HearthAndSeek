@@ -2359,6 +2359,26 @@ function NS.UI.InitCatalog()
     titleText:SetShadowOffset(1, -1)
     titleText:SetShadowColor(0, 0, 0, 0.7)
 
+    -- DEV MODE indicator — only shown when NS.DEV_MODE is enabled. A small
+    -- badge pinned to the top-left of the title bar so it's immediately
+    -- obvious the addon is running in developer mode (dump/debug commands
+    -- active, What's New bypassed, etc.) and not a shipped build. Uses the
+    -- filter-bar Reset button's texture, with a bright-green label so it
+    -- stands out from the red title-bar chrome (close/settings buttons).
+    if NS.DEV_MODE then
+        local devBadge = CreateFrame("Frame", nil, titleBar)
+        devBadge:SetHeight(16)
+        devBadge:SetPoint("LEFT", titleBar, "LEFT", 10, 0)
+        local devBg = devBadge:CreateTexture(nil, "BACKGROUND")
+        devBg:SetAllPoints()
+        devBg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\ResetButtonNormal")
+        local devText = devBadge:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        devText:SetPoint("CENTER", devBadge, "CENTER", 0, 0)
+        devText:SetText("|cff40ff40DEV|r")
+        devBadge:SetWidth(devText:GetStringWidth() + 18)
+        catalogFrame._devBadge = devBadge
+    end
+
     -- Close button (centered vertically on title bar)
     local closeBtn = CreateFrame("Button", nil, titleBar, "UIPanelCloseButton")
     closeBtn:SetPoint("RIGHT", titleBar, "RIGHT", -2, 0)
