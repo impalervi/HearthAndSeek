@@ -198,25 +198,27 @@ local FILTER_SECTIONS = {
     },
 }
 
--- Populate the Aesthetic section's name-keyed color map from the canonical
+-- Populate BOTH theme sections' name-keyed color maps from the canonical
 -- id-keyed NS.ThemeColors (single source of truth shared with the detail-panel
--- theme tags). CatalogData loads before this file (TOC order), so ThemeNames /
--- ThemeGroupThemes are available. No-op if data is missing.
+-- theme tags), so the Aesthetic AND Culture dropdowns are colored consistently
+-- with their tags. CatalogData loads before this file (TOC order), so
+-- ThemeNames / ThemeGroupThemes are available. No-op if data is missing.
 do
     local cd = NS.CatalogData
     local names = cd and cd.ThemeNames
-    local aestheticIDs = cd and cd.ThemeGroupThemes and cd.ThemeGroupThemes[2]
-    if names and aestheticIDs and NS.ThemeColors then
+    local groups = cd and cd.ThemeGroupThemes
+    if names and groups and NS.ThemeColors then
+        local SECTION_GROUP = { themes_aesthetic = 2, themes_culture = 1 }
         for _, sec in ipairs(FILTER_SECTIONS) do
-            if sec.id == "themes_aesthetic" then
+            local gid = SECTION_GROUP[sec.id]
+            if gid and groups[gid] then
                 sec.themeColors = {}
-                for _, tid in ipairs(aestheticIDs) do
+                for _, tid in ipairs(groups[gid]) do
                     local n = names[tid]
                     if n and NS.ThemeColors[tid] then
                         sec.themeColors[n] = NS.ThemeColors[tid]
                     end
                 end
-                break
             end
         end
     end
