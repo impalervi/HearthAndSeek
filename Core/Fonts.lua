@@ -94,8 +94,10 @@ local function FontScale(name, path)
             scaleProbe:SetFont(scaleDefaultFace, SCALE_SIZE, "")
             scaleBaseWidth = scaleProbe:GetStringWidth()
         end
-        -- Reset to the default face first: a font that fails to load then
-        -- measures the baseline (scale 1) instead of the previous candidate.
+        -- Reset to the default face FIRST (load-bearing, not redundant): if the
+        -- next SetFont fails to load, the probe stays on this default face, so a
+        -- missing font measures as the baseline (scale 1) instead of inheriting
+        -- the previous candidate's width.
         scaleProbe:SetFont(scaleDefaultFace, SCALE_SIZE, "")
         scaleProbe:SetFont(path, SCALE_SIZE, "")
         local w = scaleProbe:GetStringWidth()

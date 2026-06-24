@@ -2540,10 +2540,9 @@ function NS.UI.InitCatalog()
     iconSlider:SetObeyStepOnDrag(true)
     iconSlider.Low:SetText("Small")
     iconSlider.High:SetText("Large")
-    -- The slider template builds Low/High with Blizzard fonts, which our
-    -- GameFont* -> HearthAndSeek_* re-point doesn't reach; route them through
-    -- our font object so they track the custom font (Highlight keeps the
-    -- existing light color).
+    -- The slider template's Low/High inherit Blizzard's GameFont* objects, which
+    -- we never touch (the UI uses our separate HearthAndSeek_* objects); route
+    -- them through ours so they track the custom font (Highlight = light color).
     iconSlider.Low:SetFontObject("HearthAndSeek_HighlightSmall")
     iconSlider.High:SetFontObject("HearthAndSeek_HighlightSmall")
 
@@ -2589,10 +2588,10 @@ function NS.UI.InitCatalog()
             NS.db.settings.font = (key ~= DEFAULT_FONT_KEY) and key or nil
         end
         if NS.Fonts and NS.Fonts.ApplySaved then NS.Fonts.ApplySaved() end
-        -- Re-layout visible frames that sized themselves to the old font's text
-        -- metrics (grid overlays, detail panel theme-tag boxes, vendor lines).
-        -- Both helpers are nil-guarded and no-op when nothing is shown.
-        if NS.UI.CatalogGrid_Reflow then NS.UI.CatalogGrid_Reflow() end
+        -- Re-fit the visible frames that size themselves to text so they pick up
+        -- the new font's metrics: the footer filter pills and the detail panel's
+        -- theme-tag boxes / vendor lines. Both no-op when nothing is shown.
+        if NS.UI._RefreshFooterBar then NS.UI._RefreshFooterBar() end
         if NS.UI.RefreshDetailPanel then NS.UI.RefreshDetailPanel() end
     end
 
