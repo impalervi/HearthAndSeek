@@ -32,6 +32,7 @@ local DEFAULTS = {
         showVendorBonus = true,    -- blue exclamation on uncollected decor with bonus
         showVendorUncollected = true, -- yellow exclamation on uncollected decor without bonus
         showTooltipModel = true,     -- 3D model preview beneath decor item tooltips
+        font = nil,                  -- LSM font name for addon text; nil = Blizzard default
     },
     whatsNew = {
         lastSeenVersion = nil,     -- tracks which version's callouts were shown
@@ -126,6 +127,12 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
         local loadedAddon = ...
         if loadedAddon == addonName then
             InitSavedVars()
+
+            -- Apply the saved font before building the UI (FontObjects are
+            -- frame-independent, so frames built afterward inherit it).
+            if NS.Fonts and NS.Fonts.ApplySaved then
+                NS.Fonts.ApplySaved()
+            end
 
             -- Initialize minimap button (after libs and UI are loaded)
             if NS.UI.InitMinimapButton then
