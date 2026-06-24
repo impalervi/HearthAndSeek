@@ -104,24 +104,10 @@ local FILTER_SECTIONS = {
         widgetTable = "themes",
 
         toggle = "CatalogGrid_ToggleTheme",
-        -- Per-theme colors keyed by theme name
-        themeColors = {
-            ["Arcane Sanctum"]     = { 0.65, 0.40, 0.95 },  -- bright purple
-            ["Cottage Hearth"]     = { 0.85, 0.60, 0.30 },  -- warm orange
-            ["Enchanted Grove"]    = { 0.30, 0.80, 0.70 },  -- teal/cyan
-            ["Feast Hall"]         = { 0.85, 0.40, 0.30 },  -- warm red
-            ["Fel Forge"]          = { 0.45, 0.85, 0.20 },  -- toxic green
-            ["Haunted Manor"]      = { 0.55, 0.50, 0.65 },  -- muted violet
-            ["Royal Court"]        = { 0.90, 0.78, 0.25 },  -- gold
-            ["Sacred Temple"]      = { 0.95, 0.88, 0.50 },  -- holy light
-            ["Scholar's Archive"]  = { 0.78, 0.65, 0.45 },  -- parchment tan
-            ["Seafarer's Haven"]   = { 0.30, 0.60, 0.80 },  -- ocean blue
-            ["Tinker's Workshop"]  = { 0.65, 0.72, 0.78 },  -- steel grey
-            ["Void Rift"]          = { 0.45, 0.25, 0.70 },  -- deep indigo
-            ["War Room"]           = { 0.80, 0.35, 0.30 },  -- crimson
-            ["Primal Camp"]        = { 0.70, 0.50, 0.30 },  -- earth brown
-            ["Wild Garden"]        = { 0.35, 0.72, 0.35 },  -- forest green
-        },
+        -- Per-theme colors keyed by theme name, derived from the canonical
+        -- NS.ThemeColors (id-keyed) below so colors live in one place. Same
+        -- values as before; the detail-panel theme tags share the source.
+        themeColors = nil,  -- populated after FILTER_SECTIONS (see DeriveAestheticColors)
     },
     {
         id = "categories",
@@ -211,6 +197,30 @@ local FILTER_SECTIONS = {
         defaultCollapsed = true,
     },
 }
+
+-- Populate the Aesthetic section's name-keyed color map from the canonical
+-- id-keyed NS.ThemeColors (single source of truth shared with the detail-panel
+-- theme tags). CatalogData loads before this file (TOC order), so ThemeNames /
+-- ThemeGroupThemes are available. No-op if data is missing.
+do
+    local cd = NS.CatalogData
+    local names = cd and cd.ThemeNames
+    local aestheticIDs = cd and cd.ThemeGroupThemes and cd.ThemeGroupThemes[2]
+    if names and aestheticIDs and NS.ThemeColors then
+        for _, sec in ipairs(FILTER_SECTIONS) do
+            if sec.id == "themes_aesthetic" then
+                sec.themeColors = {}
+                for _, tid in ipairs(aestheticIDs) do
+                    local n = names[tid]
+                    if n and NS.ThemeColors[tid] then
+                        sec.themeColors[n] = NS.ThemeColors[tid]
+                    end
+                end
+                break
+            end
+        end
+    end
+end
 
 -------------------------------------------------------------------------------
 -- Dropdown panel helpers
@@ -2021,6 +2031,44 @@ function NS.UI.ResetAllFilters()
     if NS.UI.CatalogGrid_ResetFilters then
         NS.UI.CatalogGrid_ResetFilters()
     end
+end
+
+-------------------------------------------------------------------------------
+-- ActivateOnlyFilter: clear all filters, then enable exactly one filter value
+-- in the given dimension. Used by the detail-panel theme tags ("click Cottage
+-- Hearth -> show only Cottage Hearth"). Fully syncs grid state, the dropdown
+-- checkbox, footer pills and counts (ResetAllFilters + the toggle's ApplyFilters).
+--
+-- Extensible: to support a new taggable dimension (e.g. Category), add an entry
+-- here mapping it to its widget table + toggle function. `value` is the same key
+-- the toggle/widget use (themeID, sourceType string, subcatID, faction bucket…).
+-------------------------------------------------------------------------------
+local ACTIVATE_FILTER_DIMENSIONS = {
+    theme       = { widgetTable = "themes",        toggle = "CatalogGrid_ToggleTheme" },
+    source      = { widgetTable = "sources",       toggle = "CatalogGrid_ToggleSource" },
+    zone        = { widgetTable = "zones",         toggle = "CatalogGrid_ToggleZone" },
+    quality     = { widgetTable = "qualities",     toggle = "CatalogGrid_ToggleQuality" },
+    profession  = { widgetTable = "professions",   toggle = "CatalogGrid_ToggleProfession" },
+    subcategory = { widgetTable = "subcategories", toggle = "CatalogGrid_ToggleSubcategory" },
+    faction     = { widgetTable = "factions",      toggle = "CatalogGrid_ToggleFaction" },
+}
+
+function NS.UI.ActivateOnlyFilter(dimension, value)
+    local cfg = ACTIVATE_FILTER_DIMENSIONS[dimension]
+    if not cfg or value == nil then return end
+
+    -- Clear everything (state + all checkboxes + search), then activate one.
+    -- (Tags are only clickable while the catalog/detail panel is open.)
+    NS.UI.ResetAllFilters()
+
+    local wt = filterWidgets[cfg.widgetTable]
+    local widget = wt and wt[value]
+    if widget and widget.check then
+        widget.check:SetChecked(true)
+    end
+
+    local fn = NS.UI[cfg.toggle]
+    if fn then fn(value, true) end   -- updates filterState, grid, counts, pills
 end
 
 -------------------------------------------------------------------------------

@@ -212,5 +212,71 @@ NS.ProfessionIcons = {
     Tailoring       = "Interface\\Icons\\Trade_Tailoring",
 }
 
+-------------------------------------------------------------------------------
+-- Theme colors — canonical per-theme RGB, keyed by themeID. The single source
+-- of truth for theme coloring across the UI: the Aesthetic filter dropdown
+-- derives its colors from this (see CatalogFrame.lua), and the detail-panel
+-- theme tags use it for both Aesthetic and Culture chips.
+--   IDs  1-18 = Culture themes   (NS.CatalogData.ThemeGroupThemes[1])
+--   IDs 19-33 = Aesthetic themes (NS.CatalogData.ThemeGroupThemes[2])
+-- Names live in NS.CatalogData.ThemeNames (generated). Keep the two in sync.
+-------------------------------------------------------------------------------
+NS.ThemeColors = {
+    -- Culture (race-evocative)
+    [1]  = { 0.85, 0.20, 0.25 },  -- Blood Elf — crimson
+    [2]  = { 0.30, 0.70, 0.62 },  -- Dracthyr — bronze-teal
+    [3]  = { 0.55, 0.55, 0.92 },  -- Draenei — periwinkle
+    [4]  = { 0.80, 0.55, 0.30 },  -- Dwarven — bronze
+    [5]  = { 0.50, 0.82, 0.70 },  -- Elven — jade
+    [6]  = { 0.58, 0.58, 0.66 },  -- Gilnean — slate
+    [7]  = { 0.40, 0.80, 0.85 },  -- Gnomish — cyan
+    [8]  = { 0.55, 0.80, 0.25 },  -- Goblin — green
+    [9]  = { 0.45, 0.78, 0.55 },  -- Haranir — verdant
+    [10] = { 0.35, 0.58, 0.95 },  -- Human — blue
+    [11] = { 0.62, 0.45, 0.92 },  -- Night Elf — violet
+    [12] = { 0.82, 0.45, 0.88 },  -- Nightborne — arcane magenta
+    [13] = { 0.82, 0.40, 0.25 },  -- Orcish — rust
+    [14] = { 0.30, 0.76, 0.52 },  -- Pandaren — jade-green
+    [15] = { 0.78, 0.56, 0.36 },  -- Tauren — tan
+    [16] = { 0.25, 0.78, 0.72 },  -- Troll — turquoise
+    [17] = { 0.52, 0.72, 0.46 },  -- Undead — sickly green
+    [18] = { 0.58, 0.38, 0.85 },  -- Void Elf — void purple
+    -- Aesthetic (matches the Aesthetic filter dropdown)
+    [19] = { 0.65, 0.40, 0.95 },  -- Arcane Sanctum — bright purple
+    [20] = { 0.85, 0.60, 0.30 },  -- Cottage Hearth — warm orange
+    [21] = { 0.30, 0.80, 0.70 },  -- Enchanted Grove — teal/cyan
+    [22] = { 0.85, 0.40, 0.30 },  -- Feast Hall — warm red
+    [23] = { 0.45, 0.85, 0.20 },  -- Fel Forge — toxic green
+    [24] = { 0.55, 0.50, 0.65 },  -- Haunted Manor — muted violet
+    [25] = { 0.70, 0.50, 0.30 },  -- Primal Camp — earth brown
+    [26] = { 0.90, 0.78, 0.25 },  -- Royal Court — gold
+    [27] = { 0.95, 0.88, 0.50 },  -- Sacred Temple — holy light
+    [28] = { 0.78, 0.65, 0.45 },  -- Scholar's Archive — parchment tan
+    [29] = { 0.30, 0.60, 0.80 },  -- Seafarer's Haven — ocean blue
+    [30] = { 0.65, 0.72, 0.78 },  -- Tinker's Workshop — steel grey
+    [31] = { 0.45, 0.25, 0.70 },  -- Void Rift — deep indigo
+    [32] = { 0.80, 0.35, 0.30 },  -- War Room — crimson
+    [33] = { 0.35, 0.72, 0.35 },  -- Wild Garden — forest green
+}
+
+-- Fallback for any theme without an explicit color.
+NS.ThemeColorDefault = { 0.70, 0.70, 0.70 }
+
+--- Return the {r,g,b} color for a themeID (never nil).
+function NS.GetThemeColor(themeID)
+    return NS.ThemeColors[themeID] or NS.ThemeColorDefault
+end
+
+--- Convert an {r,g,b} color (0-1) to a 6-char "rrggbb" hex string for use in
+--- WoW color escapes (|cffRRGGBB...|r). Clamps to [0,1].
+function NS.ColorToHex(c)
+    local function ch(v)
+        v = v or 0
+        if v < 0 then v = 0 elseif v > 1 then v = 1 end
+        return math.floor(v * 255 + 0.5)
+    end
+    return string.format("%02x%02x%02x", ch(c[1]), ch(c[2]), ch(c[3]))
+end
+
 -- Boss floor maps are generated into NS.CatalogData.BossFloorMaps
 -- by the data pipeline. See Tools/scraper/README.md.
