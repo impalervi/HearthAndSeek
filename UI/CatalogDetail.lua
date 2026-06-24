@@ -3416,6 +3416,10 @@ local TAG_PAD_BOTTOM = 6  -- space below last tag row (gap to the INFO header)
 -- floor(TAG_MAX_TOTAL / #categories) tags, strongest by score first. Adding a
 -- category automatically shrinks each one's share.
 local TAG_MAX_TOTAL = 8
+-- Cursor shown while hovering a clickable tag. "INSPECT_CURSOR" is WoW's
+-- magnifying-glass cursor (the same one the detail panel's other hover links
+-- use). Swap to "POINT_CURSOR" (hand) if preferred.
+local TAG_CURSOR = "INSPECT_CURSOR"
 
 -- Lazy themeID -> set membership per group, from CatalogData.
 local _themeGroupSets = nil
@@ -3521,16 +3525,13 @@ local function AcquireTagChip(parent, index)
             NS.UI.ActivateOnlyFilter(self._dim, self._value)
         end
     end)
-    chip:SetScript("OnEnter", function(self)
-        if not self._tagLabel then return end
-        local c = self._tagColor or { 1, 1, 1 }
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:AddLine(self._tagLabel, c[1], c[2], c[3])
-        GameTooltip:AddLine("Click to filter the catalog by this "
-            .. (self._tagKind or "tag"), 0.7, 0.7, 0.7, true)
-        GameTooltip:Show()
+    -- No tooltip: the magnifying-glass cursor is enough of an affordance.
+    chip:SetScript("OnEnter", function()
+        SetCursor(TAG_CURSOR)
     end)
-    chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    chip:SetScript("OnLeave", function()
+        ResetCursor()
+    end)
 
     pool[index] = chip
     return chip
@@ -3568,8 +3569,6 @@ local function LayoutDetailTags(parent, item)
         chip:SetWidth(w)
         chip._w = w
         chip._dim, chip._value = tag.dimension, tag.value
-        chip._tagLabel, chip._tagKind = tag.label, tag.kind or tag.dimension
-        chip._tagColor = tag.color
 
         local addW = (#cur.chips > 0) and (TAG_GAP_X + w) or w
         if #cur.chips > 0 and (cur.width + addW) > maxW then
