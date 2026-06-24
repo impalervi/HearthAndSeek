@@ -3399,11 +3399,7 @@ end
 -- item belongs to. Clicking a chip resets all filters and activates only that
 -- one (NS.UI.ActivateOnlyFilter). Styled like the filter-bar Reset button
 -- (ResetButtonNormal texture) with the label drawn in the theme's color.
---
--- Extensible: add a provider to DETAIL_TAG_PROVIDERS. Each provider returns an
--- ordered list of { dimension, value, label, color } for a given item; the
--- renderer lays them out and wires each chip to ActivateOnlyFilter(dim, value).
--- e.g. a Category provider would return { dimension="subcategory", ... }.
+-- Extensibility is documented at DETAIL_TAG_CATEGORIES below.
 -------------------------------------------------------------------------------
 local TAG_HEIGHT = 16
 local TAG_HPAD   = 14   -- horizontal padding added to label width
@@ -3416,9 +3412,7 @@ local TAG_PAD_BOTTOM = 6  -- space below last tag row (gap to the INFO header)
 -- floor(TAG_MAX_TOTAL / #categories) tags, strongest by score first. Adding a
 -- category automatically shrinks each one's share.
 local TAG_MAX_TOTAL = 8
--- Cursor shown while hovering a clickable tag. "INSPECT_CURSOR" is WoW's
--- magnifying-glass cursor (the same one the detail panel's other hover links
--- use). Swap to "POINT_CURSOR" (hand) if preferred.
+-- Magnifying-glass hover cursor (matches the panel's other hover links).
 local TAG_CURSOR = "INSPECT_CURSOR"
 
 -- Lazy themeID -> set membership per group, from CatalogData.
@@ -3650,11 +3644,9 @@ local function AcquireTagChip(parent, index)
     return chip
 end
 
--- Rebuild the theme-tag chips for an item, wrapping into centered rows within
--- the container width and sizing the container (incl. top/bottom padding) so
--- the INFO header below shifts accordingly. The container's final height is
--- read back when the info section height is recalculated in ShowItem, so the
--- SOURCE section below stays correctly positioned.
+-- Rebuild the theme-tag chips for an item: wrap into centered rows and size the
+-- container (incl. top/bottom padding). ShowItem's height recalc reads the
+-- container height back, so the INFO/SOURCE sections below stay positioned.
 local function LayoutDetailTags(parent, item)
     local pool = parent._tagPool
     if not pool or not parent._tagContainer then return end

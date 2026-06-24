@@ -267,8 +267,7 @@ function NS.GetThemeColor(themeID)
     return NS.ThemeColors[themeID] or NS.ThemeColorDefault
 end
 
---- Convert an {r,g,b} color (0-1) to a 6-char "rrggbb" hex string for use in
---- WoW color escapes (|cffRRGGBB...|r). Clamps to [0,1].
+--- Convert an {r,g,b} color (0-1) to a "rrggbb" hex string for |cffRRGGBB.
 function NS.ColorToHex(c)
     local function ch(v)
         v = v or 0

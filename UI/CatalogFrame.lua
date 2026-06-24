@@ -104,10 +104,7 @@ local FILTER_SECTIONS = {
         widgetTable = "themes",
 
         toggle = "CatalogGrid_ToggleTheme",
-        -- Per-theme colors keyed by theme name, derived from the canonical
-        -- NS.ThemeColors (id-keyed) below so colors live in one place. Same
-        -- values as before; the detail-panel theme tags share the source.
-        themeColors = nil,  -- populated after FILTER_SECTIONS (see DeriveAestheticColors)
+        themeColors = nil,  -- derived from NS.ThemeColors after FILTER_SECTIONS
     },
     {
         id = "categories",
@@ -2036,19 +2033,11 @@ function NS.UI.ResetAllFilters()
 end
 
 -------------------------------------------------------------------------------
--- ActivateOnlyFilter: clear all filters, then enable exactly one filter value
--- in the given dimension. Used by the detail-panel theme tags ("click Cottage
--- Hearth -> show only Cottage Hearth"). Fully syncs grid state, the dropdown
--- checkbox, footer pills and counts (ResetAllFilters + the toggle's ApplyFilters).
---
--- Extensible: to support a new taggable dimension (e.g. Category), add an entry
--- here mapping it to its widget table + toggle function. `value` is the same key
--- the toggle/widget use (themeID, sourceType string, subcatID, faction bucket…).
+-- ActivateOnlyFilter / AddToFilter: programmatic filter actions for the
+-- detail-panel theme tags. Both sync grid state, the dropdown checkbox, footer
+-- pills and counts. Extensible: add a dimension entry below — `value` is the
+-- key the toggle/widget use (themeID, sourceType, subcatID, faction bucket…).
 -------------------------------------------------------------------------------
--- stateKey = the filterState set this dimension writes into (used to detect
--- "already active"); widgetTable = the dropdown checkbox table; toggle = the
--- per-dimension toggle function (which calls ApplyFilters -> refreshes grid,
--- counts and footer pills).
 local ACTIVATE_FILTER_DIMENSIONS = {
     theme       = { stateKey = "themes",        widgetTable = "themes",        toggle = "CatalogGrid_ToggleTheme" },
     source      = { stateKey = "sources",       widgetTable = "sources",       toggle = "CatalogGrid_ToggleSource" },
@@ -2081,12 +2070,8 @@ function NS.UI.ActivateOnlyFilter(dimension, value)
     if fn then fn(value, true) end   -- updates filterState, grid, counts, pills
 end
 
--- AddToFilter: enable one filter value WITHOUT clearing the others (the "Add to
--- current filters" tag action). Idempotent — if the value is already active it
--- is a no-op, so it never double-adds state, footer pills, or counts. The
--- underlying filterState entry is a set keyed by value, so even without this
--- guard a repeat could not duplicate; the guard also avoids a redundant
--- re-filter pass.
+-- Enable one filter value without clearing the others ("Add to current
+-- filters"). Idempotent: no-op if the value is already active.
 function NS.UI.AddToFilter(dimension, value)
     local cfg = ACTIVATE_FILTER_DIMENSIONS[dimension]
     if not cfg or value == nil then return end
