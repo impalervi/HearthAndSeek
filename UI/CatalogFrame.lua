@@ -2425,7 +2425,7 @@ function NS.UI.InitCatalog()
     -- DEV MODE indicator — only shown when NS.DEV_MODE is enabled. A small
     -- badge pinned to the top-left of the title bar so it's immediately
     -- obvious the addon is running in developer mode (dump/debug commands
-    -- active, What's New bypassed, etc.) and not a shipped build. Uses the
+    -- active, etc.) and not a shipped build. Uses the
     -- filter-bar Reset button's texture, with a bright-green label so it
     -- stands out from the red title-bar chrome (close/settings buttons).
     if NS.DEV_MODE then

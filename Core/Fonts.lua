@@ -34,15 +34,10 @@ for name, base in pairs(SLOTS) do
     end
 end
 
--- Fonts we deliberately don't offer in the picker, keyed by EXACT LSM name.
--- Add a name here to hide it. Most of these are LibSharedMedia's built-in
--- "client default" fonts: their paths point inside the WoW client (e.g.
--- Fonts\ARKai_T.TTF), which the modern unified client actually ships, so they
--- genuinely load and render -- an automatic "does it look like the default?"
--- test cannot catch them. They're just legacy/locale cruft we don't want to
--- offer: the "AR ...GBK" and MoK faces are CJK, 2002 is a bitmap font, Skurri
--- is runic symbols, and "Friz Quadrata TT" duplicates Default. Arial Narrow
--- and Morpheus are intentionally kept (useful, readable Latin faces).
+-- Fonts hidden from the picker, keyed by EXACT LSM name (per-font reason
+-- tagged inline below). Most are LSM's built-in "client default" faces: they
+-- genuinely load on the modern unified client (so an automatic "looks like the
+-- default?" test can't catch them) -- they're just locale/legacy cruft.
 local EXCLUDED = {
     ["Harry P"]                        = true,  -- novelty handwriting
     ["2002"]                           = true,  -- bitmap font
