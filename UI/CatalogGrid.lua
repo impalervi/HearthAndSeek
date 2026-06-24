@@ -989,7 +989,7 @@ local function GetOrCreateModelViewer()
     titleSep:SetPoint("BOTTOMRIGHT", titleBar, "BOTTOMRIGHT")
     titleSep:SetColorTexture(0.25, 0.25, 0.28, 1)
 
-    f._titleText = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    f._titleText = titleBar:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
     f._titleText:SetPoint("LEFT", titleBar, "LEFT", 8, 0)
     f._titleText:SetTextColor(1, 0.82, 0, 1)
     f._titleText:SetText("3D Preview")
@@ -1012,16 +1012,16 @@ local function GetOrCreateModelViewer()
     infoSep:SetPoint("TOPRIGHT", infoPanel, "TOPRIGHT")
     infoSep:SetColorTexture(0.25, 0.25, 0.28, 1)
 
-    f._infoSource = infoPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f._infoSource = infoPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     f._infoSource:SetPoint("TOPLEFT", infoPanel, "TOPLEFT", 8, -8)
     f._infoSource:SetPoint("RIGHT", infoPanel, "RIGHT", -8, 0)
     f._infoSource:SetJustifyH("LEFT")
 
-    f._infoZone = infoPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f._infoZone = infoPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     f._infoZone:SetPoint("TOPLEFT", f._infoSource, "BOTTOMLEFT", 0, -2)
     f._infoZone:SetJustifyH("LEFT")
 
-    f._infoStorage = infoPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f._infoStorage = infoPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     f._infoStorage:SetPoint("TOPLEFT", f._infoZone, "BOTTOMLEFT", 0, -2)
     f._infoStorage:SetJustifyH("LEFT")
 
@@ -2225,7 +2225,7 @@ function NS.UI.InitCatalogGrid(parent)
     -- Count text — created externally on the bottom status bar if available,
     -- otherwise fall back to a grid-anchored label
     if not parent._countText then
-        parent._countText = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        parent._countText = parent:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
         parent._countText:SetPoint("BOTTOM", parent, "BOTTOM", 0, 10)
         parent._countText:SetTextColor(0.55, 0.55, 0.55, 1)
     end
