@@ -2027,9 +2027,20 @@ function NS.UI.InitCatalogDetail(parent)
     parent._itemNameHit = nameHit
     nameHit:Hide()  -- hidden until an item is selected
 
+    -- Theme tags row(s): clickable Aesthetic/Culture chips under the title,
+    -- rebuilt per item (see LayoutDetailTags). The container height is set per
+    -- item (~0 when the item has no themes), so the INFO header below only
+    -- shifts down when tags are present.
+    local tagContainer = CreateFrame("Frame", nil, infoSection)
+    tagContainer:SetPoint("TOPLEFT", parent._itemName, "BOTTOMLEFT", 0, -2)
+    tagContainer:SetPoint("RIGHT", infoSection, "RIGHT", -4, 0)
+    tagContainer:SetHeight(0.001)
+    parent._tagContainer = tagContainer
+    parent._tagPool = {}
+
     -- INFO section header
     local infoHeader = CreateDetailSectionHeader(infoSection, "INFO")
-    infoHeader:SetPoint("TOPLEFT", parent._itemName, "BOTTOMLEFT", 0, -6)
+    infoHeader:SetPoint("TOPLEFT", parent._tagContainer, "BOTTOMLEFT", 0, -4)
     infoHeader:SetPoint("RIGHT", infoSection, "RIGHT", -4, 0)
     parent._infoHeader = infoHeader
 
@@ -3382,6 +3393,316 @@ local function HideAllAdditionalVendors()
     detailPanel._additionalVendorCount = 0
 end
 
+-------------------------------------------------------------------------------
+-- Detail-panel theme tags
+-- Clickable chips under the item title, one per Aesthetic / Culture theme the
+-- item belongs to. Clicking a chip resets all filters and activates only that
+-- one (NS.UI.ActivateOnlyFilter). Styled like the filter-bar Reset button
+-- (ResetButtonNormal texture) with the label drawn in the theme's color.
+-- Extensibility is documented at DETAIL_TAG_CATEGORIES below.
+-------------------------------------------------------------------------------
+local TAG_HEIGHT = 16
+local TAG_HPAD   = 14   -- horizontal padding added to label width
+local TAG_GAP_X  = 4    -- horizontal gap between chips on a row
+local TAG_GAP_Y  = 3    -- vertical gap between wrapped rows
+local TAG_PAD_TOP    = 6  -- space above first tag row (gap from the item name)
+local TAG_PAD_BOTTOM = 6  -- space below last tag row (gap to the INFO header)
+-- Total tags shown under the item title, split EVENLY across the tag
+-- categories in DETAIL_TAG_CATEGORIES below. Each category shows up to
+-- floor(TAG_MAX_TOTAL / #categories) tags, strongest by score first. Adding a
+-- category automatically shrinks each one's share.
+local TAG_MAX_TOTAL = 8
+-- Magnifying-glass hover cursor (matches the panel's other hover links).
+local TAG_CURSOR = "INSPECT_CURSOR"
+
+-- Lazy themeID -> set membership per group, from CatalogData.
+local _themeGroupSets = nil
+local function ThemeGroupSet(groupID)
+    if not _themeGroupSets then
+        _themeGroupSets = {}
+        local groups = NS.CatalogData and NS.CatalogData.ThemeGroupThemes
+        if groups then
+            for gid, ids in pairs(groups) do
+                local set = {}
+                for _, tid in ipairs(ids) do set[tid] = true end
+                _themeGroupSets[gid] = set
+            end
+        end
+    end
+    return _themeGroupSets[groupID] or {}
+end
+
+-- Tags for one theme group (Aesthetic=2, Culture=1): ALL of the item's themes
+-- in that group, ranked by relevance (item.themeScores, strongest first; ties
+-- broken by ID for stable order). The per-category cap is applied later in
+-- CollectDetailTags so the total budget can be split across categories.
+local function ThemeGroupTags(item, groupID)
+    local out = {}
+    if not item or not item.themeIDs then return out end
+    local set = ThemeGroupSet(groupID)
+    local names = NS.CatalogData and NS.CatalogData.ThemeNames
+    if not names then return out end
+
+    -- Collect this item's theme IDs that belong to the group.
+    local matched = {}
+    for _, tid in ipairs(item.themeIDs) do
+        if set[tid] and names[tid] then
+            matched[#matched + 1] = tid
+        end
+    end
+
+    -- Rank by score (desc), then by ID (asc) for deterministic ties.
+    local scores = item.themeScores or {}
+    table.sort(matched, function(a, b)
+        local sa, sb = scores[a] or 0, scores[b] or 0
+        if sa ~= sb then return sa > sb end
+        return a < b
+    end)
+
+    for _, tid in ipairs(matched) do
+        out[#out + 1] = {
+            dimension = "theme",
+            value = tid,
+            label = names[tid],
+            color = NS.GetThemeColor(tid),
+            kind = "theme",
+        }
+    end
+    return out
+end
+
+-- The ordered list of tag categories shown under the item title. The total tag
+-- budget (TAG_MAX_TOTAL) is split evenly across these — each shows up to
+-- floor(TAG_MAX_TOTAL / #categories) of its tags. `get(item)` returns that
+-- category's tags already ranked by relevance (strongest first).
+--
+-- To add a category (e.g. clickable Category/subcategory chips), add an entry
+-- here whose get(item) returns { dimension, value, label, color, kind } tags;
+-- each category's share shrinks automatically as the list grows.
+local DETAIL_TAG_CATEGORIES = {
+    { label = "Aesthetic", get = function(item) return ThemeGroupTags(item, 2) end },
+    { label = "Culture",   get = function(item) return ThemeGroupTags(item, 1) end },
+}
+
+local function CollectDetailTags(item)
+    local n = #DETAIL_TAG_CATEGORIES
+    if n == 0 then return {} end
+    local perCat = math.max(1, math.floor(TAG_MAX_TOTAL / n))
+    local tags = {}
+    for _, cat in ipairs(DETAIL_TAG_CATEGORIES) do
+        local got = cat.get(item)  -- full, score-ranked
+        for i = 1, math.min(#got, perCat) do
+            tags[#tags + 1] = got[i]
+        end
+    end
+    return tags
+end
+
+-------------------------------------------------------------------------------
+-- Right-click action flyout for tags
+-- A small panel of clickable rows anchored under the clicked tag, styled like
+-- the grid's Collections submenu and dismissed by clicking elsewhere.
+-- entries = { { text = "...", onClick = function() end }, ... }.
+-------------------------------------------------------------------------------
+local FLYOUT_ROW_H = 20
+local FLYOUT_PAD   = 6
+local tagFlyout, tagFlyoutCatcher
+local tagFlyoutRows = {}
+
+local function CloseTagFlyout()
+    if tagFlyout then tagFlyout:Hide() end
+    if tagFlyoutCatcher then tagFlyoutCatcher:Hide() end
+end
+NS.UI.CloseTagFlyout = CloseTagFlyout
+
+local function EnsureTagFlyout()
+    if tagFlyout then return end
+
+    tagFlyoutCatcher = CreateFrame("Frame", nil, UIParent)
+    tagFlyoutCatcher:SetAllPoints(UIParent)
+    tagFlyoutCatcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    tagFlyoutCatcher:SetFrameLevel(500)
+    tagFlyoutCatcher:EnableMouse(true)
+    tagFlyoutCatcher:SetScript("OnMouseDown", CloseTagFlyout)
+    tagFlyoutCatcher:Hide()
+
+    tagFlyout = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    tagFlyout:SetFrameStrata("FULLSCREEN_DIALOG")
+    tagFlyout:SetFrameLevel(510)
+    tagFlyout:SetClampedToScreen(true)
+    tagFlyout:SetBackdrop({
+        bgFile   = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+    })
+    tagFlyout:SetBackdropColor(0.06, 0.06, 0.08, 0.97)
+    tagFlyout:SetBackdropBorderColor(0.40, 0.35, 0.20, 1)
+    tagFlyout:EnableMouse(true)  -- block clicks reaching the catcher
+    tagFlyout:Hide()
+end
+
+local function AcquireFlyoutRow(index)
+    local row = tagFlyoutRows[index]
+    if row then return row end
+    row = CreateFrame("Button", nil, tagFlyout)
+    row:SetHeight(FLYOUT_ROW_H)
+    row.hoverBg = row:CreateTexture(nil, "BACKGROUND")
+    row.hoverBg:SetAllPoints()
+    row.hoverBg:SetColorTexture(1, 0.82, 0, 0.10)
+    row.hoverBg:Hide()
+    row:SetScript("OnEnter", function(self) self.hoverBg:Show() end)
+    row:SetScript("OnLeave", function(self) self.hoverBg:Hide() end)
+    row.label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.label:SetPoint("LEFT", row, "LEFT", 8, 0)
+    row.label:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+    row.label:SetJustifyH("LEFT")
+    row:SetScript("OnClick", function(self)
+        local fn = self._onClick
+        CloseTagFlyout()           -- close first; the action may rebuild the UI
+        if fn then fn() end
+    end)
+    tagFlyoutRows[index] = row
+    return row
+end
+
+local function ShowTagFlyout(anchor, entries)
+    EnsureTagFlyout()
+    for _, r in ipairs(tagFlyoutRows) do r:Hide() end
+
+    local maxW = 0
+    for i, e in ipairs(entries) do
+        local row = AcquireFlyoutRow(i)
+        row.label:SetText(e.text)
+        row._onClick = e.onClick
+        local y = -(FLYOUT_PAD / 2 + (i - 1) * FLYOUT_ROW_H)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", tagFlyout, "TOPLEFT", FLYOUT_PAD / 2, y)
+        row:SetPoint("TOPRIGHT", tagFlyout, "TOPRIGHT", -FLYOUT_PAD / 2, y)
+        row:Show()
+        local w = row.label:GetStringWidth() + 20
+        if w > maxW then maxW = w end
+    end
+
+    tagFlyout:SetWidth(math.max(130, maxW + FLYOUT_PAD))
+    tagFlyout:SetHeight(#entries * FLYOUT_ROW_H + FLYOUT_PAD)
+    tagFlyout:ClearAllPoints()
+    tagFlyout:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+    tagFlyoutCatcher:Show()
+    tagFlyout:Show()
+end
+
+-- Get-or-create a pooled chip button on the tag container.
+local function AcquireTagChip(parent, index)
+    local pool = parent._tagPool
+    local chip = pool[index]
+    if chip then return chip end
+
+    chip = CreateFrame("Button", nil, parent._tagContainer)
+    chip:SetHeight(TAG_HEIGHT)
+    local bg = chip:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\ResetButtonNormal")
+    chip._bg = bg
+    local label = chip:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    label:SetPoint("CENTER", chip, "CENTER", 0, 0)
+    chip._label = label
+
+    chip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    chip:SetScript("OnClick", function(self, button)
+        local dim, value = self._dim, self._value
+        if not dim or value == nil then return end
+        if button == "RightButton" then
+            -- Flyout: choose isolate vs. additive filtering.
+            ShowTagFlyout(self, {
+                {
+                    text = "Show only this",
+                    onClick = function()
+                        if NS.UI.ActivateOnlyFilter then NS.UI.ActivateOnlyFilter(dim, value) end
+                    end,
+                },
+                {
+                    text = "Add to current filters",
+                    onClick = function()
+                        if NS.UI.AddToFilter then NS.UI.AddToFilter(dim, value) end
+                    end,
+                },
+            })
+        else
+            -- Left-click: the quick action (same as "Show only this").
+            if NS.UI.ActivateOnlyFilter then NS.UI.ActivateOnlyFilter(dim, value) end
+        end
+    end)
+    -- No tooltip: the magnifying-glass cursor is enough of an affordance.
+    chip:SetScript("OnEnter", function()
+        SetCursor(TAG_CURSOR)
+    end)
+    chip:SetScript("OnLeave", function()
+        ResetCursor()
+    end)
+
+    pool[index] = chip
+    return chip
+end
+
+-- Rebuild the theme-tag chips for an item: wrap into centered rows and size the
+-- container (incl. top/bottom padding). ShowItem's height recalc reads the
+-- container height back, so the INFO/SOURCE sections below stay positioned.
+local function LayoutDetailTags(parent, item)
+    local pool = parent._tagPool
+    if not pool or not parent._tagContainer then return end
+    for i = 1, #pool do pool[i]:Hide() end
+
+    local tags = CollectDetailTags(item)
+    if #tags == 0 then
+        parent._tagContainer:SetHeight(0.001)
+        return
+    end
+
+    local maxW = parent._tagContainer:GetWidth()
+    if not maxW or maxW <= 0 then
+        maxW = (NS.CatalogSizing and NS.CatalogSizing.DetailPanelWidth or 330) - 16
+    end
+
+    -- Pass 1: size each chip and assign it to a row (wrapping), tracking each
+    -- row's total width so pass 2 can center it.
+    local rows = { { chips = {}, width = 0 } }
+    local cur = rows[1]
+    for i, tag in ipairs(tags) do
+        local chip = AcquireTagChip(parent, i)
+        chip._label:SetText("|cff" .. NS.ColorToHex(tag.color) .. tag.label .. "|r")
+        local w = chip._label:GetStringWidth() + TAG_HPAD
+        chip:SetWidth(w)
+        chip._w = w
+        chip._dim, chip._value = tag.dimension, tag.value
+
+        local addW = (#cur.chips > 0) and (TAG_GAP_X + w) or w
+        if #cur.chips > 0 and (cur.width + addW) > maxW then
+            cur = { chips = {}, width = 0 }
+            rows[#rows + 1] = cur
+            addW = w
+        end
+        cur.chips[#cur.chips + 1] = chip
+        cur.width = cur.width + addW
+    end
+
+    -- Pass 2: position each row centered horizontally, top-padded.
+    local y = -TAG_PAD_TOP
+    for _, row in ipairs(rows) do
+        local x = math.max(0, (maxW - row.width) / 2)
+        for _, chip in ipairs(row.chips) do
+            chip:ClearAllPoints()
+            chip:SetPoint("TOPLEFT", parent._tagContainer, "TOPLEFT", x, y)
+            chip:Show()
+            x = x + chip._w + TAG_GAP_X
+        end
+        y = y - (TAG_HEIGHT + TAG_GAP_Y)
+    end
+
+    local nRows = #rows
+    local rowsBlock = nRows * TAG_HEIGHT + (nRows - 1) * TAG_GAP_Y
+    parent._tagContainer:SetHeight(TAG_PAD_TOP + rowsBlock + TAG_PAD_BOTTOM)
+end
+
 function NS.UI.CatalogDetail_ShowItem(item)
     if not detailPanel or not item then return end
     -- Reset chain view when switching to a different item
@@ -3406,6 +3727,9 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local qc = NS.QualityColors[item.quality] or NS.QualityColors[1]
     detailPanel._itemName:SetText(item.name)
     detailPanel._itemName:SetTextColor(qc[1], qc[2], qc[3], 1)
+
+    -- Clickable Aesthetic/Culture theme tags under the title
+    LayoutDetailTags(detailPanel, item)
 
     -- Wire up item name hit frame (tooltip + Wowhead link)
     detailPanel._itemNameHit._decorID = item.decorID
@@ -5473,7 +5797,13 @@ function NS.UI.CatalogDetail_ShowItem(item)
         -- Recalculate fixed info section height
         local infoH = 6 -- top padding (gap before _itemName)
         infoH = infoH + (detailPanel._itemName:GetStringHeight() or 16)
-        infoH = infoH + 6 + 22 -- gap + infoHeader
+        -- Theme tags row(s) between the name and the INFO header. The container
+        -- height is ~0 when the item has no themes (set in LayoutDetailTags),
+        -- so this matches the anchor chain in both cases. MUST be included or
+        -- the info section is too short and the SOURCE section below overlaps.
+        infoH = infoH + 2 -- gap: itemName -> tagContainer
+        infoH = infoH + (detailPanel._tagContainer and detailPanel._tagContainer:GetHeight() or 0)
+        infoH = infoH + 4 + 22 -- gap (tagContainer -> infoHeader) + infoHeader
         infoH = infoH + 2 + 18 -- gap + infoRow1
         infoH = infoH + 2 + 18 -- gap + infoRow2
         infoH = infoH + 4 + 22 -- gap + collectedBanner
