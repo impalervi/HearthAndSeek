@@ -3504,6 +3504,99 @@ local function CollectDetailTags(item)
     return tags
 end
 
+-------------------------------------------------------------------------------
+-- Right-click action flyout for tags
+-- A small panel of clickable rows anchored under the clicked tag, styled like
+-- the grid's Collections submenu and dismissed by clicking elsewhere.
+-- entries = { { text = "...", onClick = function() end }, ... }.
+-------------------------------------------------------------------------------
+local FLYOUT_ROW_H = 20
+local FLYOUT_PAD   = 6
+local tagFlyout, tagFlyoutCatcher
+local tagFlyoutRows = {}
+
+local function CloseTagFlyout()
+    if tagFlyout then tagFlyout:Hide() end
+    if tagFlyoutCatcher then tagFlyoutCatcher:Hide() end
+end
+NS.UI.CloseTagFlyout = CloseTagFlyout
+
+local function EnsureTagFlyout()
+    if tagFlyout then return end
+
+    tagFlyoutCatcher = CreateFrame("Frame", nil, UIParent)
+    tagFlyoutCatcher:SetAllPoints(UIParent)
+    tagFlyoutCatcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    tagFlyoutCatcher:SetFrameLevel(500)
+    tagFlyoutCatcher:EnableMouse(true)
+    tagFlyoutCatcher:SetScript("OnMouseDown", CloseTagFlyout)
+    tagFlyoutCatcher:Hide()
+
+    tagFlyout = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    tagFlyout:SetFrameStrata("FULLSCREEN_DIALOG")
+    tagFlyout:SetFrameLevel(510)
+    tagFlyout:SetClampedToScreen(true)
+    tagFlyout:SetBackdrop({
+        bgFile   = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+    })
+    tagFlyout:SetBackdropColor(0.06, 0.06, 0.08, 0.97)
+    tagFlyout:SetBackdropBorderColor(0.40, 0.35, 0.20, 1)
+    tagFlyout:EnableMouse(true)  -- block clicks reaching the catcher
+    tagFlyout:Hide()
+end
+
+local function AcquireFlyoutRow(index)
+    local row = tagFlyoutRows[index]
+    if row then return row end
+    row = CreateFrame("Button", nil, tagFlyout)
+    row:SetHeight(FLYOUT_ROW_H)
+    row.hoverBg = row:CreateTexture(nil, "BACKGROUND")
+    row.hoverBg:SetAllPoints()
+    row.hoverBg:SetColorTexture(1, 0.82, 0, 0.10)
+    row.hoverBg:Hide()
+    row:SetScript("OnEnter", function(self) self.hoverBg:Show() end)
+    row:SetScript("OnLeave", function(self) self.hoverBg:Hide() end)
+    row.label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.label:SetPoint("LEFT", row, "LEFT", 8, 0)
+    row.label:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+    row.label:SetJustifyH("LEFT")
+    row:SetScript("OnClick", function(self)
+        local fn = self._onClick
+        CloseTagFlyout()           -- close first; the action may rebuild the UI
+        if fn then fn() end
+    end)
+    tagFlyoutRows[index] = row
+    return row
+end
+
+local function ShowTagFlyout(anchor, entries)
+    EnsureTagFlyout()
+    for _, r in ipairs(tagFlyoutRows) do r:Hide() end
+
+    local maxW = 0
+    for i, e in ipairs(entries) do
+        local row = AcquireFlyoutRow(i)
+        row.label:SetText(e.text)
+        row._onClick = e.onClick
+        local y = -(FLYOUT_PAD / 2 + (i - 1) * FLYOUT_ROW_H)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", tagFlyout, "TOPLEFT", FLYOUT_PAD / 2, y)
+        row:SetPoint("TOPRIGHT", tagFlyout, "TOPRIGHT", -FLYOUT_PAD / 2, y)
+        row:Show()
+        local w = row.label:GetStringWidth() + 20
+        if w > maxW then maxW = w end
+    end
+
+    tagFlyout:SetWidth(math.max(130, maxW + FLYOUT_PAD))
+    tagFlyout:SetHeight(#entries * FLYOUT_ROW_H + FLYOUT_PAD)
+    tagFlyout:ClearAllPoints()
+    tagFlyout:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+    tagFlyoutCatcher:Show()
+    tagFlyout:Show()
+end
+
 -- Get-or-create a pooled chip button on the tag container.
 local function AcquireTagChip(parent, index)
     local pool = parent._tagPool
@@ -3520,9 +3613,29 @@ local function AcquireTagChip(parent, index)
     label:SetPoint("CENTER", chip, "CENTER", 0, 0)
     chip._label = label
 
-    chip:SetScript("OnClick", function(self)
-        if self._dim and self._value ~= nil and NS.UI.ActivateOnlyFilter then
-            NS.UI.ActivateOnlyFilter(self._dim, self._value)
+    chip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    chip:SetScript("OnClick", function(self, button)
+        local dim, value = self._dim, self._value
+        if not dim or value == nil then return end
+        if button == "RightButton" then
+            -- Flyout: choose isolate vs. additive filtering.
+            ShowTagFlyout(self, {
+                {
+                    text = "Show only this",
+                    onClick = function()
+                        if NS.UI.ActivateOnlyFilter then NS.UI.ActivateOnlyFilter(dim, value) end
+                    end,
+                },
+                {
+                    text = "Add to current filters",
+                    onClick = function()
+                        if NS.UI.AddToFilter then NS.UI.AddToFilter(dim, value) end
+                    end,
+                },
+            })
+        else
+            -- Left-click: the quick action (same as "Show only this").
+            if NS.UI.ActivateOnlyFilter then NS.UI.ActivateOnlyFilter(dim, value) end
         end
     end)
     -- No tooltip: the magnifying-glass cursor is enough of an affordance.

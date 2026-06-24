@@ -2043,15 +2043,28 @@ end
 -- here mapping it to its widget table + toggle function. `value` is the same key
 -- the toggle/widget use (themeID, sourceType string, subcatID, faction bucket…).
 -------------------------------------------------------------------------------
+-- stateKey = the filterState set this dimension writes into (used to detect
+-- "already active"); widgetTable = the dropdown checkbox table; toggle = the
+-- per-dimension toggle function (which calls ApplyFilters -> refreshes grid,
+-- counts and footer pills).
 local ACTIVATE_FILTER_DIMENSIONS = {
-    theme       = { widgetTable = "themes",        toggle = "CatalogGrid_ToggleTheme" },
-    source      = { widgetTable = "sources",       toggle = "CatalogGrid_ToggleSource" },
-    zone        = { widgetTable = "zones",         toggle = "CatalogGrid_ToggleZone" },
-    quality     = { widgetTable = "qualities",     toggle = "CatalogGrid_ToggleQuality" },
-    profession  = { widgetTable = "professions",   toggle = "CatalogGrid_ToggleProfession" },
-    subcategory = { widgetTable = "subcategories", toggle = "CatalogGrid_ToggleSubcategory" },
-    faction     = { widgetTable = "factions",      toggle = "CatalogGrid_ToggleFaction" },
+    theme       = { stateKey = "themes",        widgetTable = "themes",        toggle = "CatalogGrid_ToggleTheme" },
+    source      = { stateKey = "sources",       widgetTable = "sources",       toggle = "CatalogGrid_ToggleSource" },
+    zone        = { stateKey = "zones",         widgetTable = "zones",         toggle = "CatalogGrid_ToggleZone" },
+    quality     = { stateKey = "qualities",     widgetTable = "qualities",     toggle = "CatalogGrid_ToggleQuality" },
+    profession  = { stateKey = "professions",   widgetTable = "professions",   toggle = "CatalogGrid_ToggleProfession" },
+    subcategory = { stateKey = "subcategories", widgetTable = "subcategories", toggle = "CatalogGrid_ToggleSubcategory" },
+    faction     = { stateKey = "factions",      widgetTable = "factions",      toggle = "CatalogGrid_ToggleFaction" },
 }
+
+-- Check the dropdown widget for (dimension, value), if one exists.
+local function SyncFilterWidget(cfg, value, checked)
+    local wt = filterWidgets[cfg.widgetTable]
+    local widget = wt and wt[value]
+    if widget and widget.check then
+        widget.check:SetChecked(checked)
+    end
+end
 
 function NS.UI.ActivateOnlyFilter(dimension, value)
     local cfg = ACTIVATE_FILTER_DIMENSIONS[dimension]
@@ -2060,15 +2073,30 @@ function NS.UI.ActivateOnlyFilter(dimension, value)
     -- Clear everything (state + all checkboxes + search), then activate one.
     -- (Tags are only clickable while the catalog/detail panel is open.)
     NS.UI.ResetAllFilters()
-
-    local wt = filterWidgets[cfg.widgetTable]
-    local widget = wt and wt[value]
-    if widget and widget.check then
-        widget.check:SetChecked(true)
-    end
+    SyncFilterWidget(cfg, value, true)
 
     local fn = NS.UI[cfg.toggle]
     if fn then fn(value, true) end   -- updates filterState, grid, counts, pills
+end
+
+-- AddToFilter: enable one filter value WITHOUT clearing the others (the "Add to
+-- current filters" tag action). Idempotent — if the value is already active it
+-- is a no-op, so it never double-adds state, footer pills, or counts. The
+-- underlying filterState entry is a set keyed by value, so even without this
+-- guard a repeat could not duplicate; the guard also avoids a redundant
+-- re-filter pass.
+function NS.UI.AddToFilter(dimension, value)
+    local cfg = ACTIVATE_FILTER_DIMENSIONS[dimension]
+    if not cfg or value == nil then return end
+
+    local fs = NS.UI.CatalogGrid_GetFilterState and NS.UI.CatalogGrid_GetFilterState()
+    if fs and fs[cfg.stateKey] and fs[cfg.stateKey][value] then
+        return  -- already an active filter; nothing to do
+    end
+
+    SyncFilterWidget(cfg, value, true)
+    local fn = NS.UI[cfg.toggle]
+    if fn then fn(value, true) end   -- adds one entry, then refreshes everything
 end
 
 -------------------------------------------------------------------------------
