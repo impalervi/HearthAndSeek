@@ -3415,23 +3415,6 @@ local TAG_MAX_TOTAL = 8
 -- Magnifying-glass hover cursor (matches the panel's other hover links).
 local TAG_CURSOR = "INSPECT_CURSOR"
 
--- Lazy themeID -> set membership per group, from CatalogData.
-local _themeGroupSets = nil
-local function ThemeGroupSet(groupID)
-    if not _themeGroupSets then
-        _themeGroupSets = {}
-        local groups = NS.CatalogData and NS.CatalogData.ThemeGroupThemes
-        if groups then
-            for gid, ids in pairs(groups) do
-                local set = {}
-                for _, tid in ipairs(ids) do set[tid] = true end
-                _themeGroupSets[gid] = set
-            end
-        end
-    end
-    return _themeGroupSets[groupID] or {}
-end
-
 -- Tags for one theme group (Aesthetic=2, Culture=1): ALL of the item's themes
 -- in that group, ranked by relevance (item.themeScores, strongest first; ties
 -- broken by ID for stable order). The per-category cap is applied later in
@@ -3439,7 +3422,7 @@ end
 local function ThemeGroupTags(item, groupID)
     local out = {}
     if not item or not item.themeIDs then return out end
-    local set = ThemeGroupSet(groupID)
+    local set = NS.GetThemeGroupSet(groupID)
     local names = NS.CatalogData and NS.CatalogData.ThemeNames
     if not names then return out end
 

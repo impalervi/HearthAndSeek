@@ -1447,21 +1447,6 @@ local function UpdateCountText()
     gridParent._countText:SetText(string.format("Showing %d items", totalCount))
 end
 
--- Theme group membership sets (Aesthetic = group 2, Culture = group 1), built
--- once from the static CatalogData. Used to treat Aesthetic and Culture as two
--- separate filter facets: UNION within each group, INTERSECTION across them.
-local _aesThemeSet, _culThemeSet
-local function GetThemeGroupSets()
-    if _aesThemeSet then return _aesThemeSet, _culThemeSet end
-    local groups = NS.CatalogData and NS.CatalogData.ThemeGroupThemes
-    if not groups then return {}, {} end  -- data not ready; don't cache empty
-    local aes, cul = {}, {}
-    for _, tid in ipairs(groups[2] or {}) do aes[tid] = true end
-    for _, tid in ipairs(groups[1] or {}) do cul[tid] = true end
-    _aesThemeSet, _culThemeSet = aes, cul
-    return aes, cul
-end
-
 -------------------------------------------------------------------------------
 -- Apply filters (main filtering function — single pass with dynamic counts)
 --
@@ -1531,7 +1516,8 @@ function NS.UI.CatalogGrid_ApplyFilters()
     -- Partition the active selections once so the per-item predicate can AND
     -- the two groups. `hasThemeFilter` (either group active) drives the
     -- confidence sort below.
-    local aesThemeSet, culThemeSet = GetThemeGroupSets()
+    local aesThemeSet = NS.GetThemeGroupSet(2)  -- Aesthetic
+    local culThemeSet = NS.GetThemeGroupSet(1)  -- Culture
     local hasAesFilter, hasCulFilter = false, false
     for tid in pairs(filterState.themes) do
         if aesThemeSet[tid] then

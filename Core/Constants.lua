@@ -267,6 +267,25 @@ function NS.GetThemeColor(themeID)
     return NS.ThemeColors[themeID] or NS.ThemeColorDefault
 end
 
+-- Cached { themeID = true } membership set for a theme group (Culture = 1,
+-- Aesthetic = 2), built once from NS.CatalogData.ThemeGroupThemes. Returns an
+-- empty table (uncached) until the generated data has loaded, so a caller that
+-- runs early doesn't latch onto an empty set.
+local _themeGroupSets
+function NS.GetThemeGroupSet(groupID)
+    local groups = NS.CatalogData and NS.CatalogData.ThemeGroupThemes
+    if not groups then return {} end
+    if not _themeGroupSets then
+        _themeGroupSets = {}
+        for gid, ids in pairs(groups) do
+            local set = {}
+            for _, tid in ipairs(ids) do set[tid] = true end
+            _themeGroupSets[gid] = set
+        end
+    end
+    return _themeGroupSets[groupID] or {}
+end
+
 --- Convert an {r,g,b} color (0-1) to a "rrggbb" hex string for |cffRRGGBB.
 function NS.ColorToHex(c)
     local function ch(v)
