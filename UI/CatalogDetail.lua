@@ -255,7 +255,7 @@ local function GetOrCreateCopyPopup()
     f:EnableMouse(true)
     f:Hide()
 
-    local hint = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local hint = f:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     hint:SetPoint("TOP", f, "TOP", 0, -8)
     hint:SetText("|cff55aaeeCTRL+C to copy|r  |cff666666ESC to close|r")
 
@@ -263,7 +263,7 @@ local function GetOrCreateCopyPopup()
     eb:SetHeight(20)
     eb:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 10, 8)
     eb:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -10, 8)
-    eb:SetFontObject(GameFontHighlightSmall)
+    eb:SetFontObject(HearthAndSeek_HighlightSmall)
     eb:SetAutoFocus(false)
     eb:SetJustifyH("CENTER")
     eb:SetScript("OnEscapePressed", function(self)
@@ -348,7 +348,7 @@ end
 local function CreateDetailSectionHeader(parent, labelText)
     local container = CreateFrame("Frame", nil, parent)
     container:SetHeight(22)
-    local label = container:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local label = container:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     label:SetPoint("TOPLEFT", 0, 0)
     label:SetText(labelText)
     label:SetTextColor(0.50, 0.50, 0.50, 1)
@@ -372,7 +372,7 @@ local function CreateInfoRow(parent, cellCount)
     for i = 1, cellCount do
         local cell = CreateFrame("Frame", nil, row)
         cell:SetHeight(18)
-        local text = cell:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local text = cell:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
         text:SetPoint("CENTER")
         text:SetJustifyH("CENTER")
         cell._text = text
@@ -847,7 +847,7 @@ function NS.UI.ShowBigModelViewer(item)
         fallbackIcon:Hide()
         f._fallbackIcon = fallbackIcon
 
-        local fallbackText = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local fallbackText = f:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
         fallbackText:SetPoint("TOP", fallbackIcon, "BOTTOM", 0, -16)
         fallbackText:SetText("No 3D model available for this item")
         fallbackText:SetTextColor(0.5, 0.5, 0.5, 1)
@@ -877,7 +877,7 @@ function NS.UI.ShowBigModelViewer(item)
         bgTex:SetVertexColor(1, 1, 1, 1)
 
         -- Title bar
-        local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        local title = f:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
         title:SetPoint("TOP", f, "TOP", 0, -8)
         title:SetTextColor(0.90, 0.76, 0.25, 1)
         f._title = title
@@ -1119,14 +1119,14 @@ function NS.UI.InitCatalogDetail(parent)
     parent._watermark = wmFrame
 
     -- No model placeholder
-    parent._noModelText = modelBg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._noModelText = modelBg:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._noModelText:SetPoint("CENTER")
     parent._noModelText:SetText("No 3D Preview")
     parent._noModelText:SetTextColor(0.4, 0.4, 0.4, 1)
     parent._noModelText:Hide()
 
     -- Alt+Click hint (centered between corbels at bottom of model frame)
-    local ctrlHint = modelBg:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local ctrlHint = modelBg:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     ctrlHint:SetPoint("BOTTOM", modelBg, "BOTTOM", 0, 6)
     ctrlHint:SetText("|cff8a7340ALT+Left Click for full screen preview|r")
     parent._ctrlHint = ctrlHint
@@ -1147,7 +1147,7 @@ function NS.UI.InitCatalogDetail(parent)
     parent._navHeader = navHeader
 
     -- Zidormi timeline warning (shown when zone requires Zidormi)
-    parent._zidormiWarning = bottomSection:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._zidormiWarning = bottomSection:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._zidormiWarning:SetPoint("TOPLEFT", navHeader, "BOTTOMLEFT", 0, -4)
     parent._zidormiWarning:SetPoint("RIGHT", bottomSection, "RIGHT", -4, 0)
     parent._zidormiWarning:SetJustifyH("CENTER")
@@ -1624,7 +1624,7 @@ function NS.UI.InitCatalogDetail(parent)
     parent._altNavBtn:Hide()
 
     -- Waypoint status text (above open-map button or waypoint button)
-    parent._waypointStatus = bottomSection:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._waypointStatus = bottomSection:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._waypointStatus:SetPoint("BOTTOMLEFT", parent._openMapBtn, "TOPLEFT", 0, 4)
     parent._waypointStatus:SetPoint("BOTTOMRIGHT", parent._openMapBtn, "TOPRIGHT", 0, 4)
     parent._waypointStatus:SetTextColor(0.5, 0.5, 0.5, 1)
@@ -1665,7 +1665,7 @@ function NS.UI.InitCatalogDetail(parent)
     parent._waypointStatusHit = statusHit
 
     -- Covenant requirement warning (Shadowlands covenant-locked vendors)
-    parent._covenantStatus = bottomSection:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._covenantStatus = bottomSection:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._covenantStatus:SetTextColor(0.5, 0.5, 0.5, 1)
     parent._covenantStatus:SetWordWrap(true)
     parent._covenantStatus:Hide()
@@ -1705,7 +1705,7 @@ function NS.UI.InitCatalogDetail(parent)
     local arcHint = CreateFrame("Frame", nil, bottomSection)
     arcHint:SetSize(CatSizing.DetailPanelWidth - 16, 16)
     arcHint:EnableMouse(true)
-    local arcHintText = arcHint:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local arcHintText = arcHint:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     arcHintText:SetAllPoints()
     arcHintText:SetText("Use |cff0070dd[Personal Key to the Arcantina]|r")
     arcHintText:SetJustifyH("CENTER")
@@ -1735,7 +1735,7 @@ function NS.UI.InitCatalogDetail(parent)
     parent._waypointBtnHit = btnHit
 
     -- Wowhead link box (copyable URL, shown on CTRL+Click or when coords missing)
-    local linkLabel = bottomSection:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local linkLabel = bottomSection:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     linkLabel:SetPoint("BOTTOMLEFT", parent._waypointStatus, "TOPLEFT", 0, 4)
     linkLabel:SetPoint("BOTTOMRIGHT", parent._waypointStatus, "TOPRIGHT", 0, 4)
     linkLabel:SetJustifyH("CENTER")
@@ -1747,7 +1747,7 @@ function NS.UI.InitCatalogDetail(parent)
     linkBox:SetHeight(20)
     linkBox:SetPoint("BOTTOMLEFT", linkLabel, "TOPLEFT", 0, 2)
     linkBox:SetPoint("BOTTOMRIGHT", linkLabel, "TOPRIGHT", 0, 2)
-    linkBox:SetFontObject(GameFontHighlightSmall)
+    linkBox:SetFontObject(HearthAndSeek_HighlightSmall)
     linkBox:SetAutoFocus(false)
     linkBox:SetJustifyH("CENTER")
     linkBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
@@ -1782,7 +1782,7 @@ function NS.UI.InitCatalogDetail(parent)
     crossIcon:SetPoint("TOP", crossPopup, "TOP", 0, -8)
     crossIcon:SetTexture("Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew")
 
-    local crossText = crossPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local crossText = crossPopup:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     crossText:SetPoint("TOP", crossIcon, "BOTTOM", 0, -4)
     crossText:SetPoint("LEFT", crossPopup, "LEFT", 10, 0)
     crossText:SetPoint("RIGHT", crossPopup, "RIGHT", -10, 0)
@@ -1830,7 +1830,7 @@ function NS.UI.InitCatalogDetail(parent)
     zidIcon:SetPoint("TOP", zidormiPopup, "TOP", 0, -8)
     zidIcon:SetTexture("Interface\\Icons\\Spell_Holy_BorrowedTime")
 
-    local zidText = zidormiPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local zidText = zidormiPopup:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     zidText:SetPoint("TOP", zidIcon, "BOTTOM", 0, -4)
     zidText:SetPoint("LEFT", zidormiPopup, "LEFT", 10, 0)
     zidText:SetPoint("RIGHT", zidormiPopup, "RIGHT", -10, 0)
@@ -1873,7 +1873,7 @@ function NS.UI.InitCatalogDetail(parent)
     successPopup:SetBackdropBorderColor(0.2, 0.8, 0.2, 1)
     successPopup:Hide()
 
-    local successText = successPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local successText = successPopup:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     successText:SetPoint("TOPLEFT", successPopup, "TOPLEFT", 10, -10)
     successText:SetPoint("BOTTOMRIGHT", successPopup, "BOTTOMRIGHT", -10, 10)
     successText:SetJustifyH("CENTER")
@@ -1968,7 +1968,7 @@ function NS.UI.InitCatalogDetail(parent)
     favBtn:Hide()  -- hidden until an item is selected
 
     -- Item name (centered, quality-colored, leaves room for fav star at right)
-    parent._itemName = infoSection:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    parent._itemName = infoSection:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
     parent._itemName:SetPoint("TOPLEFT", infoSection, "TOPLEFT", 4, -6)
     parent._itemName:SetPoint("RIGHT", infoSection, "RIGHT", -38, 0)
     parent._itemName:SetJustifyH("CENTER")
@@ -2027,14 +2027,25 @@ function NS.UI.InitCatalogDetail(parent)
     parent._itemNameHit = nameHit
     nameHit:Hide()  -- hidden until an item is selected
 
+    -- Theme tags row(s): clickable Aesthetic/Culture chips under the title,
+    -- rebuilt per item (see LayoutDetailTags). The container height is set per
+    -- item (~0 when the item has no themes), so the INFO header below only
+    -- shifts down when tags are present.
+    local tagContainer = CreateFrame("Frame", nil, infoSection)
+    tagContainer:SetPoint("TOPLEFT", parent._itemName, "BOTTOMLEFT", 0, -2)
+    tagContainer:SetPoint("RIGHT", infoSection, "RIGHT", -4, 0)
+    tagContainer:SetHeight(0.001)
+    parent._tagContainer = tagContainer
+    parent._tagPool = {}
+
     -- INFO section header
     local infoHeader = CreateDetailSectionHeader(infoSection, "INFO")
-    infoHeader:SetPoint("TOPLEFT", parent._itemName, "BOTTOMLEFT", 0, -6)
+    infoHeader:SetPoint("TOPLEFT", parent._tagContainer, "BOTTOMLEFT", 0, -4)
     infoHeader:SetPoint("RIGHT", infoSection, "RIGHT", -4, 0)
     parent._infoHeader = infoHeader
 
     -- DETAILS hover trigger (right side of INFO header row)
-    local detailsLabel = infoHeader:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local detailsLabel = infoHeader:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     detailsLabel:SetPoint("TOPRIGHT", infoHeader, "TOPRIGHT", -2, 0)
     detailsLabel:SetText("DETAILS")
     detailsLabel:SetTextColor(0.4, 0.7, 1.0, 0.7)
@@ -2074,7 +2085,7 @@ function NS.UI.InitCatalogDetail(parent)
     detailsFlyout:Hide()
 
     -- Flyout header
-    local flyoutHeader = detailsFlyout:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local flyoutHeader = detailsFlyout:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     flyoutHeader:SetPoint("TOPLEFT", detailsFlyout, "TOPLEFT", 10, -8)
     flyoutHeader:SetText("ITEM DETAILS")
     flyoutHeader:SetTextColor(0.90, 0.76, 0.25, 1)
@@ -2090,10 +2101,10 @@ function NS.UI.InitCatalogDetail(parent)
     -- Pool of label+value row pairs
     local flyoutRows = {}
     for i = 1, FLYOUT_MAX_ROWS do
-        local lbl = detailsFlyout:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local lbl = detailsFlyout:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Highlight")
         lbl:SetJustifyH("LEFT")
         lbl:SetTextColor(0.90, 0.76, 0.25, 1)
-        local val = detailsFlyout:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local val = detailsFlyout:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Highlight")
         val:SetJustifyH("LEFT")
         val:SetTextColor(0.88, 0.88, 0.88, 1)
         flyoutRows[i] = { lbl = lbl, val = val }
@@ -2163,7 +2174,7 @@ function NS.UI.InitCatalogDetail(parent)
     local MAX_COST_SEGS = 3
     local costSegs = {}
     for i = 1, MAX_COST_SEGS do
-        local segText = infoSection:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local segText = infoSection:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
         segText:SetJustifyH("LEFT")
         segText:SetTextColor(0.75, 0.75, 0.75, 1)
         segText:Hide()
@@ -2186,7 +2197,7 @@ function NS.UI.InitCatalogDetail(parent)
     -- Separator FontStrings between cost segments
     local costSeps = {}
     for i = 1, MAX_COST_SEGS - 1 do
-        local sep = infoSection:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local sep = infoSection:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
         sep:SetText("+")
         sep:SetTextColor(0.5, 0.5, 0.5, 1)
         sep:Hide()
@@ -2202,7 +2213,7 @@ function NS.UI.InitCatalogDetail(parent)
     collectedBanner:SetPoint("RIGHT", infoSection, "RIGHT", -4, 0)
     collectedBanner:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
     collectedBanner:SetBackdropColor(0, 0, 0, 0)
-    local collectedText = collectedBanner:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local collectedText = collectedBanner:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     collectedText:SetPoint("CENTER")
     collectedText:SetJustifyH("CENTER")
     collectedBanner._text = collectedText
@@ -2343,13 +2354,13 @@ function NS.UI.InitCatalogDetail(parent)
     parent._sourceHeader = sourceHeader
 
     -- Source type
-    parent._sourceLine = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    parent._sourceLine = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
     parent._sourceLine:SetPoint("TOPLEFT", sourceHeader, "BOTTOMLEFT", 0, -4)
     parent._sourceLine:SetPoint("RIGHT", middleChild, "RIGHT", -4, 0)
     parent._sourceLine:SetJustifyH("LEFT")
 
     -- Acquisition instructions
-    parent._acquireLine = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._acquireLine = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._acquireLine:SetPoint("TOPLEFT", parent._sourceLine, "BOTTOMLEFT", 0, -4)
     parent._acquireLine:SetPoint("RIGHT", middleChild, "RIGHT", -4, 0)
     parent._acquireLine:SetJustifyH("LEFT")
@@ -2474,7 +2485,7 @@ function NS.UI.InitCatalogDetail(parent)
     parent._dropMobCount = 0
     local MAX_DROP_MOBS = 12
     for poolIdx = 1, MAX_DROP_MOBS do
-        local mobLine = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local mobLine = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
         mobLine:SetJustifyH("LEFT")
         mobLine:SetWordWrap(false)
         mobLine:Hide()
@@ -2525,7 +2536,7 @@ function NS.UI.InitCatalogDetail(parent)
 
     -- Vendor line (separate from acquisition text, clickable)
     -- Zone line (separate clickable element for Quest items)
-    parent._zoneLine = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._zoneLine = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._zoneLine:SetPoint("TOPLEFT", parent._acquireLine, "BOTTOMLEFT", 0, -2)
     parent._zoneLine:SetPoint("RIGHT", middleChild, "RIGHT", -4, 0)
     parent._zoneLine:SetJustifyH("LEFT")
@@ -2555,13 +2566,13 @@ function NS.UI.InitCatalogDetail(parent)
     parent._zoneHit = zoneHit
 
     -- Vendor prefix: "Purchase from " (non-interactive)
-    parent._vendorPrefix = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._vendorPrefix = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._vendorPrefix:SetJustifyH("LEFT")
     parent._vendorPrefix:SetWordWrap(false)
     parent._vendorPrefix:Hide()
 
     -- Vendor NPC name (interactive — vendorHit covers only this)
-    parent._vendorLine = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._vendorLine = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._vendorLine:SetJustifyH("LEFT")
     parent._vendorLine:SetWordWrap(false)
     parent._vendorLine:Hide()
@@ -2637,13 +2648,13 @@ function NS.UI.InitCatalogDetail(parent)
     parent._vendorHit = vendorHit
 
     -- Vendor zone "in " prefix (non-interactive)
-    parent._vendorZoneIn = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._vendorZoneIn = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._vendorZoneIn:SetJustifyH("LEFT")
     parent._vendorZoneIn:SetWordWrap(false)
     parent._vendorZoneIn:Hide()
 
     -- Vendor zone name (interactive — vendorZoneHit covers only this)
-    parent._vendorZonePart = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._vendorZonePart = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._vendorZonePart:SetJustifyH("LEFT")
     parent._vendorZonePart:SetWordWrap(false)
     parent._vendorZonePart:Hide()
@@ -2690,7 +2701,7 @@ function NS.UI.InitCatalogDetail(parent)
     }
 
     -- Vendor note: "(available after completing the quest)" etc.
-    parent._vendorNote = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._vendorNote = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._vendorNote:SetJustifyH("LEFT")
     parent._vendorNote:SetWordWrap(true)
     parent._vendorNote:SetSpacing(2)
@@ -2699,12 +2710,12 @@ function NS.UI.InitCatalogDetail(parent)
     ---------------------------------------------------------------------------
     -- Vendor unlock quest line: "Requires quest: <quest name>" with Ctrl+Click
     ---------------------------------------------------------------------------
-    parent._vendorUnlockPrefix = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._vendorUnlockPrefix = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._vendorUnlockPrefix:SetJustifyH("LEFT")
     parent._vendorUnlockPrefix:SetWordWrap(false)
     parent._vendorUnlockPrefix:Hide()
 
-    parent._vendorUnlockQuestName = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._vendorUnlockQuestName = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._vendorUnlockQuestName:SetJustifyH("LEFT")
     parent._vendorUnlockQuestName:SetWordWrap(true)
     parent._vendorUnlockQuestName:Hide()
@@ -2737,7 +2748,7 @@ function NS.UI.InitCatalogDetail(parent)
     ---------------------------------------------------------------------------
     -- Treasure source: "Found in: <treasure>" with interactive name + zone
     ---------------------------------------------------------------------------
-    parent._treasureLine = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._treasureLine = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._treasureLine:SetJustifyH("LEFT")
     parent._treasureLine:SetWordWrap(false)
     parent._treasureLine:Hide()
@@ -2788,7 +2799,7 @@ function NS.UI.InitCatalogDetail(parent)
     parent._treasureHit = treasureHit
 
     -- Treasure zone part: " in <Zone>" (inline after _treasureLine)
-    parent._treasureZonePart = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    parent._treasureZonePart = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     parent._treasureZonePart:SetJustifyH("LEFT")
     parent._treasureZonePart:SetWordWrap(false)
     parent._treasureZonePart:Hide()
@@ -2820,7 +2831,7 @@ function NS.UI.InitCatalogDetail(parent)
     local MAX_TREASURE_HINTS = 4
     local treasureHintLines = {}
     for i = 1, MAX_TREASURE_HINTS do
-        local hintText = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local hintText = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
         hintText:SetJustifyH("LEFT")
         hintText:SetTextColor(0.7, 0.7, 0.7, 1)
         hintText:Hide()
@@ -2852,7 +2863,7 @@ function NS.UI.InitCatalogDetail(parent)
     local MAX_CONTAINER_LINES = 6
     local containerLines = {}
     for i = 1, MAX_CONTAINER_LINES do
-        local cText = middleChild:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local cText = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
         cText:SetJustifyH("LEFT")
         cText:SetTextColor(0.7, 0.7, 0.7, 1)
         cText:Hide()
@@ -2907,7 +2918,7 @@ function NS.UI.InitCatalogDetail(parent)
     chainContainer:Hide()
 
     -- Chain header: "Quest Chain: X/Y completed"
-    local chainHeader = chainContainer:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local chainHeader = chainContainer:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     chainHeader:SetPoint("TOPLEFT", 0, 0)
     chainHeader:SetPoint("RIGHT", 0, 0)
     chainHeader:SetJustifyH("LEFT")
@@ -2917,7 +2928,7 @@ function NS.UI.InitCatalogDetail(parent)
     local chainToggle = CreateFrame("Button", nil, chainContainer)
     chainToggle:SetPoint("TOPRIGHT", chainContainer, "TOPRIGHT", 0, 0)
     chainToggle:SetHeight(14)
-    local chainToggleText = chainToggle:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local chainToggleText = chainToggle:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     chainToggleText:SetAllPoints()
     chainToggleText:SetJustifyH("RIGHT")
     chainToggle._text = chainToggleText
@@ -3002,7 +3013,7 @@ function NS.UI.InitCatalogDetail(parent)
     parent._chainTailCount = CHAIN_TAIL_COUNT
 
     -- Centered placeholder shown when no item is selected
-    local placeholder = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local placeholder = parent:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
     placeholder:SetPoint("CENTER", parent, "CENTER", 0, 0)
     placeholder:SetText("|cff666666No Decor Selected|r")
     parent._placeholder = placeholder
@@ -3266,13 +3277,13 @@ local function EnsureAdditionalVendorEntry(idx)
     local mc = detailPanel._middleChild
 
     -- Non-interactive prefix: "Purchase from "
-    local prefix = mc:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local prefix = mc:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     prefix:SetJustifyH("LEFT")
     prefix:SetWordWrap(false)
     prefix:Hide()
 
     -- Interactive NPC name (hit frame covers this only)
-    local line = mc:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local line = mc:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     line:SetJustifyH("LEFT")
     line:SetWordWrap(false)
     line:Hide()
@@ -3321,13 +3332,13 @@ local function EnsureAdditionalVendorEntry(idx)
     hit:Hide()
 
     -- Non-interactive zone prefix: " in " or "in "
-    local zoneIn = mc:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local zoneIn = mc:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     zoneIn:SetJustifyH("LEFT")
     zoneIn:SetWordWrap(false)
     zoneIn:Hide()
 
     -- Interactive zone name (zoneHit covers this only)
-    local zonePart = mc:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local zonePart = mc:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     zonePart:SetJustifyH("LEFT")
     zonePart:SetWordWrap(false)
     zonePart:Hide()
@@ -3382,6 +3393,299 @@ local function HideAllAdditionalVendors()
     detailPanel._additionalVendorCount = 0
 end
 
+-------------------------------------------------------------------------------
+-- Detail-panel theme tags
+-- Clickable chips under the item title, one per Aesthetic / Culture theme the
+-- item belongs to. Clicking a chip resets all filters and activates only that
+-- one (NS.UI.ActivateOnlyFilter). Styled like the filter-bar Reset button
+-- (ResetButtonNormal texture) with the label drawn in the theme's color.
+-- Extensibility is documented at DETAIL_TAG_CATEGORIES below.
+-------------------------------------------------------------------------------
+local TAG_HEIGHT = 16
+local TAG_HPAD   = 14   -- horizontal padding added to label width
+local TAG_GAP_X  = 4    -- horizontal gap between chips on a row
+local TAG_GAP_Y  = 3    -- vertical gap between wrapped rows
+local TAG_PAD_TOP    = 6  -- space above first tag row (gap from the item name)
+local TAG_PAD_BOTTOM = 6  -- space below last tag row (gap to the INFO header)
+-- Total tags shown under the item title, split EVENLY across the tag
+-- categories in DETAIL_TAG_CATEGORIES below. Each category shows up to
+-- floor(TAG_MAX_TOTAL / #categories) tags, strongest by score first. Adding a
+-- category automatically shrinks each one's share.
+local TAG_MAX_TOTAL = 8
+-- Magnifying-glass hover cursor (matches the panel's other hover links).
+local TAG_CURSOR = "INSPECT_CURSOR"
+
+-- Tags for one theme group (Aesthetic=2, Culture=1): ALL of the item's themes
+-- in that group, ranked by relevance (item.themeScores, strongest first; ties
+-- broken by ID for stable order). The per-category cap is applied later in
+-- CollectDetailTags so the total budget can be split across categories.
+local function ThemeGroupTags(item, groupID)
+    local out = {}
+    if not item or not item.themeIDs then return out end
+    local set = NS.GetThemeGroupSet(groupID)
+    local names = NS.CatalogData and NS.CatalogData.ThemeNames
+    if not names then return out end
+
+    -- Collect this item's theme IDs that belong to the group.
+    local matched = {}
+    for _, tid in ipairs(item.themeIDs) do
+        if set[tid] and names[tid] then
+            matched[#matched + 1] = tid
+        end
+    end
+
+    -- Rank by score (desc), then by ID (asc) for deterministic ties.
+    local scores = item.themeScores or {}
+    table.sort(matched, function(a, b)
+        local sa, sb = scores[a] or 0, scores[b] or 0
+        if sa ~= sb then return sa > sb end
+        return a < b
+    end)
+
+    for _, tid in ipairs(matched) do
+        out[#out + 1] = {
+            dimension = "theme",
+            value = tid,
+            label = names[tid],
+            color = NS.GetThemeColor(tid),
+            kind = "theme",
+        }
+    end
+    return out
+end
+
+-- The ordered list of tag categories shown under the item title. The total tag
+-- budget (TAG_MAX_TOTAL) is split evenly across these — each shows up to
+-- floor(TAG_MAX_TOTAL / #categories) of its tags. `get(item)` returns that
+-- category's tags already ranked by relevance (strongest first).
+--
+-- To add a category (e.g. clickable Category/subcategory chips), add an entry
+-- here whose get(item) returns { dimension, value, label, color, kind } tags;
+-- each category's share shrinks automatically as the list grows.
+local DETAIL_TAG_CATEGORIES = {
+    { label = "Aesthetic", get = function(item) return ThemeGroupTags(item, 2) end },
+    { label = "Culture",   get = function(item) return ThemeGroupTags(item, 1) end },
+}
+
+local function CollectDetailTags(item)
+    local n = #DETAIL_TAG_CATEGORIES
+    if n == 0 then return {} end
+    local perCat = math.max(1, math.floor(TAG_MAX_TOTAL / n))
+    local tags = {}
+    for _, cat in ipairs(DETAIL_TAG_CATEGORIES) do
+        local got = cat.get(item)  -- full, score-ranked
+        for i = 1, math.min(#got, perCat) do
+            tags[#tags + 1] = got[i]
+        end
+    end
+    return tags
+end
+
+-------------------------------------------------------------------------------
+-- Right-click action flyout for tags
+-- A small panel of clickable rows anchored under the clicked tag, styled like
+-- the grid's Collections submenu and dismissed by clicking elsewhere.
+-- entries = { { text = "...", onClick = function() end }, ... }.
+-------------------------------------------------------------------------------
+local FLYOUT_ROW_H = 20
+local FLYOUT_PAD   = 6
+local tagFlyout, tagFlyoutCatcher
+local tagFlyoutRows = {}
+
+local function CloseTagFlyout()
+    if tagFlyout then tagFlyout:Hide() end
+    if tagFlyoutCatcher then tagFlyoutCatcher:Hide() end
+end
+NS.UI.CloseTagFlyout = CloseTagFlyout
+
+local function EnsureTagFlyout()
+    if tagFlyout then return end
+
+    tagFlyoutCatcher = CreateFrame("Frame", nil, UIParent)
+    tagFlyoutCatcher:SetAllPoints(UIParent)
+    tagFlyoutCatcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    tagFlyoutCatcher:SetFrameLevel(500)
+    tagFlyoutCatcher:EnableMouse(true)
+    tagFlyoutCatcher:SetScript("OnMouseDown", CloseTagFlyout)
+    tagFlyoutCatcher:Hide()
+
+    tagFlyout = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    tagFlyout:SetFrameStrata("FULLSCREEN_DIALOG")
+    tagFlyout:SetFrameLevel(510)
+    tagFlyout:SetClampedToScreen(true)
+    tagFlyout:SetBackdrop({
+        bgFile   = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+    })
+    tagFlyout:SetBackdropColor(0.06, 0.06, 0.08, 0.97)
+    tagFlyout:SetBackdropBorderColor(0.40, 0.35, 0.20, 1)
+    tagFlyout:EnableMouse(true)  -- block clicks reaching the catcher
+    tagFlyout:Hide()
+end
+
+local function AcquireFlyoutRow(index)
+    local row = tagFlyoutRows[index]
+    if row then return row end
+    row = CreateFrame("Button", nil, tagFlyout)
+    row:SetHeight(FLYOUT_ROW_H)
+    row.hoverBg = row:CreateTexture(nil, "BACKGROUND")
+    row.hoverBg:SetAllPoints()
+    row.hoverBg:SetColorTexture(1, 0.82, 0, 0.10)
+    row.hoverBg:Hide()
+    row:SetScript("OnEnter", function(self) self.hoverBg:Show() end)
+    row:SetScript("OnLeave", function(self) self.hoverBg:Hide() end)
+    row.label = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    row.label:SetPoint("LEFT", row, "LEFT", 8, 0)
+    row.label:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+    row.label:SetJustifyH("LEFT")
+    row:SetScript("OnClick", function(self)
+        local fn = self._onClick
+        CloseTagFlyout()           -- close first; the action may rebuild the UI
+        if fn then fn() end
+    end)
+    tagFlyoutRows[index] = row
+    return row
+end
+
+local function ShowTagFlyout(anchor, entries)
+    EnsureTagFlyout()
+    for _, r in ipairs(tagFlyoutRows) do r:Hide() end
+
+    local maxW = 0
+    for i, e in ipairs(entries) do
+        local row = AcquireFlyoutRow(i)
+        row.label:SetText(e.text)
+        row._onClick = e.onClick
+        local y = -(FLYOUT_PAD / 2 + (i - 1) * FLYOUT_ROW_H)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", tagFlyout, "TOPLEFT", FLYOUT_PAD / 2, y)
+        row:SetPoint("TOPRIGHT", tagFlyout, "TOPRIGHT", -FLYOUT_PAD / 2, y)
+        row:Show()
+        local w = row.label:GetStringWidth() + 20
+        if w > maxW then maxW = w end
+    end
+
+    tagFlyout:SetWidth(math.max(130, maxW + FLYOUT_PAD))
+    tagFlyout:SetHeight(#entries * FLYOUT_ROW_H + FLYOUT_PAD)
+    tagFlyout:ClearAllPoints()
+    tagFlyout:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+    tagFlyoutCatcher:Show()
+    tagFlyout:Show()
+end
+
+-- Get-or-create a pooled chip button on the tag container.
+local function AcquireTagChip(parent, index)
+    local pool = parent._tagPool
+    local chip = pool[index]
+    if chip then return chip end
+
+    chip = CreateFrame("Button", nil, parent._tagContainer)
+    chip:SetHeight(TAG_HEIGHT)
+    local bg = chip:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\ResetButtonNormal")
+    chip._bg = bg
+    local label = chip:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    label:SetPoint("CENTER", chip, "CENTER", 0, 0)
+    chip._label = label
+
+    chip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    chip:SetScript("OnClick", function(self, button)
+        local dim, value = self._dim, self._value
+        if not dim or value == nil then return end
+        if button == "RightButton" then
+            -- Flyout: choose isolate vs. additive filtering.
+            ShowTagFlyout(self, {
+                {
+                    text = "Show only this",
+                    onClick = function()
+                        if NS.UI.ActivateOnlyFilter then NS.UI.ActivateOnlyFilter(dim, value) end
+                    end,
+                },
+                {
+                    text = "Add to current filters",
+                    onClick = function()
+                        if NS.UI.AddToFilter then NS.UI.AddToFilter(dim, value) end
+                    end,
+                },
+            })
+        else
+            -- Left-click: the quick action (same as "Show only this").
+            if NS.UI.ActivateOnlyFilter then NS.UI.ActivateOnlyFilter(dim, value) end
+        end
+    end)
+    -- No tooltip: the magnifying-glass cursor is enough of an affordance.
+    chip:SetScript("OnEnter", function()
+        SetCursor(TAG_CURSOR)
+    end)
+    chip:SetScript("OnLeave", function()
+        ResetCursor()
+    end)
+
+    pool[index] = chip
+    return chip
+end
+
+-- Rebuild the theme-tag chips for an item: wrap into centered rows and size the
+-- container (incl. top/bottom padding). ShowItem's height recalc reads the
+-- container height back, so the INFO/SOURCE sections below stay positioned.
+local function LayoutDetailTags(parent, item)
+    local pool = parent._tagPool
+    if not pool or not parent._tagContainer then return end
+    for i = 1, #pool do pool[i]:Hide() end
+
+    local tags = CollectDetailTags(item)
+    if #tags == 0 then
+        parent._tagContainer:SetHeight(0.001)
+        return
+    end
+
+    local maxW = parent._tagContainer:GetWidth()
+    if not maxW or maxW <= 0 then
+        maxW = (NS.CatalogSizing and NS.CatalogSizing.DetailPanelWidth or 330) - 16
+    end
+
+    -- Pass 1: size each chip and assign it to a row (wrapping), tracking each
+    -- row's total width so pass 2 can center it.
+    local rows = { { chips = {}, width = 0 } }
+    local cur = rows[1]
+    for i, tag in ipairs(tags) do
+        local chip = AcquireTagChip(parent, i)
+        chip._label:SetText("|cff" .. NS.ColorToHex(tag.color) .. tag.label .. "|r")
+        local w = chip._label:GetStringWidth() + TAG_HPAD
+        chip:SetWidth(w)
+        chip._w = w
+        chip._dim, chip._value = tag.dimension, tag.value
+
+        local addW = (#cur.chips > 0) and (TAG_GAP_X + w) or w
+        if #cur.chips > 0 and (cur.width + addW) > maxW then
+            cur = { chips = {}, width = 0 }
+            rows[#rows + 1] = cur
+            addW = w
+        end
+        cur.chips[#cur.chips + 1] = chip
+        cur.width = cur.width + addW
+    end
+
+    -- Pass 2: position each row centered horizontally, top-padded.
+    local y = -TAG_PAD_TOP
+    for _, row in ipairs(rows) do
+        local x = math.max(0, (maxW - row.width) / 2)
+        for _, chip in ipairs(row.chips) do
+            chip:ClearAllPoints()
+            chip:SetPoint("TOPLEFT", parent._tagContainer, "TOPLEFT", x, y)
+            chip:Show()
+            x = x + chip._w + TAG_GAP_X
+        end
+        y = y - (TAG_HEIGHT + TAG_GAP_Y)
+    end
+
+    local nRows = #rows
+    local rowsBlock = nRows * TAG_HEIGHT + (nRows - 1) * TAG_GAP_Y
+    parent._tagContainer:SetHeight(TAG_PAD_TOP + rowsBlock + TAG_PAD_BOTTOM)
+end
+
 function NS.UI.CatalogDetail_ShowItem(item)
     if not detailPanel or not item then return end
     -- Reset chain view when switching to a different item
@@ -3406,6 +3710,9 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local qc = NS.QualityColors[item.quality] or NS.QualityColors[1]
     detailPanel._itemName:SetText(item.name)
     detailPanel._itemName:SetTextColor(qc[1], qc[2], qc[3], 1)
+
+    -- Clickable Aesthetic/Culture theme tags under the title
+    LayoutDetailTags(detailPanel, item)
 
     -- Wire up item name hit frame (tooltip + Wowhead link)
     detailPanel._itemNameHit._decorID = item.decorID
@@ -4349,7 +4656,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         local lineH = detailPanel._chainLineHeight
 
         for i = #entries + 1, displayCount do
-            local fs = scrollChild:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            local fs = scrollChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
             fs:SetPoint("TOPLEFT", 0, -(i - 1) * lineH)
             fs:SetPoint("RIGHT", scrollChild, "RIGHT", 0, 0)
             fs:SetJustifyH("LEFT")
@@ -5473,7 +5780,13 @@ function NS.UI.CatalogDetail_ShowItem(item)
         -- Recalculate fixed info section height
         local infoH = 6 -- top padding (gap before _itemName)
         infoH = infoH + (detailPanel._itemName:GetStringHeight() or 16)
-        infoH = infoH + 6 + 22 -- gap + infoHeader
+        -- Theme tags row(s) between the name and the INFO header. The container
+        -- height is ~0 when the item has no themes (set in LayoutDetailTags),
+        -- so this matches the anchor chain in both cases. MUST be included or
+        -- the info section is too short and the SOURCE section below overlaps.
+        infoH = infoH + 2 -- gap: itemName -> tagContainer
+        infoH = infoH + (detailPanel._tagContainer and detailPanel._tagContainer:GetHeight() or 0)
+        infoH = infoH + 4 + 22 -- gap (tagContainer -> infoHeader) + infoHeader
         infoH = infoH + 2 + 18 -- gap + infoRow1
         infoH = infoH + 2 + 18 -- gap + infoRow2
         infoH = infoH + 4 + 22 -- gap + collectedBanner

@@ -400,7 +400,7 @@ local function buildRow(parent)
     row:SetScript("OnLeave", function() row:SetBackdropColor(0.10, 0.10, 0.12, 0.6) end)
 
     -- Name label (read-only display) — fixed width on the LEFT.
-    row.nameLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    row.nameLabel = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     row.nameLabel:SetPoint("LEFT", row, "LEFT", COL_NAME_X, 0)
     row.nameLabel:SetWidth(COL_NAME_W)
     row.nameLabel:SetJustifyH("LEFT")
@@ -416,7 +416,7 @@ local function buildRow(parent)
     row.editBox:SetHeight(20)
     row.editBox:SetAutoFocus(false)
     row.editBox:SetMaxLetters(NS.Collections.MAX_NAME_LEN)
-    row.editBox:SetFontObject("GameFontHighlight")
+    row.editBox:SetFontObject("HearthAndSeek_Highlight")
     row.editBox:Hide()
     row.editBox:SetScript("OnEnterPressed", function() commitEdit(row) end)
     row.editBox:SetScript("OnEscapePressed", function() cancelEdit(row) end)
@@ -436,7 +436,7 @@ local function buildRow(parent)
     row.okBtn:SetScript("OnClick", function() commitEdit(row) end)
 
     -- Item count, immediately right of the name
-    row.countLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.countLabel = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     row.countLabel:SetPoint("LEFT", row, "LEFT", COL_COUNT_X, 0)
     row.countLabel:SetWidth(COL_COUNT_W)
     row.countLabel:SetJustifyH("LEFT")
@@ -446,7 +446,7 @@ local function buildRow(parent)
     -- Whole row is the click target (see OnMouseUp above); this just
     -- whispers what the click does.
     row._expanded = false
-    row.expandHint = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.expandHint = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     row.expandHint:SetPoint("LEFT", row, "LEFT", COL_HINT_X, 0)
     row.expandHint:SetTextColor(unpack(COL_HINT))
     row.expandHint:SetText("click to show items")
@@ -819,7 +819,7 @@ local function build()
     header:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 0, 0)
     header:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", 0, 0)
 
-    local title = header:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local title = header:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
     title:SetPoint("LEFT", header, "LEFT", SIDE_PAD, 0)
     title:SetText("Manage Collections")
     title:SetTextColor(unpack(COL_HEADER))
@@ -854,12 +854,12 @@ local function build()
     sliderRow:SetPoint("RIGHT", managerFrame, "RIGHT", -SIDE_PAD - 10, 0)
     sliderRow:SetPoint("TOP", newBtn, "TOP", 0, 0)
 
-    local sliderLabel = sliderRow:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local sliderLabel = sliderRow:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     sliderLabel:SetPoint("LEFT", sliderRow, "LEFT", 0, 0)
     sliderLabel:SetText("Icon size:")
     sliderLabel:SetTextColor(0.85, 0.85, 0.85, 1)
 
-    local sliderValue = sliderRow:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local sliderValue = sliderRow:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     sliderValue:SetPoint("RIGHT", sliderRow, "RIGHT", -4, 0)
     sliderValue:SetTextColor(0.7, 0.7, 0.7, 1)
 
@@ -970,14 +970,14 @@ local function build()
     listFrame._applyScroll = applyScroll
 
     -- Empty-state hint
-    emptyText = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    emptyText = managerFrame:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     emptyText:SetPoint("CENTER", listFrame, "CENTER", 0, 0)
     emptyText:SetText("No collections yet. Click \"New Collection\" to create one.")
     emptyText:SetTextColor(unpack(COL_HINT))
     emptyText:Hide()
 
     -- Cap counter at the bottom
-    capText = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    capText = managerFrame:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     capText:SetPoint("BOTTOM", managerFrame, "BOTTOM", 0, 12)
     capText:SetTextColor(unpack(COL_HINT))
 end

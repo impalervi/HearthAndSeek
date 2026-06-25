@@ -1,0 +1,5 @@
+v2.1.0
+
+New Features
+- Theme tags on the item detail panel — click an Aesthetic or Culture tag (e.g. Royal Court, Elven) to filter the catalog by it. Right-click a tag for "Show only" or "Add to current filters".
+- Custom fonts — choose the catalog's font under Settings → Display. The list includes fonts provided by your other installed addons.

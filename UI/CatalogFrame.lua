@@ -104,24 +104,7 @@ local FILTER_SECTIONS = {
         widgetTable = "themes",
 
         toggle = "CatalogGrid_ToggleTheme",
-        -- Per-theme colors keyed by theme name
-        themeColors = {
-            ["Arcane Sanctum"]     = { 0.65, 0.40, 0.95 },  -- bright purple
-            ["Cottage Hearth"]     = { 0.85, 0.60, 0.30 },  -- warm orange
-            ["Enchanted Grove"]    = { 0.30, 0.80, 0.70 },  -- teal/cyan
-            ["Feast Hall"]         = { 0.85, 0.40, 0.30 },  -- warm red
-            ["Fel Forge"]          = { 0.45, 0.85, 0.20 },  -- toxic green
-            ["Haunted Manor"]      = { 0.55, 0.50, 0.65 },  -- muted violet
-            ["Royal Court"]        = { 0.90, 0.78, 0.25 },  -- gold
-            ["Sacred Temple"]      = { 0.95, 0.88, 0.50 },  -- holy light
-            ["Scholar's Archive"]  = { 0.78, 0.65, 0.45 },  -- parchment tan
-            ["Seafarer's Haven"]   = { 0.30, 0.60, 0.80 },  -- ocean blue
-            ["Tinker's Workshop"]  = { 0.65, 0.72, 0.78 },  -- steel grey
-            ["Void Rift"]          = { 0.45, 0.25, 0.70 },  -- deep indigo
-            ["War Room"]           = { 0.80, 0.35, 0.30 },  -- crimson
-            ["Primal Camp"]        = { 0.70, 0.50, 0.30 },  -- earth brown
-            ["Wild Garden"]        = { 0.35, 0.72, 0.35 },  -- forest green
-        },
+        themeColors = nil,  -- derived from NS.ThemeColors after FILTER_SECTIONS
     },
     {
         id = "categories",
@@ -211,6 +194,32 @@ local FILTER_SECTIONS = {
         defaultCollapsed = true,
     },
 }
+
+-- Populate BOTH theme sections' name-keyed color maps from the canonical
+-- id-keyed NS.ThemeColors (single source of truth shared with the detail-panel
+-- theme tags), so the Aesthetic AND Culture dropdowns are colored consistently
+-- with their tags. CatalogData loads before this file (TOC order), so
+-- ThemeNames / ThemeGroupThemes are available. No-op if data is missing.
+do
+    local cd = NS.CatalogData
+    local names = cd and cd.ThemeNames
+    local groups = cd and cd.ThemeGroupThemes
+    if names and groups and NS.ThemeColors then
+        local SECTION_GROUP = { themes_aesthetic = 2, themes_culture = 1 }
+        for _, sec in ipairs(FILTER_SECTIONS) do
+            local gid = SECTION_GROUP[sec.id]
+            if gid and groups[gid] then
+                sec.themeColors = {}
+                for _, tid in ipairs(groups[gid]) do
+                    local n = names[tid]
+                    if n and NS.ThemeColors[tid] then
+                        sec.themeColors[n] = NS.ThemeColors[tid]
+                    end
+                end
+            end
+        end
+    end
+end
 
 -------------------------------------------------------------------------------
 -- Dropdown panel helpers
@@ -420,7 +429,7 @@ local function CreateFilterCheckbox(parent, labelText, yOffset, color, onClick)
     -- doesn't steal clicks from anything.
     check:SetHitRectInsets(0, -260, 0, 0)
 
-    local label = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local label = parent:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     label:SetPoint("LEFT", check, "RIGHT", 2, 0)
     label:SetText(labelText)
     if color then
@@ -460,7 +469,7 @@ local function CreateFilterGroup(contentFrame, groupName, anchorFrame, color, ch
     groupCheck:SetPoint("LEFT", row, "LEFT", 4, 0)
 
     -- Label (after checkbox)
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local label = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     label:SetPoint("LEFT", groupCheck, "RIGHT", 2, 0)
     if color then
         label:SetText("|cff" .. color .. groupName .. "|r")
@@ -470,7 +479,7 @@ local function CreateFilterGroup(contentFrame, groupName, anchorFrame, color, ch
     groupCheck._label = label
 
     -- Toggle indicator (+/- at right edge of row, gold, larger font)
-    local toggleText = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local toggleText = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     toggleText:SetPoint("RIGHT", row, "RIGHT", -8, 0)
     toggleText:SetText("+")
     toggleText:SetTextColor(1.00, 0.82, 0.00, 1)
@@ -749,7 +758,7 @@ function SectionBuilders.multiselect(content, sectionDef, panel)
             profCheck:SetSize(22, 22)
             profCheck:SetPoint("TOPLEFT", profRow, "TOPLEFT", 6, 0)
 
-            local profLabel = profRow:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            local profLabel = profRow:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
             profLabel:SetPoint("LEFT", profCheck, "RIGHT", 2, 0)
             profLabel:SetText(skipKey .. "  |cff888888(" .. parentCount .. ")|r")
             if parentColor then
@@ -758,7 +767,7 @@ function SectionBuilders.multiselect(content, sectionDef, panel)
             profCheck._label = profLabel
 
             -- Toggle indicator (+/- at right edge, gold)
-            local profToggle = profRow:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            local profToggle = profRow:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
             profToggle:SetPoint("RIGHT", profRow, "RIGHT", -8, 0)
             profToggle:SetText("+")
             profToggle:SetTextColor(1.00, 0.82, 0.00, 1)
@@ -1384,7 +1393,7 @@ local function InitFilterBar(parentFrame)
         btn._bg = btnBg
 
         -- Label (centered, no arrow)
-        local btnLabel = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local btnLabel = btn:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
         btnLabel:SetPoint("CENTER", btn, "CENTER", 0, 0)
         btnLabel:SetText(btnDef.label)
         btnLabel:SetTextColor(1, 0.82, 0, 1)
@@ -1669,10 +1678,10 @@ local function RefreshFooterBar()
             bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterPillNormal")
             tag._bg = bg
 
-            tag._label = tag:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            tag._label = tag:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
             tag._label:SetPoint("LEFT", tag, "LEFT", 6, 0)
 
-            tag._xText = tag:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            tag._xText = tag:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
             tag._xText:SetPoint("LEFT", tag._label, "RIGHT", 5, 0)
             tag._xText:SetText("|cffaa4444x|r")
 
@@ -2024,6 +2033,60 @@ function NS.UI.ResetAllFilters()
 end
 
 -------------------------------------------------------------------------------
+-- ActivateOnlyFilter / AddToFilter: programmatic filter actions for the
+-- detail-panel theme tags. Both sync grid state, the dropdown checkbox, footer
+-- pills and counts. Extensible: add a dimension entry below — `value` is the
+-- key the toggle/widget use (themeID, sourceType, subcatID, faction bucket…).
+-------------------------------------------------------------------------------
+local ACTIVATE_FILTER_DIMENSIONS = {
+    theme       = { stateKey = "themes",        widgetTable = "themes",        toggle = "CatalogGrid_ToggleTheme" },
+    source      = { stateKey = "sources",       widgetTable = "sources",       toggle = "CatalogGrid_ToggleSource" },
+    zone        = { stateKey = "zones",         widgetTable = "zones",         toggle = "CatalogGrid_ToggleZone" },
+    quality     = { stateKey = "qualities",     widgetTable = "qualities",     toggle = "CatalogGrid_ToggleQuality" },
+    profession  = { stateKey = "professions",   widgetTable = "professions",   toggle = "CatalogGrid_ToggleProfession" },
+    subcategory = { stateKey = "subcategories", widgetTable = "subcategories", toggle = "CatalogGrid_ToggleSubcategory" },
+    faction     = { stateKey = "factions",      widgetTable = "factions",      toggle = "CatalogGrid_ToggleFaction" },
+}
+
+-- Check the dropdown widget for (dimension, value), if one exists.
+local function SyncFilterWidget(cfg, value, checked)
+    local wt = filterWidgets[cfg.widgetTable]
+    local widget = wt and wt[value]
+    if widget and widget.check then
+        widget.check:SetChecked(checked)
+    end
+end
+
+function NS.UI.ActivateOnlyFilter(dimension, value)
+    local cfg = ACTIVATE_FILTER_DIMENSIONS[dimension]
+    if not cfg or value == nil then return end
+
+    -- Clear everything (state + all checkboxes + search), then activate one.
+    -- (Tags are only clickable while the catalog/detail panel is open.)
+    NS.UI.ResetAllFilters()
+    SyncFilterWidget(cfg, value, true)
+
+    local fn = NS.UI[cfg.toggle]
+    if fn then fn(value, true) end   -- updates filterState, grid, counts, pills
+end
+
+-- Enable one filter value without clearing the others ("Add to current
+-- filters"). Idempotent: no-op if the value is already active.
+function NS.UI.AddToFilter(dimension, value)
+    local cfg = ACTIVATE_FILTER_DIMENSIONS[dimension]
+    if not cfg or value == nil then return end
+
+    local fs = NS.UI.CatalogGrid_GetFilterState and NS.UI.CatalogGrid_GetFilterState()
+    if fs and fs[cfg.stateKey] and fs[cfg.stateKey][value] then
+        return  -- already an active filter; nothing to do
+    end
+
+    SyncFilterWidget(cfg, value, true)
+    local fn = NS.UI[cfg.toggle]
+    if fn then fn(value, true) end   -- adds one entry, then refreshes everything
+end
+
+-------------------------------------------------------------------------------
 -- RestoreFiltersFromSaved: sync filter checkboxes to restored filter state.
 -- Called once during init when rememberFilters is active.
 -------------------------------------------------------------------------------
@@ -2359,6 +2422,26 @@ function NS.UI.InitCatalog()
     titleText:SetShadowOffset(1, -1)
     titleText:SetShadowColor(0, 0, 0, 0.7)
 
+    -- DEV MODE indicator — only shown when NS.DEV_MODE is enabled. A small
+    -- badge pinned to the top-left of the title bar so it's immediately
+    -- obvious the addon is running in developer mode (dump/debug commands
+    -- active, etc.) and not a shipped build. Uses the
+    -- filter-bar Reset button's texture, with a bright-green label so it
+    -- stands out from the red title-bar chrome (close/settings buttons).
+    if NS.DEV_MODE then
+        local devBadge = CreateFrame("Frame", nil, titleBar)
+        devBadge:SetHeight(16)
+        devBadge:SetPoint("LEFT", titleBar, "LEFT", 10, 0)
+        local devBg = devBadge:CreateTexture(nil, "BACKGROUND")
+        devBg:SetAllPoints()
+        devBg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\ResetButtonNormal")
+        local devText = devBadge:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+        devText:SetPoint("CENTER", devBadge, "CENTER", 0, 0)
+        devText:SetText("|cff40ff40DEV|r")
+        devBadge:SetWidth(devText:GetStringWidth() + 18)
+        catalogFrame._devBadge = devBadge
+    end
+
     -- Close button (centered vertically on title bar)
     local closeBtn = CreateFrame("Button", nil, titleBar, "UIPanelCloseButton")
     closeBtn:SetPoint("RIGHT", titleBar, "RIGHT", -2, 0)
@@ -2394,7 +2477,7 @@ function NS.UI.InitCatalog()
     -- Settings panel (opens to the right of the main window)
     local settingsPanel = CreateFrame("Frame", nil, catalogFrame, "BackdropTemplate")
     settingsPanel:SetWidth(216)
-    settingsPanel:SetHeight(700)
+    settingsPanel:SetHeight(788)  -- placeholder; ResizeSettingsPanel fits it to content
     settingsPanel:SetPoint("TOPLEFT", catalogFrame, "TOPRIGHT", 2, 0)
     settingsPanel:SetBackdrop({
         bgFile   = "Interface\\Buttons\\WHITE8X8",
@@ -2425,25 +2508,25 @@ function NS.UI.InitCatalog()
     end
 
     -- Settings header
-    local settingsHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local settingsHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     settingsHeader:SetPoint("TOPLEFT", 12, -10)
     settingsHeader:SetText("|cffffd200Settings|r")
 
     -- === DISPLAY section ===
     local displaySep = CreateSettingsSep(settingsPanel, settingsHeader, -10)
 
-    local displayHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local displayHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     displayHeader:SetPoint("TOPLEFT", displaySep, "BOTTOMLEFT", 0, -8)
     displayHeader:SetText("DISPLAY")
     displayHeader:SetTextColor(1, 0.82, 0, 0.8)
 
     -- Icon Size slider
-    local sliderLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local sliderLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     sliderLabel:SetPoint("TOPLEFT", displayHeader, "BOTTOMLEFT", 0, -8)
     sliderLabel:SetText("Icon Size")
     sliderLabel:SetTextColor(0.9, 0.9, 0.9, 1)
 
-    local sliderValue = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local sliderValue = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     sliderValue:SetPoint("RIGHT", settingsPanel, "RIGHT", -12, 0)
     sliderValue:SetPoint("TOP", sliderLabel, "TOP", 0, 0)
     sliderValue:SetTextColor(0.7, 0.7, 0.7, 1)
@@ -2457,6 +2540,11 @@ function NS.UI.InitCatalog()
     iconSlider:SetObeyStepOnDrag(true)
     iconSlider.Low:SetText("Small")
     iconSlider.High:SetText("Large")
+    -- The slider template's Low/High inherit Blizzard's GameFont* objects, which
+    -- we never touch (the UI uses our separate HearthAndSeek_* objects); route
+    -- them through ours so they track the custom font (Highlight = light color).
+    iconSlider.Low:SetFontObject("HearthAndSeek_HighlightSmall")
+    iconSlider.High:SetFontObject("HearthAndSeek_HighlightSmall")
 
     local currentMult = (NS.db and NS.db.settings and NS.db.settings.iconSizeMultiplier)
         or 1.0
@@ -2476,10 +2564,69 @@ function NS.UI.InitCatalog()
         end
     end)
 
-    -- === GENERAL section ===
-    local generalSep = CreateSettingsSep(settingsPanel, iconSlider, -14, -8)
+    -- Font picker -- part of the DISPLAY section (sits under Icon Size). Choices
+    -- come from LibSharedMedia (shared with the user's other addons). "Default"
+    -- restores Blizzard's locale-correct font. Changes apply live via NS.Fonts
+    -- because every addon FontString inherits one of the HearthAndSeek_*
+    -- FontObjects. Uses the game's standard WowStyle1 dropdown; each row
+    -- previews its own font.
+    local fontLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    fontLabel:SetPoint("TOPLEFT", iconSlider, "BOTTOMLEFT", -8, -20)
+    fontLabel:SetText("Font")
+    fontLabel:SetTextColor(0.9, 0.9, 0.9, 1)
 
-    local generalHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local DEFAULT_FONT_KEY = "Default"  -- pseudo-entry that restores the Blizzard font
+
+    -- Saved font name, or DEFAULT_FONT_KEY when unset.
+    local function CurrentFontKey()
+        local f = NS.db and NS.db.settings and NS.db.settings.font
+        return (f and f ~= "") and f or DEFAULT_FONT_KEY
+    end
+
+    local function ApplyFontChoice(key)
+        if NS.db and NS.db.settings then
+            NS.db.settings.font = (key ~= DEFAULT_FONT_KEY) and key or nil
+        end
+        if NS.Fonts and NS.Fonts.ApplySaved then NS.Fonts.ApplySaved() end
+        -- Re-fit the visible frames that size themselves to text so they pick up
+        -- the new font's metrics: the footer filter pills and the detail panel's
+        -- theme-tag boxes / vendor lines. Both no-op when nothing is shown.
+        if NS.UI._RefreshFooterBar then NS.UI._RefreshFooterBar() end
+        if NS.UI.RefreshDetailPanel then NS.UI.RefreshDetailPanel() end
+        if NS.UI._ResizeSettingsPanel then NS.UI._ResizeSettingsPanel() end
+    end
+
+    local fontDropdown = CreateFrame("DropdownButton", nil, settingsPanel, "WowStyle1DropdownTemplate")
+    fontDropdown:SetPoint("TOPLEFT", fontLabel, "BOTTOMLEFT", 8, -8)
+    fontDropdown:SetPoint("RIGHT", settingsPanel, "RIGHT", -12, 0)
+    fontDropdown:SetupMenu(function(_, root)
+        local keys = { DEFAULT_FONT_KEY }
+        for _, name in ipairs((NS.Fonts and NS.Fonts.List()) or {}) do
+            keys[#keys + 1] = name
+        end
+        for _, key in ipairs(keys) do
+            local radio = root:CreateRadio(
+                key,
+                function() return CurrentFontKey() == key end,
+                function() ApplyFontChoice(key) end)
+            -- Preview each entry in its own font (Default keeps the menu font).
+            local path = (key ~= DEFAULT_FONT_KEY) and NS.Fonts.Fetch(key) or nil
+            if path then
+                radio:AddInitializer(function(button)
+                    local fs = button:GetFontString()
+                    if fs then
+                        local _, size, flags = fs:GetFont()
+                        fs:SetFont(path, size or 12, flags)
+                    end
+                end)
+            end
+        end
+    end)
+
+    -- === GENERAL section ===
+    local generalSep = CreateSettingsSep(settingsPanel, fontDropdown, -14, -8)
+
+    local generalHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     generalHeader:SetPoint("TOPLEFT", generalSep, "BOTTOMLEFT", 0, -8)
     generalHeader:SetText("GENERAL")
     generalHeader:SetTextColor(1, 0.82, 0, 0.8)
@@ -2504,7 +2651,7 @@ function NS.UI.InitCatalog()
             end
         end
     end)
-    local minimapLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local minimapLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     minimapLabel:SetPoint("LEFT", minimapCheck, "RIGHT", 2, 0)
     minimapLabel:SetText("Show minimap icon")
     minimapLabel:SetTextColor(0.9, 0.9, 0.9, 1)
@@ -2519,7 +2666,7 @@ function NS.UI.InitCatalog()
             NS.db.settings.showWhatsNew = self:GetChecked()
         end
     end)
-    local whatsNewLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local whatsNewLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     whatsNewLabel:SetPoint("LEFT", whatsNewCheck, "RIGHT", 2, 0)
     whatsNewLabel:SetText("Show new feature tips")
     whatsNewLabel:SetTextColor(0.9, 0.9, 0.9, 1)
@@ -2537,7 +2684,7 @@ function NS.UI.InitCatalog()
             end
         end
     end)
-    local rememberLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local rememberLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     rememberLabel:SetPoint("LEFT", rememberCheck, "RIGHT", 2, 0)
     rememberLabel:SetText("Remember filter selections")
     rememberLabel:SetTextColor(0.9, 0.9, 0.9, 1)
@@ -2545,7 +2692,7 @@ function NS.UI.InitCatalog()
     -- === VENDOR OVERLAYS section ===
     local vendorSep = CreateSettingsSep(settingsPanel, rememberCheck, -10, 2)
 
-    local vendorHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local vendorHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     vendorHeader:SetPoint("TOPLEFT", vendorSep, "BOTTOMLEFT", 0, -8)
     vendorHeader:SetText("VENDOR & CRAFTING OVERLAYS")
     vendorHeader:SetTextColor(1, 0.82, 0, 0.8)
@@ -2566,7 +2713,7 @@ function NS.UI.InitCatalog()
             NS.CraftingOrderOverlay.Refresh()
         end
     end)
-    local vendorOwnedLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local vendorOwnedLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     vendorOwnedLabel:SetPoint("LEFT", vendorOwnedCheck, "RIGHT", 2, 0)
     vendorOwnedLabel:SetText("|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t  Collected")
     vendorOwnedLabel:SetTextColor(0.9, 0.9, 0.9, 1)
@@ -2587,7 +2734,7 @@ function NS.UI.InitCatalog()
             NS.CraftingOrderOverlay.Refresh()
         end
     end)
-    local vendorBonusLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local vendorBonusLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     vendorBonusLabel:SetPoint("LEFT", vendorBonusCheck, "RIGHT", 2, 0)
     vendorBonusLabel:SetText("|TInterface\\GossipFrame\\DailyQuestIcon:14|t  Not collected (bonus)")
     vendorBonusLabel:SetTextColor(0.9, 0.9, 0.9, 1)
@@ -2608,7 +2755,7 @@ function NS.UI.InitCatalog()
             NS.CraftingOrderOverlay.Refresh()
         end
     end)
-    local vendorUncollLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local vendorUncollLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     vendorUncollLabel:SetPoint("LEFT", vendorUncollCheck, "RIGHT", 2, 0)
     vendorUncollLabel:SetText("|TInterface\\GossipFrame\\AvailableQuestIcon:14|t  Not collected (no bonus)")
     vendorUncollLabel:SetTextColor(0.9, 0.9, 0.9, 1)
@@ -2616,7 +2763,7 @@ function NS.UI.InitCatalog()
     -- === TOOLTIP section ===
     local tooltipSep = CreateSettingsSep(settingsPanel, vendorUncollCheck, -10, 2)
 
-    local tooltipHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local tooltipHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     tooltipHeader:SetPoint("TOPLEFT", tooltipSep, "BOTTOMLEFT", 0, -8)
     tooltipHeader:SetText("TOOLTIP")
     tooltipHeader:SetTextColor(1, 0.82, 0, 0.8)
@@ -2633,7 +2780,7 @@ function NS.UI.InitCatalog()
             NS.TooltipModelPreview.Refresh()
         end
     end)
-    local tooltipModelLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local tooltipModelLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     tooltipModelLabel:SetPoint("LEFT", tooltipModelCheck, "RIGHT", 2, 0)
     tooltipModelLabel:SetText("Show 3D model on tooltip")
     tooltipModelLabel:SetTextColor(0.9, 0.9, 0.9, 1)
@@ -2641,7 +2788,7 @@ function NS.UI.InitCatalog()
     -- === COLLECTIONS section ===
     local collectionsSep = CreateSettingsSep(settingsPanel, tooltipModelCheck, -10, 2)
 
-    local collectionsHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local collectionsHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     collectionsHeader:SetPoint("TOPLEFT", collectionsSep, "BOTTOMLEFT", 0, -8)
     collectionsHeader:SetText("COLLECTIONS")
     collectionsHeader:SetTextColor(1, 0.82, 0, 0.8)
@@ -2659,7 +2806,7 @@ function NS.UI.InitCatalog()
     -- === RESTORE DEFAULTS section ===
     local restoreSep = CreateSettingsSep(settingsPanel, manageCollectionsBtn, -10, -8)
 
-    local restoreHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local restoreHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     restoreHeader:SetPoint("TOPLEFT", restoreSep, "BOTTOMLEFT", 0, -8)
     restoreHeader:SetText("RESTORE DEFAULTS")
     restoreHeader:SetTextColor(1, 0.82, 0, 0.8)
@@ -2685,10 +2832,20 @@ function NS.UI.InitCatalog()
         end
     end)
 
+    -- Restore Default Font button
+    local resetFontBtn = CreateFrame("Button", nil, settingsPanel, "UIPanelButtonTemplate")
+    resetFontBtn:SetSize(180, 22)
+    resetFontBtn:SetPoint("TOPLEFT", resetWindowBtn, "BOTTOMLEFT", 0, -4)
+    resetFontBtn:SetText("Font")
+    resetFontBtn:SetScript("OnClick", function()
+        ApplyFontChoice(DEFAULT_FONT_KEY)
+        fontDropdown:GenerateMenu()  -- sync the dropdown's shown selection
+    end)
+
     -- Restore Default Filters button (resets active filter selections)
     local resetFiltersBtn = CreateFrame("Button", nil, settingsPanel, "UIPanelButtonTemplate")
     resetFiltersBtn:SetSize(180, 22)
-    resetFiltersBtn:SetPoint("TOPLEFT", resetWindowBtn, "BOTTOMLEFT", 0, -4)
+    resetFiltersBtn:SetPoint("TOPLEFT", resetFontBtn, "BOTTOMLEFT", 0, -4)
     resetFiltersBtn:SetText("Reset Filters")
     resetFiltersBtn:SetScript("OnClick", function()
         if NS.UI.ResetAllFilters then
@@ -2713,12 +2870,12 @@ function NS.UI.InitCatalog()
     -- === THANK YOU section ===
     local feedbackSep = CreateSettingsSep(settingsPanel, clearFavBtn, -10, -8)
 
-    local feedbackHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local feedbackHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     feedbackHeader:SetPoint("TOPLEFT", feedbackSep, "BOTTOMLEFT", 0, -8)
     feedbackHeader:SetText("THANK YOU")
     feedbackHeader:SetTextColor(1, 0.82, 0, 0.8)
 
-    local feedbackText = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local feedbackText = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     feedbackText:SetPoint("TOPLEFT", feedbackHeader, "BOTTOMLEFT", 0, -6)
     -- Use RIGHT (not TOPRIGHT) so we constrain only the X right-edge.
     -- TOPRIGHT would re-fix the top-Y to panel-top, which over-constrains
@@ -2737,6 +2894,27 @@ function NS.UI.InitCatalog()
     feedbackBtn:SetScript("OnClick", function()
         StaticPopup_Show("HEARTHANDSEEK_FEEDBACK_URL")
     end)
+
+    -- The panel's content height varies with the chosen font (larger faces wrap
+    -- and grow), so size the panel to its content rather than a fixed height:
+    -- measure from the panel top to the last element's bottom, on show and after
+    -- a font change. Keeps the placeholder height if positions aren't resolved.
+    local function ResizeSettingsPanel()
+        local top, bottom = settingsPanel:GetTop(), feedbackBtn:GetBottom()
+        if top and bottom then
+            settingsPanel:SetHeight(top - bottom + 14)
+        end
+        -- A word-wrapped FontString (the THANK YOU blurb) can recompute its
+        -- height one frame after its font changes, so the synchronous read above
+        -- may be a font behind on a live switch. Re-measure next frame to settle.
+        C_Timer.After(0, function()
+            if not settingsPanel:IsShown() then return end
+            local t, b = settingsPanel:GetTop(), feedbackBtn:GetBottom()
+            if t and b then settingsPanel:SetHeight(t - b + 14) end
+        end)
+    end
+    settingsPanel:SetScript("OnShow", ResizeSettingsPanel)
+    NS.UI._ResizeSettingsPanel = ResizeSettingsPanel
 
     -- Toggle settings panel on button click
     settingsBtn:SetScript("OnClick", function()
@@ -2804,7 +2982,7 @@ function NS.UI.InitCatalog()
     progressFill:SetWidth(1)
 
     -- Progress label
-    progressLabel = progressBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightExtraSmall")
+    progressLabel = progressBar:CreateFontString(nil, "OVERLAY", "HearthAndSeek_HighlightExtraSmall")
     progressLabel:SetPoint("CENTER")
     progressLabel:SetTextColor(0.95, 0.90, 0.70, 1)
 
@@ -2838,7 +3016,7 @@ function NS.UI.InitCatalog()
     grid:SetClipsChildren(true)
 
     -- "Showing X items" text — below the clipped grid, above the progress bar
-    local countText = catalogFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local countText = catalogFrame:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     countText:SetPoint("TOP", grid, "BOTTOM", 0, -2)
     countText:SetTextColor(0.45, 0.45, 0.45, 1)
     grid._countText = countText
@@ -2897,7 +3075,7 @@ function NS.UI.InitCatalog()
 
     footerFrame = footer
 
-    local filterLabel = footer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local filterLabel = footer:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     filterLabel:SetPoint("TOPLEFT", footer, "TOPLEFT", 8, -4)
     filterLabel:SetText("|cff888888Active Filters:|r")
     footer._filterLabel = filterLabel
@@ -2909,7 +3087,7 @@ function NS.UI.InitCatalog()
     local resetBg = resetBtn:CreateTexture(nil, "BACKGROUND")
     resetBg:SetAllPoints()
     resetBg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\ResetButtonNormal")
-    local resetLabel = resetBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local resetLabel = resetBtn:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     resetLabel:SetPoint("CENTER", resetBtn, "CENTER", 0, 0)
     resetLabel:SetText("|cffcc8888Reset|r")
     resetBtn:SetScript("OnEnter", function()
@@ -3067,8 +3245,8 @@ function NS.UI.InitCatalog()
     footer._FOOTER_BOTTOM_PAD = FOOTER_BOTTOM_PAD
 
     -- Credits (subtle, right-aligned in footer)
-    -- "Hearth & Seek" in Morpheus font, rest in GameFontNormalSmall
-    local creditsInfo = footer:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    -- "Hearth & Seek" in Morpheus font, rest in HearthAndSeek_NormalSmall
+    local creditsInfo = footer:CreateFontString(nil, "ARTWORK", "HearthAndSeek_NormalSmall")
     creditsInfo:SetPoint("BOTTOMRIGHT", footer, "BOTTOMRIGHT", -8, 10)
     creditsInfo:SetText("|cff888888v" .. NS.ADDON_VERSION
         .. "|r |cff888888|||r "

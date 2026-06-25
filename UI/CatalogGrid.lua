@@ -989,7 +989,7 @@ local function GetOrCreateModelViewer()
     titleSep:SetPoint("BOTTOMRIGHT", titleBar, "BOTTOMRIGHT")
     titleSep:SetColorTexture(0.25, 0.25, 0.28, 1)
 
-    f._titleText = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    f._titleText = titleBar:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
     f._titleText:SetPoint("LEFT", titleBar, "LEFT", 8, 0)
     f._titleText:SetTextColor(1, 0.82, 0, 1)
     f._titleText:SetText("3D Preview")
@@ -1012,16 +1012,16 @@ local function GetOrCreateModelViewer()
     infoSep:SetPoint("TOPRIGHT", infoPanel, "TOPRIGHT")
     infoSep:SetColorTexture(0.25, 0.25, 0.28, 1)
 
-    f._infoSource = infoPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f._infoSource = infoPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     f._infoSource:SetPoint("TOPLEFT", infoPanel, "TOPLEFT", 8, -8)
     f._infoSource:SetPoint("RIGHT", infoPanel, "RIGHT", -8, 0)
     f._infoSource:SetJustifyH("LEFT")
 
-    f._infoZone = infoPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f._infoZone = infoPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     f._infoZone:SetPoint("TOPLEFT", f._infoSource, "BOTTOMLEFT", 0, -2)
     f._infoZone:SetJustifyH("LEFT")
 
-    f._infoStorage = infoPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f._infoStorage = infoPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     f._infoStorage:SetPoint("TOPLEFT", f._infoZone, "BOTTOMLEFT", 0, -2)
     f._infoStorage:SetJustifyH("LEFT")
 
@@ -1510,8 +1510,23 @@ function NS.UI.CatalogGrid_ApplyFilters()
         activeCollectionFilters[cf.key] = filterState[cf.key] == true
     end
 
-    -- Theme filter
-    local hasThemeFilter = next(filterState.themes) ~= nil
+    -- Theme filter — Aesthetic (group 2) and Culture (group 1) are SEPARATE
+    -- facets: UNION within each group, INTERSECTION across the two (so e.g.
+    -- "Cottage Hearth" + "Human" = human cottage items, not their union).
+    -- Partition the active selections once so the per-item predicate can AND
+    -- the two groups. `hasThemeFilter` (either group active) drives the
+    -- confidence sort below.
+    local aesThemeSet = NS.GetThemeGroupSet(2)  -- Aesthetic
+    local culThemeSet = NS.GetThemeGroupSet(1)  -- Culture
+    local hasAesFilter, hasCulFilter = false, false
+    for tid in pairs(filterState.themes) do
+        if aesThemeSet[tid] then
+            hasAesFilter = true
+        elseif culThemeSet[tid] then
+            hasCulFilter = true
+        end
+    end
+    local hasThemeFilter = hasAesFilter or hasCulFilter
 
     -- Text search (with synonym expansion and word-boundary matching)
     local query = strtrim(filterState.searchText):lower()
@@ -1703,17 +1718,28 @@ function NS.UI.CatalogGrid_ApplyFilters()
             end
         end
 
-        -- Theme check
-        local pTheme = true
-        if hasThemeFilter then
-            pTheme = false
+        -- Theme check: pass each ACTIVE theme group via UNION within the group,
+        -- and require ALL active groups (INTERSECTION across Aesthetic/Culture).
+        -- pAes/pCul are kept in loop scope so the theme-count block below can
+        -- apply group-aware self-exclusion.
+        local pAes, pCul = true, true
+        if hasAesFilter or hasCulFilter then
+            if hasAesFilter then pAes = false end
+            if hasCulFilter then pCul = false end
             local tids = item.themeIDs
             if tids then
                 for _, tid in ipairs(tids) do
-                    if filterState.themes[tid] then pTheme = true; break end
+                    if filterState.themes[tid] then
+                        if aesThemeSet[tid] then
+                            pAes = true
+                        elseif culThemeSet[tid] then
+                            pCul = true
+                        end
+                    end
                 end
             end
         end
+        local pTheme = pAes and pCul
 
         -- Item passes ALL filters -> add to filtered list
         if pSrc and pZone and pQual and pProf and pFaction and pColl and pCollection and pCat and pTheme then
@@ -1852,12 +1878,21 @@ function NS.UI.CatalogGrid_ApplyFilters()
             end
         end
 
-        -- Theme counts (exclude theme filter, include all other filters)
+        -- Theme counts: group-aware self-exclusion. An Aesthetic theme's count
+        -- ignores the Aesthetic filter but STILL respects the Culture filter
+        -- (and vice-versa), so the number next to each option reflects what you
+        -- would get if you toggled it given the OTHER group + other facets.
+        -- When no theme filter is active, pAes==pCul==true, so this reduces to
+        -- "passes all other dimensions" — identical to the other facets.
         if pSrc and pZone and pQual and pProf and pFaction and pColl and pCollection and pCat then
             local tids = item.themeIDs
             if tids then
                 for _, tid in ipairs(tids) do
-                    dynCounts.themes[tid] = (dynCounts.themes[tid] or 0) + 1
+                    if aesThemeSet[tid] then
+                        if pCul then dynCounts.themes[tid] = (dynCounts.themes[tid] or 0) + 1 end
+                    elseif culThemeSet[tid] then
+                        if pAes then dynCounts.themes[tid] = (dynCounts.themes[tid] or 0) + 1 end
+                    end
                 end
             end
         end
@@ -2176,7 +2211,7 @@ function NS.UI.InitCatalogGrid(parent)
     -- Count text — created externally on the bottom status bar if available,
     -- otherwise fall back to a grid-anchored label
     if not parent._countText then
-        parent._countText = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        parent._countText = parent:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
         parent._countText:SetPoint("BOTTOM", parent, "BOTTOM", 0, 10)
         parent._countText:SetTextColor(0.55, 0.55, 0.55, 1)
     end
