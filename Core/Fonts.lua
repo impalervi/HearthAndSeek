@@ -68,7 +68,12 @@ end
 -- nothing gets extreme, and a per-font entry in FONT_SCALE overrides the
 -- measurement when a face needs hand-tuning.
 local FONT_SCALE = {
-    -- ["Some Font"] = 0.9,  -- manual override; otherwise auto-measured
+    -- Per-font scale overrides (bypass the auto-fit measurement + clamp) for
+    -- faces the width heuristic doesn't size well. Tune by eye.
+    ["Diablo Heavy"]   = 0.62,  -- very wide/heavy; overflows tabs + panel otherwise
+    ["Nueva Std Cond"] = 1.50,  -- tiny glyphs even at matched width; bump up
+    ["TrashHand"]      = 1.25,  -- a little small
+    ["Morpheus"]       = 1.15,  -- slightly larger reads better
 }
 local SCALE_MIN, SCALE_MAX = 0.70, 1.20
 local SCALE_REF = "Collections Aesthetic Category Rarity 0123"

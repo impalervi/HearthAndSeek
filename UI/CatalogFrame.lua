@@ -2477,7 +2477,7 @@ function NS.UI.InitCatalog()
     -- Settings panel (opens to the right of the main window)
     local settingsPanel = CreateFrame("Frame", nil, catalogFrame, "BackdropTemplate")
     settingsPanel:SetWidth(216)
-    settingsPanel:SetHeight(788)
+    settingsPanel:SetHeight(788)  -- placeholder; ResizeSettingsPanel fits it to content
     settingsPanel:SetPoint("TOPLEFT", catalogFrame, "TOPRIGHT", 2, 0)
     settingsPanel:SetBackdrop({
         bgFile   = "Interface\\Buttons\\WHITE8X8",
@@ -2593,6 +2593,7 @@ function NS.UI.InitCatalog()
         -- theme-tag boxes / vendor lines. Both no-op when nothing is shown.
         if NS.UI._RefreshFooterBar then NS.UI._RefreshFooterBar() end
         if NS.UI.RefreshDetailPanel then NS.UI.RefreshDetailPanel() end
+        if NS.UI._ResizeSettingsPanel then NS.UI._ResizeSettingsPanel() end
     end
 
     local fontDropdown = CreateFrame("DropdownButton", nil, settingsPanel, "WowStyle1DropdownTemplate")
@@ -2893,6 +2894,27 @@ function NS.UI.InitCatalog()
     feedbackBtn:SetScript("OnClick", function()
         StaticPopup_Show("HEARTHANDSEEK_FEEDBACK_URL")
     end)
+
+    -- The panel's content height varies with the chosen font (larger faces wrap
+    -- and grow), so size the panel to its content rather than a fixed height:
+    -- measure from the panel top to the last element's bottom, on show and after
+    -- a font change. Keeps the placeholder height if positions aren't resolved.
+    local function ResizeSettingsPanel()
+        local top, bottom = settingsPanel:GetTop(), feedbackBtn:GetBottom()
+        if top and bottom then
+            settingsPanel:SetHeight(top - bottom + 14)
+        end
+        -- A word-wrapped FontString (the THANK YOU blurb) can recompute its
+        -- height one frame after its font changes, so the synchronous read above
+        -- may be a font behind on a live switch. Re-measure next frame to settle.
+        C_Timer.After(0, function()
+            if not settingsPanel:IsShown() then return end
+            local t, b = settingsPanel:GetTop(), feedbackBtn:GetBottom()
+            if t and b then settingsPanel:SetHeight(t - b + 14) end
+        end)
+    end
+    settingsPanel:SetScript("OnShow", ResizeSettingsPanel)
+    NS.UI._ResizeSettingsPanel = ResizeSettingsPanel
 
     -- Toggle settings panel on button click
     settingsBtn:SetScript("OnClick", function()
