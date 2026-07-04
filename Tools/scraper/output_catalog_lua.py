@@ -2038,6 +2038,52 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
     if prof_skill:
         lines.append(f"        professionSkill = {lua_string(prof_skill)},")
 
+    # Optional: recipe source — how the crafting recipe is obtained. A generic
+    # Trainer just carries `source`; a Vendor carries resolved NPC location(s)
+    # (zone + mapID for waypoints); Drop/Quest carry descriptive detail.
+    recipe = item.get("_recipe")
+    if recipe:
+        rtype = recipe.get("type")
+        lines.append("        recipe = {")
+        lines.append(f"            source = {lua_string(rtype)},")
+        if recipe.get("recipeItemName"):
+            lines.append(f"            itemName = {lua_string(recipe['recipeItemName'])},")
+        if rtype == "Vendor" and recipe.get("vendors"):
+            lines.append("            vendors = {")
+            for v in recipe["vendors"]:
+                zone = v.get("zone")
+                map_id = ZONE_TO_MAPID.get(zone) if zone else None
+                parts = [f"name = {lua_string(v.get('name'))}"]
+                if v.get("npcID"):
+                    parts.append(f"npcID = {lua_number(v['npcID'])}")
+                if zone:
+                    parts.append(f"zone = {lua_string(zone)}")
+                if map_id:
+                    parts.append(f"mapID = {lua_number(map_id)}")
+                if v.get("x") is not None:
+                    parts.append(f"x = {lua_number(v['x'])}")
+                if v.get("y") is not None:
+                    parts.append(f"y = {lua_number(v['y'])}")
+                lines.append(f"                {{ {', '.join(parts)} }},")
+            lines.append("            },")
+        elif rtype == "Drop" and recipe.get("drops"):
+            lines.append("            drops = {")
+            for d in recipe["drops"]:
+                parts = [f"name = {lua_string(d.get('name'))}"]
+                if d.get("zone"):
+                    parts.append(f"zone = {lua_string(d['zone'])}")
+                lines.append(f"                {{ {', '.join(parts)} }},")
+            lines.append("            },")
+        elif rtype == "Quest" and recipe.get("quest"):
+            q = recipe["quest"]
+            qparts = []
+            if q.get("questID"):
+                qparts.append(f"questID = {lua_number(q['questID'])}")
+            if q.get("name"):
+                qparts.append(f"name = {lua_string(q['name'])}")
+            lines.append(f"            quest = {{ {', '.join(qparts)} }},")
+        lines.append("        },")
+
     # Optional: patchAdded / dateAdded (from item_versions.json, falls back to Wowhead _patchAdded)
     patch_added = item.get("_versionPatch") or item.get("_patchAdded")
     if patch_added:
@@ -2342,6 +2388,12 @@ def main() -> None:
         prof_skill = extra.get("professionSkill")
         if prof_skill:
             item["_professionSkill"] = prof_skill
+
+        # Recipe source: how the crafting recipe is obtained
+        # (Trainer / Vendor+location / Drop / Quest). "Unknown" is dropped.
+        recipe = extra.get("recipeSource")
+        if isinstance(recipe, dict) and recipe.get("type") and recipe["type"] != "Unknown":
+            item["_recipe"] = recipe
 
         # Patch added
         patch = extra.get("patchAdded")

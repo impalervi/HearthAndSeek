@@ -2329,6 +2329,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Recipe: Hungry Human's Platter",
+            vendors = {
+                { name = "Kraank", npcID = 76928, zone = "Frostwall", mapID = 590, x = 36.4, y = 39.4 },
+                { name = "Arsenio Zerep", npcID = 80159, zone = "Lunarfall", mapID = 582, x = 37, y = 64.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -2447,6 +2455,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -2508,6 +2519,13 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Recipe: Dornic Mine and Cheese Platter",
+            vendors = {
+                { name = "Auditor Balwurz", npcID = 223728, zone = "Dornogal", mapID = 2339, x = 39.2, y = 24.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -2692,6 +2710,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -3067,6 +3088,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -3221,6 +3245,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -3249,6 +3276,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -3554,6 +3584,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -3783,6 +3816,16 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Karabor Bed",
+            vendors = {
+                { name = "Christopher Macdonald", npcID = 77382, zone = "Lunarfall", mapID = 582, x = 46.2, y = 59.6 },
+                { name = "Warra the Weaver", npcID = 79864, zone = "Frostwall", mapID = 590, x = 48, y = 32.4 },
+                { name = "Steven Cochrane", npcID = 87049, zone = "Stormshield", mapID = 622, x = 50.2, y = 36.2 },
+                { name = "Petir Starocean", npcID = 87543, zone = "Warspear", mapID = 624, x = 58.4, y = 42 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -4965,6 +5008,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 0,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -5156,6 +5202,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -5334,6 +5383,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Sturdy Haranir Chair",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Zaralda", npcID = 243531, zone = "Silvermoon City", mapID = 2393, x = 43.2, y = 55.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -5439,6 +5496,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -5583,6 +5643,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -5610,6 +5673,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6021,6 +6087,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6223,6 +6292,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6424,6 +6496,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6558,6 +6633,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6618,6 +6696,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6815,6 +6896,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6842,6 +6926,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6869,6 +6956,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -6995,6 +7085,13 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Recipe: Rootbound Vat",
+            vendors = {
+                { name = "Naynar", npcID = 240407, zone = "Harandar", mapID = 2413, x = 51, y = 50.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -7192,6 +7289,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -7484,6 +7584,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -7576,6 +7679,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -7642,6 +7748,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -7811,6 +7920,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8121,6 +8233,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8221,6 +8336,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8248,6 +8366,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8275,6 +8396,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8303,6 +8427,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8431,6 +8558,16 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Blackrock Bunkbed",
+            vendors = {
+                { name = "Anders Longstitch", npcID = 77383, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.2 },
+                { name = "Murne Greenhoof", npcID = 79834, zone = "Frostwall", mapID = 590, x = 48.2, y = 31.4 },
+                { name = "Leara Moonsilk", npcID = 87057, zone = "Stormshield", mapID = 622, x = 50.8, y = 40.2 },
+                { name = "Garm Gladestride", npcID = 87549, zone = "Warspear", mapID = 624, x = 50.2, y = 27.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8533,6 +8670,16 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Plans: Blackrock Weapon Rack",
+            vendors = {
+                { name = "Auria Irondreamer", npcID = 77359, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Orgek Ironhand", npcID = 79867, zone = "Frostwall", mapID = 590, x = 48, y = 32.2 },
+                { name = "Royce Bigbeard", npcID = 87062, zone = "Stormshield", mapID = 622, x = 48.2, y = 46.8 },
+                { name = "Nonn Threeratchet", npcID = 87550, zone = "Warspear", mapID = 624, x = 74.4, y = 36.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8582,6 +8729,13 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Harandar Signpost",
+            vendors = {
+                { name = "Naynar", npcID = 240407, zone = "Harandar", mapID = 2413, x = 51, y = 50.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8684,6 +8838,16 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Orcish Fencepost",
+            vendors = {
+                { name = "Eric Broadoak", npcID = 77372, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Urgra", npcID = 79829, zone = "Frostwall", mapID = 590, x = 48, y = 32.4 },
+                { name = "Joao Calhandro", npcID = 87063, zone = "Stormshield", mapID = 622, x = 62, y = 34.4 },
+                { name = "Maru'sa", npcID = 87551, zone = "Warspear", mapID = 624, x = 75, y = 49 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8864,6 +9028,16 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Orcish Fence",
+            vendors = {
+                { name = "Eric Broadoak", npcID = 77372, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Urgra", npcID = 79829, zone = "Frostwall", mapID = 590, x = 48, y = 32.4 },
+                { name = "Joao Calhandro", npcID = 87063, zone = "Stormshield", mapID = 622, x = 62, y = 34.4 },
+                { name = "Maru'sa", npcID = 87551, zone = "Warspear", mapID = 624, x = 75, y = 49 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8892,6 +9066,16 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Schematic: Frostwall Architect's Table",
+            vendors = {
+                { name = "Zaren Hoffle", npcID = 77365, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Pozzlow", npcID = 79826, zone = "Frostwall", mapID = 590, x = 47.4, y = 32.4 },
+                { name = "Sean Catchpole", npcID = 87065, zone = "Stormshield", mapID = 622, x = 47.4, y = 40.4 },
+                { name = "Nik Steelrings", npcID = 87552, zone = "Warspear", mapID = 624, x = 70.2, y = 38.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -8990,6 +9174,16 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Orcish Banded Barrel",
+            vendors = {
+                { name = "Eric Broadoak", npcID = 77372, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Urgra", npcID = 79829, zone = "Frostwall", mapID = 590, x = 48, y = 32.4 },
+                { name = "Joao Calhandro", npcID = 87063, zone = "Stormshield", mapID = 622, x = 62, y = 34.4 },
+                { name = "Maru'sa", npcID = 87551, zone = "Warspear", mapID = 624, x = 75, y = 49 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -9017,6 +9211,16 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Recipe: Wine Barrel",
+            vendors = {
+                { name = "Mary Kearie", npcID = 77363, zone = "Lunarfall", mapID = 582, x = 46.2, y = 59.6 },
+                { name = "Albert de Hyde", npcID = 79813, zone = "Frostwall", mapID = 590, x = 47.4, y = 32.2 },
+                { name = "Katherine Joplin", npcID = 87048, zone = "Stormshield", mapID = 622, x = 36.4, y = 68.4 },
+                { name = "Joshua Alvarez", npcID = 87542, zone = "Warspear", mapID = 624, x = 60.4, y = 27.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -9044,6 +9248,16 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Wooden Shipping Crate",
+            vendors = {
+                { name = "Eric Broadoak", npcID = 77372, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Urgra", npcID = 79829, zone = "Frostwall", mapID = 590, x = 48, y = 32.4 },
+                { name = "Joao Calhandro", npcID = 87063, zone = "Stormshield", mapID = 622, x = 62, y = 34.4 },
+                { name = "Maru'sa", npcID = 87551, zone = "Warspear", mapID = 624, x = 75, y = 49 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -9165,6 +9379,16 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Orcish Sleeping Cot",
+            vendors = {
+                { name = "Anders Longstitch", npcID = 77383, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.2 },
+                { name = "Murne Greenhoof", npcID = 79834, zone = "Frostwall", mapID = 590, x = 48.2, y = 31.4 },
+                { name = "Leara Moonsilk", npcID = 87057, zone = "Stormshield", mapID = 622, x = 50.8, y = 40.2 },
+                { name = "Garm Gladestride", npcID = 87549, zone = "Warspear", mapID = 624, x = 50.2, y = 27.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -10847,6 +11071,16 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Frostwall Elevated Brazier",
+            vendors = {
+                { name = "Eric Broadoak", npcID = 77372, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Urgra", npcID = 79829, zone = "Frostwall", mapID = 590, x = 48, y = 32.4 },
+                { name = "Joao Calhandro", npcID = 87063, zone = "Stormshield", mapID = 622, x = 62, y = 34.4 },
+                { name = "Maru'sa", npcID = 87551, zone = "Warspear", mapID = 624, x = 75, y = 49 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -11243,6 +11477,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -11309,6 +11546,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -11661,6 +11901,16 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Plans: Frostwall Forge",
+            vendors = {
+                { name = "Auria Irondreamer", npcID = 77359, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Orgek Ironhand", npcID = 79867, zone = "Frostwall", mapID = 590, x = 48, y = 32.2 },
+                { name = "Royce Bigbeard", npcID = 87062, zone = "Stormshield", mapID = 622, x = 48.2, y = 46.8 },
+                { name = "Nonn Threeratchet", npcID = 87550, zone = "Warspear", mapID = 624, x = 74.4, y = 36.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -11688,6 +11938,16 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Ancestral Signal Brazier",
+            vendors = {
+                { name = "Ayada the White", npcID = 77354, zone = "Lunarfall", mapID = 582, x = 46.2, y = 59.4 },
+                { name = "Yukla Greenshadow", npcID = 79821, zone = "Frostwall", mapID = 590, x = 47.4, y = 32.2 },
+                { name = "Ged'kah", npcID = 86045, zone = "Warspear", mapID = 624, x = 77, y = 52.6 },
+                { name = "Bob", npcID = 87022, zone = "Stormshield", mapID = 622, x = 56, y = 63.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -11715,6 +11975,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -11953,6 +12216,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -12021,6 +12287,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -12048,6 +12317,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -12075,6 +12347,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -13274,6 +13549,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -13735,6 +14013,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -15019,6 +15300,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -15110,6 +15394,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -15246,6 +15533,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -15339,6 +15629,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -15859,6 +16152,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -15925,6 +16221,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -15952,6 +16251,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -16142,6 +16444,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -16583,6 +16888,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -17006,6 +17314,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -17174,6 +17485,13 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Self-Pouring Thalassian Sunwine",
+            vendors = {
+                { name = "Neriv", npcID = 242726, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -17201,6 +17519,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -17305,6 +17626,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -17401,6 +17725,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -17428,6 +17755,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -18758,6 +19088,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -18827,6 +19160,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -18893,6 +19229,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -18920,6 +19259,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19074,6 +19416,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19235,6 +19580,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19330,6 +19678,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19426,6 +19777,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19486,6 +19840,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19546,6 +19903,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19573,6 +19933,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19633,6 +19996,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -19944,6 +20310,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -20330,6 +20699,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -20703,6 +21075,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -20808,6 +21183,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21040,6 +21418,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21106,6 +21487,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21166,6 +21550,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21227,6 +21614,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21255,6 +21645,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21316,6 +21709,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21383,6 +21779,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21547,6 +21946,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21574,6 +21976,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21602,6 +22007,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21629,6 +22037,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21657,6 +22068,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21684,6 +22098,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21744,6 +22161,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21771,6 +22191,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21869,6 +22292,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21896,6 +22322,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21923,6 +22352,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -21950,6 +22382,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -23785,6 +24220,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -23883,6 +24321,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -25252,6 +25693,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -29563,6 +30007,16 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Schematic: Draenei Stargazer's Telescope",
+            vendors = {
+                { name = "Zaren Hoffle", npcID = 77365, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.4 },
+                { name = "Pozzlow", npcID = 79826, zone = "Frostwall", mapID = 590, x = 47.4, y = 32.4 },
+                { name = "Sean Catchpole", npcID = 87065, zone = "Stormshield", mapID = 622, x = 47.4, y = 40.4 },
+                { name = "Nik Steelrings", npcID = 87552, zone = "Warspear", mapID = 624, x = 70.2, y = 38.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -29724,6 +30178,16 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Design: Draenic Basin",
+            vendors = {
+                { name = "Costan Highwall", npcID = 77356, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.2 },
+                { name = "Dorogarr", npcID = 79832, zone = "Frostwall", mapID = 590, x = 47.4, y = 32 },
+                { name = "Artificer Harlaan", npcID = 87052, zone = "Stormshield", mapID = 622, x = 44.4, y = 37.4 },
+                { name = "Kaevan Highwit", npcID = 87548, zone = "Warspear", mapID = 624, x = 59.4, y = 41.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -29813,6 +30277,16 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Argussian Circular Rug",
+            vendors = {
+                { name = "Christopher Macdonald", npcID = 77382, zone = "Lunarfall", mapID = 582, x = 46.2, y = 59.6 },
+                { name = "Warra the Weaver", npcID = 79864, zone = "Frostwall", mapID = 590, x = 48, y = 32.4 },
+                { name = "Steven Cochrane", npcID = 87049, zone = "Stormshield", mapID = 622, x = 50.2, y = 36.2 },
+                { name = "Petir Starocean", npcID = 87543, zone = "Warspear", mapID = 624, x = 58.4, y = 42 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -29943,6 +30417,16 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Design: Draenethyst Sconce",
+            vendors = {
+                { name = "Costan Highwall", npcID = 77356, zone = "Lunarfall", mapID = 582, x = 46.4, y = 59.2 },
+                { name = "Dorogarr", npcID = 79832, zone = "Frostwall", mapID = 590, x = 47.4, y = 32 },
+                { name = "Artificer Harlaan", npcID = 87052, zone = "Stormshield", mapID = 622, x = 44.4, y = 37.4 },
+                { name = "Kaevan Highwit", npcID = 87548, zone = "Warspear", mapID = 624, x = 59.4, y = 41.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -30255,6 +30739,16 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Draenethyst String Lights",
+            vendors = {
+                { name = "Ayada the White", npcID = 77354, zone = "Lunarfall", mapID = 582, x = 46.2, y = 59.4 },
+                { name = "Yukla Greenshadow", npcID = 79821, zone = "Frostwall", mapID = 590, x = 47.4, y = 32.2 },
+                { name = "Ged'kah", npcID = 86045, zone = "Warspear", mapID = 624, x = 77, y = 52.6 },
+                { name = "Bob", npcID = 87022, zone = "Stormshield", mapID = 622, x = 56, y = 63.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -30962,6 +31456,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -31324,6 +31821,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -31591,6 +32091,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -31651,6 +32154,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -31717,6 +32223,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -32608,6 +33117,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -32709,6 +33221,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -32880,6 +33395,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33020,6 +33538,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33115,6 +33636,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33246,6 +33770,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33274,6 +33801,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33340,6 +33870,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33404,6 +33937,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33470,6 +34006,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33909,6 +34448,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33972,6 +34514,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -33999,6 +34544,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -37361,6 +37909,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -37388,6 +37939,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -37643,6 +38197,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Recipe: Sunsmoke Censer",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Melaris", npcID = 243359, zone = "Silvermoon City", mapID = 2393, x = 47, y = 51.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -37738,6 +38300,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -37827,6 +38392,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38061,6 +38629,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38088,6 +38659,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38689,6 +39263,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38716,6 +39293,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38743,6 +39323,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38770,6 +39353,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38797,6 +39383,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38822,6 +39411,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38847,6 +39439,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38874,6 +39469,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38901,6 +39499,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38926,6 +39527,16 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Recipe: Orcish Felblood Cauldron",
+            vendors = {
+                { name = "Mary Kearie", npcID = 77363, zone = "Lunarfall", mapID = 582, x = 46.2, y = 59.6 },
+                { name = "Albert de Hyde", npcID = 79813, zone = "Frostwall", mapID = 590, x = 47.4, y = 32.2 },
+                { name = "Katherine Joplin", npcID = 87048, zone = "Stormshield", mapID = 622, x = 36.4, y = 68.4 },
+                { name = "Joshua Alvarez", npcID = 87542, zone = "Warspear", mapID = 624, x = 60.4, y = 27.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38951,6 +39562,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -38978,6 +39592,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39003,6 +39620,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39030,6 +39650,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39057,6 +39680,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39084,6 +39710,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39109,6 +39738,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39136,6 +39768,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39161,6 +39796,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39188,6 +39826,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39213,6 +39854,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39240,6 +39884,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39267,6 +39914,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39294,6 +39944,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39321,6 +39974,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39379,6 +40035,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39406,6 +40065,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -39432,6 +40094,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40019,6 +40684,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40083,6 +40751,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40144,6 +40815,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 0,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40203,6 +40877,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40231,6 +40908,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40487,6 +41167,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40640,6 +41323,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40667,6 +41353,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40694,6 +41383,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40722,6 +41414,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40884,6 +41579,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -40911,6 +41609,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41053,6 +41754,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41080,6 +41784,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41107,6 +41814,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41134,6 +41844,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41161,6 +41874,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41188,6 +41904,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41215,6 +41934,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41242,6 +41964,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41269,6 +41994,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41296,6 +42024,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41323,6 +42054,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41350,6 +42084,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41377,6 +42114,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41404,6 +42144,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41431,6 +42174,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41456,6 +42202,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41484,6 +42233,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41511,6 +42263,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41538,6 +42293,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41565,6 +42323,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41592,6 +42353,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41645,6 +42409,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41672,6 +42439,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41699,6 +42469,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41726,6 +42499,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41753,6 +42529,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41958,6 +42737,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -41985,6 +42767,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42010,6 +42795,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42035,6 +42823,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 0,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42062,6 +42853,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42089,6 +42883,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42116,6 +42913,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42143,6 +42943,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42170,6 +42973,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42197,6 +43003,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42224,6 +43033,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42251,6 +43063,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42278,6 +43093,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42305,6 +43123,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42332,6 +43153,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42359,6 +43183,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42386,6 +43213,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42588,6 +43418,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42670,6 +43503,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42798,6 +43634,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -42825,6 +43664,16 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Beloved Elekk Plushie",
+            vendors = {
+                { name = "Christopher Macdonald", npcID = 77382, zone = "Lunarfall", mapID = 582, x = 46.2, y = 59.6 },
+                { name = "Warra the Weaver", npcID = 79864, zone = "Frostwall", mapID = 590, x = 48, y = 32.4 },
+                { name = "Steven Cochrane", npcID = 87049, zone = "Stormshield", mapID = 622, x = 50.2, y = 36.2 },
+                { name = "Petir Starocean", npcID = 87543, zone = "Warspear", mapID = 624, x = 58.4, y = 42 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -43116,6 +43965,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -43143,6 +43995,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -43170,6 +44025,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -43197,6 +44055,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -43222,6 +44083,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -45570,6 +46434,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -45819,6 +46686,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -45962,6 +46832,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Recipe: Haranir Preserving Agents",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Melaris", npcID = 243359, zone = "Silvermoon City", mapID = 2393, x = 47, y = 51.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -45989,6 +46867,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46016,6 +46897,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46043,6 +46927,13 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Plans: Gilded Silvermoon Anvil",
+            vendors = {
+                { name = "Caeris Fairdawn", npcID = 240838, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46070,6 +46961,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Plans: Masterwork Crafting Hammer",
+            vendors = {
+                { name = "Eriden", npcID = 241451, zone = "Silvermoon City", mapID = 2393, x = 43.6, y = 51.4 },
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46158,6 +47057,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46212,6 +47114,13 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Plans: Gilded Silvermoon Hanger",
+            vendors = {
+                { name = "Caeris Fairdawn", npcID = 240838, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46239,6 +47148,13 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Animated Sin'dorei Pick",
+            vendors = {
+                { name = "Apprentice Diell", npcID = 242723, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46266,6 +47182,13 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Animated Sin'dorei Hammer",
+            vendors = {
+                { name = "Armorer Goldcrest", npcID = 242725, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46293,6 +47216,13 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Plans: Ren'dorei Anvil",
+            vendors = {
+                { name = "Void Researcher Anomander", npcID = 248328, zone = "Voidstorm", mapID = 2405, x = 52.4, y = 72.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46320,6 +47250,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46413,6 +47346,13 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Floating Void-Touched Tome",
+            vendors = {
+                { name = "Void Researcher Anomander", npcID = 248328, zone = "Voidstorm", mapID = 2405, x = 52.4, y = 72.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46558,6 +47498,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46585,6 +47528,13 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Spellbound Tome of Thalassian Magics",
+            vendors = {
+                { name = "Caeris Fairdawn", npcID = 240838, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46612,6 +47562,13 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Design: Bejeweled Sin'dorei Lyre",
+            vendors = {
+                { name = "Caeris Fairdawn", npcID = 240838, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46709,6 +47666,13 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Simple Haranir Table",
+            vendors = {
+                { name = "Naynar", npcID = 240407, zone = "Harandar", mapID = 2413, x = 51, y = 50.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46790,6 +47754,14 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Plush Silvermoon Bed",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Deynna", npcID = 243353, zone = "Silvermoon City", mapID = 2393, x = 48.2, y = 54.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46817,6 +47789,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Chic Silvermoon Pillow",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Deynna", npcID = 243353, zone = "Silvermoon City", mapID = 2393, x = 48.2, y = 54.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46844,6 +47824,14 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Homely Sin'dorei Shelf",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Lelorian", npcID = 243555, zone = "Silvermoon City", mapID = 2393, x = 46.4, y = 51.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46898,6 +47886,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Gilded Eversong Book",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Lelorian", npcID = 243555, zone = "Silvermoon City", mapID = 2393, x = 46.4, y = 51.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46925,6 +47921,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Opened Sin'dorei Scroll",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Lelorian", npcID = 243555, zone = "Silvermoon City", mapID = 2393, x = 46.4, y = 51.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46952,6 +47956,15 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Silvermoon Curtains",
+            vendors = {
+                { name = "Deynna", npcID = 243353, zone = "Silvermoon City", mapID = 2393, x = 48.2, y = 54.2 },
+                { name = "Yaila", npcID = 258490, zone = "The Den", x = 63.2, y = 65.8 },
+                { name = "Kalika", npcID = 258884, zone = "Zul'Aman", mapID = 2437, x = 38.6, y = 23.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -46980,6 +47993,14 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Pattern: Stitched Haranir Rug",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Zaralda", npcID = 243531, zone = "Silvermoon City", mapID = 2393, x = 43.2, y = 55.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -47007,6 +48028,13 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Wild Hanging Scroll",
+            vendors = {
+                { name = "Construct V'anore", npcID = 252956, zone = "Silvermoon City", mapID = 2393, x = 55.8, y = 65.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -47340,6 +48368,13 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Sin'dorei Phoenix Quill",
+            vendors = {
+                { name = "Ranger Allorn", npcID = 242724, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -47369,6 +48404,14 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Midnight",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Lively Songwriter's Quill",
+            vendors = {
+                { name = "Lyrendal", npcID = 243286, zone = "Silvermoon City", mapID = 2393, x = 45, y = 55.4 },
+                { name = "Lelorian", npcID = 243555, zone = "Silvermoon City", mapID = 2393, x = 46.4, y = 51.2 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -47489,6 +48532,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -48000,6 +49046,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -48093,6 +49142,13 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Technique: Magnificent Towering Bookcase",
+            vendors = {
+                { name = "Naynar", npcID = 240407, zone = "Harandar", mapID = 2413, x = 51, y = 50.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53151,6 +54207,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53178,6 +54237,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53205,6 +54267,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53232,6 +54297,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53523,6 +54591,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53550,6 +54621,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53577,6 +54651,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53604,6 +54681,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53631,6 +54711,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53656,6 +54739,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53683,6 +54769,9 @@ NS.CatalogData.Items = {
         placementCost = 5,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53710,6 +54799,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53737,6 +54829,9 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53829,6 +54924,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -53856,6 +54954,9 @@ NS.CatalogData.Items = {
         placementCost = 1,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Trainer",
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -58010,6 +59111,13 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Endless Codex of Blooming Light",
+            vendors = {
+                { name = "Caeris Fairdawn", npcID = 240838, zone = "Eversong Woods", mapID = 2395, x = 43.4, y = 47.4 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -58037,6 +59145,13 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Endless Codex of Nature's Grace",
+            vendors = {
+                { name = "Magovu", npcID = 240279, zone = "Zul'Aman", mapID = 2437, x = 45.8, y = 65.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {
@@ -58064,6 +59179,13 @@ NS.CatalogData.Items = {
         placementCost = 3,
         firstAcquisitionBonus = 10,
         expansion = "Unknown",
+        recipe = {
+            source = "Vendor",
+            itemName = "Formula: Endless Codex of the Voidtouched",
+            vendors = {
+                { name = "Void Researcher Anomander", npcID = 248328, zone = "Voidstorm", mapID = 2405, x = 52.4, y = 72.8 },
+            },
+        },
         patchAdded = "12.0.1",
         dateAdded = "2026-03-28",
         additionalSources = {

@@ -10,6 +10,8 @@ from output_catalog_lua import (
     get_vendor_name,
     extract_costs,
     compute_recently_added_ids,
+    serialize_item,
+    ZONE_TO_MAPID,
 )
 
 
@@ -513,3 +515,59 @@ class TestSourcePriorityAlignment:
             f"missing={EXPECTED - set(SOURCE_PRIORITY)}, "
             f"extra={set(SOURCE_PRIORITY) - EXPECTED}"
         )
+
+
+# ======================================================================
+# serialize_item — recipe{} table emission
+# ======================================================================
+
+def _serialize_profession(item):
+    """Run serialize_item for a Profession item with minimal boilerplate."""
+    return serialize_item(item, "Profession", "Cooking (80)", "Midnight", "", "", "Cooking")
+
+
+class TestRecipeEmission:
+    def test_vendor_recipe_emits_table_with_resolved_mapid(self):
+        # Pick a zone that's actually in ZONE_TO_MAPID so mapID resolves.
+        zone = next(iter(ZONE_TO_MAPID))
+        map_id = ZONE_TO_MAPID[zone]
+        item = {"decorID": 999, "_recipe": {
+            "type": "Vendor", "recipeItemName": "Recipe: Foo",
+            "vendors": [{"name": "Kraank", "npcID": 76928, "zone": zone, "x": 36.4, "y": 39.4}],
+        }}
+        out = _serialize_profession(item)
+        assert "recipe = {" in out
+        assert 'source = "Vendor"' in out
+        assert 'itemName = "Recipe: Foo"' in out
+        assert 'name = "Kraank"' in out
+        assert "npcID = 76928" in out
+        assert f'zone = "{zone}"' in out
+        assert f"mapID = {map_id}" in out
+        assert "x = 36.4" in out and "y = 39.4" in out
+
+    def test_trainer_recipe_emits_source_only(self):
+        item = {"decorID": 1, "_recipe": {"type": "Trainer"}}
+        out = _serialize_profession(item)
+        assert "recipe = {" in out
+        assert 'source = "Trainer"' in out
+        assert "vendors" not in out
+
+    def test_drop_recipe_emits_drops(self):
+        item = {"decorID": 2, "_recipe": {
+            "type": "Drop", "drops": [{"name": "Big Boss", "zone": "Dungeon"}]}}
+        out = _serialize_profession(item)
+        assert 'source = "Drop"' in out
+        assert "drops = {" in out
+        assert 'name = "Big Boss"' in out
+
+    def test_quest_recipe_emits_quest(self):
+        item = {"decorID": 3, "_recipe": {
+            "type": "Quest", "quest": {"questID": 4242, "name": "Do The Thing"}}}
+        out = _serialize_profession(item)
+        assert 'source = "Quest"' in out
+        assert "quest = {" in out
+        assert "questID = 4242" in out
+
+    def test_no_recipe_field_emits_nothing(self):
+        out = _serialize_profession({"decorID": 4})
+        assert "recipe = {" not in out
