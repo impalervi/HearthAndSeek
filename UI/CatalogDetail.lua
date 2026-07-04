@@ -670,6 +670,27 @@ local function GetAcquisitionText(item)
                 text = "|T" .. profIcon .. ":14:14|t " .. text
             end
         end
+        -- Where the RECIPE itself comes from: a generic trainer, or a specific
+        -- vendor / drop / quest (with location for vendors). nil for items whose
+        -- recipe source Wowhead hasn't datamined yet.
+        local recipe = item.recipe
+        if recipe and recipe.source then
+            local rline
+            if recipe.source == "Trainer" then
+                rline = "taught by your " .. (item.professionName or "profession") .. " trainer"
+            -- Vendor recipes render below as interactive "Purchase from" lines
+            -- (see the recipe-vendor block in the detail refresh).
+            elseif recipe.source == "Drop" and recipe.drops and recipe.drops[1] then
+                local d = recipe.drops[1]
+                rline = "drops from " .. (d.name or "a creature")
+                if d.zone and d.zone ~= "" then rline = rline .. " |cff808080— " .. d.zone .. "|r" end
+            elseif recipe.source == "Quest" and recipe.quest then
+                rline = "reward from quest: " .. (recipe.quest.name or "a quest")
+            end
+            if rline then
+                text = text .. "\n|cff996633Recipe:|r " .. rline
+            end
+        end
         return text
 
     elseif st == "Drop" then
@@ -1432,6 +1453,16 @@ function NS.UI.InitCatalogDetail(parent)
             end
 
             if item.zone then navMsg = navMsg .. " in " .. item.zone end
+        end
+
+        -- Profession recipe sold by a specific vendor (stashed during refresh).
+        -- Feeds the shared resolve/waypoint/map logic below like any vendor.
+        if not navX and parent._waypointBtn._recipeVendor then
+            local rv = parent._waypointBtn._recipeVendor
+            navX, navY, navZone = rv.x, rv.y, rv.zone
+            navLabel = (rv.name or "Recipe vendor") .. " (" .. (rv.zone or "") .. ")"
+            navMsg = "Waypoint set: " .. item.name .. " — Recipe from " .. (rv.name or "vendor")
+            if rv.zone then navMsg = navMsg .. " in " .. rv.zone end
         end
 
         -- Neighborhood items without vendor coords: use the portal redirect
@@ -3180,9 +3211,9 @@ end
 --- @param zone string|nil  Raw zone name
 --- @param zoneDisplay string|nil  Formatted zone text for display (nil = hide zone)
 --- @return boolean zoneWrapped, Frame bottomAnchor
-local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName, npcID, x, y, zone, zoneDisplay)
-    -- Prefix: "Purchase from "
-    entry.prefix:SetText("|cff40b0ffPurchase from|r ")
+local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName, npcID, x, y, zone, zoneDisplay, prefixText)
+    -- Prefix: "Purchase from " (callers may override, e.g. with a "Recipe:" label)
+    entry.prefix:SetText(prefixText or "|cff40b0ffPurchase from|r ")
     entry.prefix:SetWidth(entry.prefix:GetStringWidth() or 80)
     entry.prefix:ClearAllPoints()
     entry.prefix:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, yOffset)
@@ -4414,6 +4445,42 @@ function NS.UI.CatalogDetail_ShowItem(item)
         end
     end
 
+    -- Recipe vendors: interactive "Purchase from" lines for profession-craft
+    -- items whose RECIPE is sold by specific vendors. Reuses the vendor pool +
+    -- ShowPurchaseFromLine so the hover tooltip, CTRL+Left (Wowhead) and
+    -- CTRL+Right (waypoint & map) match item-vendor sources exactly. These items
+    -- have no item-vendor, so the pool was hidden above; we repopulate it.
+    if not showVendorLine and item.recipe and item.recipe.source == "Vendor"
+            and item.recipe.vendors and item.recipe.vendors[1] then
+        HideAllAdditionalVendors()
+        local rIdx = 0
+        local rAnchor = lastAcquireElem
+        local rYOff = -6
+        for _, rv in ipairs(item.recipe.vendors) do
+            if rv.name and rv.name ~= "" then
+                rIdx = rIdx + 1
+                local e = EnsureAdditionalVendorEntry(rIdx)
+                local rvZone = rv.zone or ""
+                local zoneHex = FACTION_ZONE_COLORS[rvZone]
+                local zoneDisplay = rvZone ~= ""
+                    and (zoneHex and ("|cff" .. zoneHex .. rvZone .. "|r") or rvZone)
+                    or nil
+                -- First line carries the "Recipe:" label; the rest read "Purchase from".
+                local prefixText = (rIdx == 1)
+                    and "|cff996633Recipe:|r |cff40b0ffPurchase from|r " or nil
+                local _, bottomAnchor = ShowPurchaseFromLine(
+                    e, rAnchor, rYOff,
+                    rv.name, rv.name, rv.npcID, rv.x, rv.y, rv.zone,
+                    zoneDisplay, prefixText
+                )
+                rAnchor = bottomAnchor
+                rYOff = -1
+            end
+        end
+        detailPanel._additionalVendorCount = rIdx
+        showVendorLine = true
+    end
+
     -- Determine anchor for chain area (below vendor note/alt vendor/zone/line, else last acquire)
     local chainAnchor = lastAcquireElem
     if showVendorLine then
@@ -4999,6 +5066,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     detailPanel._waypointBtn._openMapDrop = nil
     detailPanel._waypointBtn._entranceData = nil
     detailPanel._waypointBtn._hubData = nil
+    detailPanel._waypointBtn._recipeVendor = nil
     detailPanel._waypointBtn._treasureCoords = nil
     detailPanel._waypointBtn._isShopBtn = nil
     detailPanel._altNavBtn._navData = nil
@@ -5069,6 +5137,18 @@ function NS.UI.CatalogDetail_ShowItem(item)
         and item.vendorName and item.vendorName ~= ""
 
     local hasCoords = item.npcX and item.npcY and item.zone and item.zone ~= ""
+
+    -- First recipe vendor with usable coords: profession-craft items whose
+    -- recipe is sold by a specific vendor get a waypoint to that vendor.
+    local recipeNavVendor
+    if item.recipe and item.recipe.source == "Vendor" and item.recipe.vendors then
+        for _, v in ipairs(item.recipe.vendors) do
+            if v.x and v.y and (v.zone or v.mapID) then
+                recipeNavVendor = v
+                break
+            end
+        end
+    end
     local hasTreasureCoords = item.treasureX and item.treasureY
         and item.treasureZone and item.treasureZone ~= ""
 
@@ -5379,6 +5459,14 @@ function NS.UI.CatalogDetail_ShowItem(item)
             detailPanel._waypointStatus:SetText("You already collected this decor!")
             detailPanel._waypointStatus:Show()
         end
+
+    elseif recipeNavVendor then
+        -- Profession recipe sold by a specific vendor → navigate to that vendor.
+        detailPanel._waypointBtn:Enable()
+        TruncateButtonText(detailPanel._waypointBtn,
+            "Navigate (Recipe: " .. (recipeNavVendor.name or "Vendor") .. ")")
+        detailPanel._waypointBtn._recipeVendor = recipeNavVendor
+        detailPanel._waypointStatus:Hide()
 
     elseif hasCoords then
         -- Standard items with coordinates

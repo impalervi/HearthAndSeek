@@ -2,11 +2,14 @@
 incomplete-page sanity check that prevents caching hollow results.
 """
 
+import enrich_wowhead_extra
 from enrich_wowhead_extra import (
     extract_sourcemore,
     extract_decor_sources,
     _has_item_data_markers,
     _extract_sold_by_block,
+    extract_recipe_source,
+    _recipe_vendor_entry,
     SOURCEMORE_TYPE_MAP,
 )
 from output_catalog_lua import promote_wowhead_npc_fallback
@@ -622,3 +625,144 @@ class TestTargetedRunMerge:
         # is_targeted False → no merge → stale "999" entry is dropped
         assert "999" not in items_map
         assert items_map["100"]["additionalSources"][0]["sourceDetail"] == "fresh"
+
+
+# ======================================================================
+# extract_recipe_source — how a craftable item's RECIPE is obtained
+# ======================================================================
+
+def _listview(lv_id: str, data_json: str) -> str:
+    """Minimal Wowhead `new Listview({id:'<id>',data:[...]})` block — the shape
+    `_extract_listview_data` parses."""
+    return f" new Listview({{template:'x',id:'{lv_id}',data:{data_json}}}) "
+
+
+class TestExtractRecipeSource:
+    def test_no_created_by_returns_none(self):
+        # Not craftable / Wowhead has no recipe spell → None (field left unset).
+        assert extract_recipe_source("<html>nothing craftable here</html>") is None
+
+    def test_trainer_from_taught_by_npc(self):
+        html = (_listview("created-by-spell", '[{"id":1261572,"name":"Craft Foo","learnedat":260}]')
+                + _listview("taught-by-npc", '[{"id":30706,"name":"Jomah","location":[1637]}]'))
+        assert extract_recipe_source(html) == {"type": "Trainer"}
+
+    def test_unknown_when_craftable_but_no_learn_source(self):
+        # created-by-spell present but no taught-by-npc / taught-by-item — Wowhead
+        # has the spell but not (yet) the learn source (e.g. brand-new items).
+        html = _listview("created-by-spell", '[{"id":123,"name":"Craft","learnedat":85}]')
+        assert extract_recipe_source(html) == {"type": "Unknown"}
+
+    def test_created_by_fallback_listview_id(self):
+        # Older pages use `created-by` rather than `created-by-spell`.
+        html = (_listview("created-by", '[{"id":1,"name":"Craft"}]')
+                + _listview("taught-by-npc", '[{"id":2,"name":"Trainer"}]'))
+        assert extract_recipe_source(html)["type"] == "Trainer"
+
+    def test_vendor_from_recipe_item(self, monkeypatch):
+        crafted = (_listview("created-by-spell", '[{"id":1266560,"name":"Craft","learnedat":85}]')
+                   + _listview("taught-by-item", '[{"id":260556,"name":"Recipe: Foo"}]'))
+        recipe_html = _listview("sold-by",
+                                '[{"id":76928,"name":"Kraank","location":[7004]},'
+                                '{"id":80159,"name":"Arsenio Zerep","location":[7078]}]')
+        coords = {76928: {"coords": {"x": 36.44, "y": 39.4}, "whZoneID": 7004},
+                  80159: {"coords": {"x": 37.0, "y": 64.4}, "whZoneID": 7078}}
+        zones = {7004: "Frostwall", 7078: "Lunarfall"}
+        monkeypatch.setattr(enrich_wowhead_extra, "_rate_limited_get", lambda url: recipe_html)
+        monkeypatch.setattr(enrich_wowhead_extra, "_has_item_data_markers", lambda html: True)
+        monkeypatch.setattr(enrich_wowhead_extra, "fetch_npc_tooltip_coords", lambda nid: coords.get(nid))
+        monkeypatch.setattr(enrich_wowhead_extra, "resolve_zone_name", lambda zid: zones.get(zid))
+        r = extract_recipe_source(crafted)
+        assert r["type"] == "Vendor"
+        assert r["recipeItemID"] == 260556
+        assert r["recipeItemName"] == "Recipe: Foo"
+        assert r["vendors"] == [
+            {"npcID": 76928, "name": "Kraank", "zone": "Frostwall", "x": 36.4, "y": 39.4},
+            {"npcID": 80159, "name": "Arsenio Zerep", "zone": "Lunarfall", "x": 37.0, "y": 64.4},
+        ]
+
+    def test_vendor_wins_over_trainer_when_both_present(self, monkeypatch):
+        # A specific vendor is more useful to surface than a generic trainer.
+        crafted = (_listview("created-by-spell", '[{"id":1,"name":"Craft"}]')
+                   + _listview("taught-by-npc", '[{"id":9,"name":"Trainer"}]')
+                   + _listview("taught-by-item", '[{"id":50,"name":"Recipe: X"}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_rate_limited_get",
+                            lambda url: _listview("sold-by", '[{"id":7,"name":"Vend","location":[100]}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_has_item_data_markers", lambda html: True)
+        monkeypatch.setattr(enrich_wowhead_extra, "fetch_npc_tooltip_coords",
+                            lambda nid: {"coords": {"x": 1.0, "y": 2.0}, "whZoneID": 100})
+        monkeypatch.setattr(enrich_wowhead_extra, "resolve_zone_name", lambda zid: "Zone")
+        assert extract_recipe_source(crafted)["type"] == "Vendor"
+
+    def test_drop_from_recipe_item(self, monkeypatch):
+        crafted = (_listview("created-by-spell", '[{"id":1,"name":"Craft"}]')
+                   + _listview("taught-by-item", '[{"id":50,"name":"Recipe: X"}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_rate_limited_get",
+                            lambda url: _listview("dropped-by", '[{"id":11,"name":"Big Boss","location":[200]}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_has_item_data_markers", lambda html: True)
+        monkeypatch.setattr(enrich_wowhead_extra, "resolve_zone_name", lambda zid: "Dungeon")
+        r = extract_recipe_source(crafted)
+        assert r["type"] == "Drop"
+        assert r["drops"] == [{"name": "Big Boss", "zone": "Dungeon"}]
+
+    def test_quest_from_recipe_item(self, monkeypatch):
+        crafted = (_listview("created-by-spell", '[{"id":1,"name":"Craft"}]')
+                   + _listview("taught-by-item", '[{"id":50,"name":"Recipe: X"}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_rate_limited_get",
+                            lambda url: _listview("reward-from-q", '[{"id":4242,"name":"Do The Thing"}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_has_item_data_markers", lambda html: True)
+        r = extract_recipe_source(crafted)
+        assert r["type"] == "Quest"
+        assert r["quest"] == {"questID": 4242, "name": "Do The Thing"}
+
+    def test_recipe_item_fetch_fails_falls_back_to_trainer(self, monkeypatch):
+        # taught-by-item present but the recipe-item page can't be fetched; a
+        # co-present trainer should still classify it as Trainer, not Unknown.
+        crafted = (_listview("created-by-spell", '[{"id":1,"name":"Craft"}]')
+                   + _listview("taught-by-npc", '[{"id":9,"name":"Trainer"}]')
+                   + _listview("taught-by-item", '[{"id":50,"name":"Recipe: X"}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_rate_limited_get", lambda url: None)
+        assert extract_recipe_source(crafted)["type"] == "Trainer"
+
+    def test_vendor_with_no_usable_ids_falls_through(self, monkeypatch):
+        # sold-by has an entry but no `id` → no resolvable vendor → don't emit
+        # an empty Vendor; fall through to the co-present trainer.
+        crafted = (_listview("created-by-spell", '[{"id":1,"name":"Craft"}]')
+                   + _listview("taught-by-npc", '[{"id":9,"name":"Trainer"}]')
+                   + _listview("taught-by-item", '[{"id":50,"name":"Recipe: X"}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_rate_limited_get",
+                            lambda url: _listview("sold-by", '[{"name":"NoId Vendor"}]'))
+        monkeypatch.setattr(enrich_wowhead_extra, "_has_item_data_markers", lambda html: True)
+        assert extract_recipe_source(crafted)["type"] == "Trainer"
+
+    def test_multiple_taught_by_item_uses_first(self, monkeypatch):
+        crafted = (_listview("created-by-spell", '[{"id":1,"name":"Craft"}]')
+                   + _listview("taught-by-item",
+                               '[{"id":100,"name":"Recipe: First"},{"id":200,"name":"Recipe: Second"}]'))
+        fetched = []
+        monkeypatch.setattr(enrich_wowhead_extra, "_rate_limited_get",
+                            lambda url: (fetched.append(url),
+                                         _listview("sold-by", '[{"id":7,"name":"V","location":[1]}]'))[1])
+        monkeypatch.setattr(enrich_wowhead_extra, "_has_item_data_markers", lambda html: True)
+        monkeypatch.setattr(enrich_wowhead_extra, "fetch_npc_tooltip_coords",
+                            lambda nid: {"coords": {"x": 1.0, "y": 2.0}, "whZoneID": 1})
+        monkeypatch.setattr(enrich_wowhead_extra, "resolve_zone_name", lambda zid: "Z")
+        r = extract_recipe_source(crafted)
+        assert r["recipeItemID"] == 100
+        assert "item=100" in fetched[0]
+
+
+class TestRecipeVendorEntry:
+    def test_resolves_coords_and_zone_rounded(self, monkeypatch):
+        monkeypatch.setattr(enrich_wowhead_extra, "fetch_npc_tooltip_coords",
+                            lambda nid: {"coords": {"x": 12.34, "y": 56.78}, "whZoneID": 500})
+        monkeypatch.setattr(enrich_wowhead_extra, "resolve_zone_name", lambda zid: "Somewhere")
+        assert _recipe_vendor_entry(999, "Bob", None) == {
+            "npcID": 999, "name": "Bob", "zone": "Somewhere", "x": 12.3, "y": 56.8}
+
+    def test_missing_coords_yields_none_xy(self, monkeypatch):
+        monkeypatch.setattr(enrich_wowhead_extra, "fetch_npc_tooltip_coords", lambda nid: None)
+        monkeypatch.setattr(enrich_wowhead_extra, "resolve_zone_name", lambda zid: "Z")
+        e = _recipe_vendor_entry(1, "NoCoords", 500)
+        assert e["x"] is None and e["y"] is None
+        assert e["zone"] == "Z" and e["npcID"] == 1
