@@ -1,0 +1,4 @@
+v2.1.1
+
+New Features
+- Recipe sources for crafted decor — profession item details now show where to get the recipe: taught by your trainer, or sold by a specific vendor (with the vendor's location and a waypoint).
