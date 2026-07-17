@@ -1081,9 +1081,14 @@ def main() -> None:
                 stats["with_patch"] += 1
         else:
             stats["errors"] += 1
-            # Keep prior good data so a transient fetch error never drops an item.
+            # Keep prior good data so a transient fetch error never drops an
+            # item -- and restore it to the cache, which process_item just
+            # overwrote with an error stub. Without this, a failed Unknown-
+            # recheck (which force-refetches good entries) would leave an error
+            # stub that a later normal scan loads, dropping the enrichment.
             if prior_cached is not None and not prior_cached.get("error"):
                 results[item_id] = prior_cached
+                cache_put(item_id, prior_cached)
 
     # Write merged output. When running a targeted subset (--items /
     # --decor-ids), preserve existing entries so we don't destroy the

@@ -2390,9 +2390,12 @@ def main() -> None:
             item["_professionSkill"] = prof_skill
 
         # Recipe source: how the crafting recipe is obtained
-        # (Trainer / Vendor+location / Drop / Quest). "Unknown" is dropped.
+        # (Trainer / Vendor+location / Drop / Quest). "Unknown" is dropped, and
+        # it's only surfaced for profession-craft items so a non-Profession
+        # craftable can never carry a recipe line or hijack its waypoint.
         recipe = extra.get("recipeSource")
-        if isinstance(recipe, dict) and recipe.get("type") and recipe["type"] != "Unknown":
+        if (isinstance(recipe, dict) and recipe.get("type")
+                and recipe["type"] != "Unknown" and item.get("profession")):
             item["_recipe"] = recipe
 
         # Patch added

@@ -4454,7 +4454,13 @@ function NS.UI.CatalogDetail_ShowItem(item)
             and item.recipe.vendors and item.recipe.vendors[1] then
         HideAllAdditionalVendors()
         local rIdx = 0
+        -- Anchor below the treasure "Also found in" line when present, so the
+        -- recipe lines stack under it instead of overlapping at the same spot.
         local rAnchor = lastAcquireElem
+        if showTreasureLine then
+            rAnchor = treasureZoneWrapped and detailPanel._treasureZonePart
+                or detailPanel._treasureLine
+        end
         local rYOff = -6
         for _, rv in ipairs(item.recipe.vendors) do
             if rv.name and rv.name ~= "" then
@@ -4478,7 +4484,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
             end
         end
         detailPanel._additionalVendorCount = rIdx
-        showVendorLine = true
+        if rIdx > 0 then showVendorLine = true end
     end
 
     -- Determine anchor for chain area (below vendor note/alt vendor/zone/line, else last acquire)
@@ -5138,10 +5144,17 @@ function NS.UI.CatalogDetail_ShowItem(item)
 
     local hasCoords = item.npcX and item.npcY and item.zone and item.zone ~= ""
 
+    local hasTreasureCoords = item.treasureX and item.treasureY
+        and item.treasureZone and item.treasureZone ~= ""
+
     -- First recipe vendor with usable coords: profession-craft items whose
-    -- recipe is sold by a specific vendor get a waypoint to that vendor.
+    -- recipe is sold by a specific vendor get a waypoint to it -- but only when
+    -- the item has no other nav target (its own coords or a treasure
+    -- alt-source), so those keep waypoint-button priority. The recipe vendor is
+    -- still reachable via its interactive line's CTRL+Right-Click.
     local recipeNavVendor
-    if item.recipe and item.recipe.source == "Vendor" and item.recipe.vendors then
+    if not hasCoords and not hasTreasureCoords
+        and item.recipe and item.recipe.source == "Vendor" and item.recipe.vendors then
         for _, v in ipairs(item.recipe.vendors) do
             if v.x and v.y and (v.zone or v.mapID) then
                 recipeNavVendor = v
@@ -5149,8 +5162,6 @@ function NS.UI.CatalogDetail_ShowItem(item)
             end
         end
     end
-    local hasTreasureCoords = item.treasureX and item.treasureY
-        and item.treasureZone and item.treasureZone ~= ""
 
     -- Check if coords can actually be pinned on the world map. Instance/dungeon
     -- zones have their own coordinate space that doesn't translate to the parent
