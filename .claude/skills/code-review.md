@@ -33,7 +33,9 @@ Every reviewer must evaluate all three and report on each:
    background when there are several). Scale the number of reviewers to the
    size of the change — a couple for a small change, more for a broad one.
    Give each agent: its file(s), the diff command scoped to those files, the
-   intent of the change, and the three aspects above.
+   intent of the change, the three aspects above, and an instruction to first
+   read `Docs/REVIEW_LEARNINGS.md` and use it as a checklist of this repo's
+   known bug patterns / gotchas.
 3. **Reviewer output contract** (put this in every agent prompt):
    - Lead with **PASS** or **ISSUES FOUND**.
    - Findings ranked **P0 / P1 / P2 / nit**, each with **file:line** and a
@@ -46,6 +48,10 @@ Every reviewer must evaluate all three and report on each:
 5. **Synthesize.** Dedupe across agents, drop false positives, and present a
    single ranked list. Then either fix the real issues or report them — P0/P1
    should block; P2/nit are judgment calls.
+6. **Update the learnings.** After synthesizing, add any *general* bug pattern
+   this review revealed (or a near-miss worth remembering) to
+   `Docs/REVIEW_LEARNINGS.md` — **no specifics**, follow that file's rules.
+   Each review should make the next one sharper.
 
 ## Notes
 

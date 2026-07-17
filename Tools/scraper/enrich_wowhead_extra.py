@@ -40,6 +40,9 @@ try:
 except ImportError:
     _SCRAPER = None
 
+# Shared Wowhead zone-id -> zone-name resolver (same one enrich_catalog uses).
+from wh_zone_resolver import resolve_zone_name
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -51,6 +54,11 @@ INPUT_FILE = DATA_DIR / "enriched_catalog.json"
 OUTPUT_FILE = DATA_DIR / "enriched_catalog_extra.json"
 
 REQUEST_DELAY = 2.0  # seconds between requests
+
+# A profession item whose recipe source stays "Unknown" (Wowhead hasn't
+# datamined it yet) is re-fetched on each scan until it resolves, but at most
+# this many times, so a never-datamined item doesn't re-fetch forever.
+MAX_UNKNOWN_RECHECKS = 5
 
 HEADERS = {
     "User-Agent": (
@@ -616,6 +624,83 @@ def extract_vendor_costs(html: str) -> list[dict]:
     return []
 
 
+def _recipe_vendor_entry(npc_id: Any, name: Optional[str], wh_zone_id: Any) -> dict:
+    """Resolve a recipe-selling vendor NPC to name/id/zone/coords, reusing the
+    NPC tooltip-coord helper and the shared zone-name resolver."""
+    coords = None
+    tip = fetch_npc_tooltip_coords(int(npc_id)) if npc_id else None
+    if tip:
+        coords = tip.get("coords")
+        if not wh_zone_id:
+            wh_zone_id = tip.get("whZoneID")
+    return {
+        "npcID": int(npc_id) if npc_id else None,
+        "name": name,
+        "zone": resolve_zone_name(wh_zone_id) if wh_zone_id else None,
+        "x": round(float(coords["x"]), 1) if coords and coords.get("x") is not None else None,
+        "y": round(float(coords["y"]), 1) if coords and coords.get("y") is not None else None,
+    }
+
+
+def extract_recipe_source(html: str) -> Optional[dict]:
+    """Classify how a craftable item's RECIPE is obtained (for the detail panel).
+
+    Reads the crafted item's Wowhead page:
+      - `created-by-spell` confirms it's craftable (the recipe spell).
+      - `taught-by-npc` present  -> Trainer (learned at a profession trainer).
+      - `taught-by-item` present -> the recipe is a physical item; fetch that
+        item and read `sold-by` (Vendor + coords), `dropped-by` (Drop), or
+        `reward-from-q` (Quest).
+    A specific Vendor/Drop/Quest wins over a generic Trainer when both exist.
+    Returns None when the page has no recipe data (not craftable, or a brand-new
+    item Wowhead hasn't datamined yet) so the caller can leave the field unset.
+    """
+    spells = (_extract_listview_data(html, "created-by-spell")
+              or _extract_listview_data(html, "created-by"))
+    if not spells:
+        return None
+
+    result: dict = {"type": "Unknown"}
+    trainers = _extract_listview_data(html, "taught-by-npc")
+    recipe_items = _extract_listview_data(html, "taught-by-item")
+
+    if recipe_items and recipe_items[0].get("id"):
+        recipe_item_id = recipe_items[0]["id"]
+        result["recipeItemID"] = recipe_item_id
+        result["recipeItemName"] = recipe_items[0].get("name")
+        rhtml = _rate_limited_get(f"https://www.wowhead.com/item={recipe_item_id}")
+        if rhtml and _has_item_data_markers(rhtml):
+            sold = _extract_listview_data(rhtml, "sold-by")
+            dropped = _extract_listview_data(rhtml, "dropped-by")
+            quests = _extract_listview_data(rhtml, "reward-from-q")
+            if sold:
+                vendors = [
+                    _recipe_vendor_entry(e.get("id"), e.get("name"),
+                                         (e.get("location") or [None])[0])
+                    for e in sold if e.get("id")
+                ]
+                if vendors:  # else fall through (trainer / Unknown), not an empty Vendor
+                    result["type"] = "Vendor"
+                    result["vendors"] = vendors
+            elif dropped:
+                result["type"] = "Drop"
+                result["drops"] = [
+                    {"name": e.get("name"),
+                     "zone": resolve_zone_name((e.get("location") or [None])[0])}
+                    for e in dropped[:5] if e.get("name")
+                ]
+            elif quests and quests[0].get("id"):
+                result["type"] = "Quest"
+                result["quest"] = {"questID": quests[0]["id"],
+                                   "name": quests[0].get("name")}
+
+    # Generic trainer only when nothing more specific was found.
+    if result["type"] == "Unknown" and trainers:
+        result["type"] = "Trainer"
+
+    return result
+
+
 def extract_item_name(html: str) -> Optional[str]:
     """
     Extract the canonical item display name from a Wowhead item page.
@@ -810,6 +895,7 @@ def process_item(item_id: int, force: bool = False) -> Optional[dict]:
         "professionSkill": extract_profession_skill(html),
         "wowheadVendorCosts": extract_vendor_costs(html),
         "patchAdded": extract_patch_added(html),
+        "recipeSource": extract_recipe_source(html),
     }
 
     cache_put(item_id, result)
@@ -843,6 +929,13 @@ def parse_args() -> argparse.Namespace:
         help="Comma-separated decorIDs to resolve to itemIDs and re-fetch "
              "(implies --force). Useful when you know the decor ID from a "
              "/hs dump but not the itemID.",
+    )
+    parser.add_argument(
+        "--recipes", action="store_true",
+        help="Back-fill recipe-source data: re-fetch profession-craft items "
+             "whose cache predates the recipeSource field (all other items "
+             "still load from cache). The full merged catalog is written, so "
+             "no entries are dropped.",
     )
     return parser.parse_args()
 
@@ -929,31 +1022,51 @@ def main() -> None:
         item_id = item["itemID"]
         decor_id = item.get("decorID", "?")
 
-        # Check cache first
-        if not args.force:
-            cached = cache_get(item_id)
-            if cached is not None:
-                results[item_id] = cached
-                stats["cached"] += 1
-                # Tally stats from cache
-                if cached.get("additionalSources"):
-                    stats["with_sources"] += 1
-                if cached.get("dropRate"):
-                    stats["with_drop_rate"] += 1
-                if cached.get("professionSkill"):
-                    stats["with_profession"] += 1
-                if cached.get("wowheadVendorCosts"):
-                    stats["with_vendor_cost"] += 1
-                if cached.get("patchAdded"):
-                    stats["with_patch"] += 1
-                continue
+        # Check cache first. A cached profession-craft item is re-fetched when:
+        #  - --recipes and the cache predates the recipeSource field (back-fill), or
+        #  - its recipeSource is still "Unknown" (Wowhead may have datamined the
+        #    recipe since) — bounded to MAX_UNKNOWN_RECHECKS attempts so a
+        #    never-datamined item doesn't re-fetch forever (--recipes overrides).
+        # Everything else loads from cache; the full catalog is always written,
+        # so no entries are dropped.
+        is_prof = bool(item.get("profession"))
+        cached = None if args.force else cache_get(item_id)
+        recipe_type = (cached.get("recipeSource") or {}).get("type") if cached else None
+        unknown_tries = (cached or {}).get("recipeUnknownTries", 0)
+        recipe_refetch = bool(is_prof and cached is not None and (
+            (args.recipes and "recipeSource" not in cached)
+            or (recipe_type == "Unknown"
+                and (args.recipes or unknown_tries < MAX_UNKNOWN_RECHECKS))))
+        if cached is not None and not recipe_refetch:
+            results[item_id] = cached
+            stats["cached"] += 1
+            # Tally stats from cache
+            if cached.get("additionalSources"):
+                stats["with_sources"] += 1
+            if cached.get("dropRate"):
+                stats["with_drop_rate"] += 1
+            if cached.get("professionSkill"):
+                stats["with_profession"] += 1
+            if cached.get("wowheadVendorCosts"):
+                stats["with_vendor_cost"] += 1
+            if cached.get("patchAdded"):
+                stats["with_patch"] += 1
+            continue
 
         logger.info("[%d/%d] Fetching itemID=%d (decorID=%s) %s",
                     i, stats["total"], item_id, decor_id, item.get("name", ""))
 
-        result = process_item(item_id, force=args.force)
+        # Re-read for the error-fallback below (cached is None under --force).
+        prior_cached = cached if cached is not None else cache_get(item_id)
+        result = process_item(item_id, force=args.force or recipe_refetch)
 
         if result and not result.get("error"):
+            # Count consecutive "Unknown" outcomes so the recheck above gives up
+            # after MAX_UNKNOWN_RECHECKS; persist it (process_item cached the
+            # result without the counter). A resolved recipe drops the counter.
+            if (result.get("recipeSource") or {}).get("type") == "Unknown":
+                result["recipeUnknownTries"] = unknown_tries + 1
+                cache_put(item_id, result)
             results[item_id] = result
             stats["fetched"] += 1
             if result.get("additionalSources"):
@@ -968,6 +1081,14 @@ def main() -> None:
                 stats["with_patch"] += 1
         else:
             stats["errors"] += 1
+            # Keep prior good data so a transient fetch error never drops an
+            # item -- and restore it to the cache, which process_item just
+            # overwrote with an error stub. Without this, a failed Unknown-
+            # recheck (which force-refetches good entries) would leave an error
+            # stub that a later normal scan loads, dropping the enrichment.
+            if prior_cached is not None and not prior_cached.get("error"):
+                results[item_id] = prior_cached
+                cache_put(item_id, prior_cached)
 
     # Write merged output. When running a targeted subset (--items /
     # --decor-ids), preserve existing entries so we don't destroy the
