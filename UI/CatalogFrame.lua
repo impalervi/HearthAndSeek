@@ -3110,7 +3110,10 @@ function NS.UI.InitCatalog()
     local FOOTER_MAX_ROWS = 4
     local FOOTER_ROW_H = 20
     local FOOTER_TOP_PAD = 6
-    local FOOTER_BOTTOM_PAD = 12  -- space for metallic border strip
+    -- Reserved band below the filter chips: holds the right-aligned credits
+    -- line (~+10 to ~+24 above the footer bottom) plus the 8px metallic border
+    -- strip. Sized so a full row of chips clears the credits text.
+    local FOOTER_BOTTOM_PAD = 20
 
     local filterScroll = CreateFrame("ScrollFrame", nil, footer)
     filterScroll:SetPoint("TOPLEFT", footer, "TOPLEFT", 0, -FOOTER_TOP_PAD)
