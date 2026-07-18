@@ -38,17 +38,17 @@ local ROW_GAP      = 2
 local LIST_PAD_TOP = 12
 local SIDE_PAD     = 16
 
--- Row layout — name + count + Show Items packed on the LEFT;
--- Rename + Delete anchored to the RIGHT edge of the row. Names left
--- can grow to fill remaining space.
+-- Row layout — name + count + expand hint packed on the LEFT; the action
+-- cluster (reset · swatch · Rename · Export · Delete) anchored to the RIGHT
+-- edge of the row. The name column can grow to fill remaining space.
 local COL_NAME_X      = 12
 local COL_NAME_W      = 170
 local COL_COUNT_X     = 188
 local COL_COUNT_W     = 40
 local COL_HINT_X      = 232    -- subtle "click to show items" hint position
-local COL_EDIT_W      = 70
-local COL_DELETE_W    = 82
+local COL_EDIT_W      = 70    -- OK button width (rename mode)
 local COL_SWATCH_W    = 22
+local COL_ACTION_W    = 82    -- shared width for Rename / Export / Delete / Cancel (fits "Confirm?")
 local RIGHT_PAD       = 10
 
 -- Sub-grid uses the same item-button template as the main catalog
@@ -138,10 +138,12 @@ end
 -- Row construction
 --
 -- Each row holds:
---   • Editable name field (read-only by default; click ✏ to edit)
---   • Item count
---   • Edit (✏) button
---   • Delete (✕) button — two-step (arm → confirm) within 3 seconds
+--   • Name label (inline edit via Rename)
+--   • Item count + "click to show items" expand hint
+--   • Reset-color button + color swatch
+--   • Rename button (inline edit)
+--   • Export button (share code; hidden when the collection is empty)
+--   • Delete button — two-step (arm → confirm) within 3 seconds
 -------------------------------------------------------------------------------
 local function flashError(text)
     if NS.Utils and NS.Utils.PrintMessage then
@@ -314,6 +316,7 @@ local function startEdit(row)
     row.deleteBtn:Hide()
     if row.colorSwatch then row.colorSwatch:Hide() end
     if row.resetBtn then row.resetBtn:Hide() end
+    if row.exportBtn then row.exportBtn:Hide() end
     if row.expandHint then row.expandHint:Hide() end
 end
 
@@ -335,6 +338,9 @@ local function cancelEdit(row)
     -- finishes, even though clicking is a no-op for a 0-item collection.
     if row.expandHint and rowHasItems(row) then
         row.expandHint:Show()
+    end
+    if row.exportBtn and rowHasItems(row) then
+        row.exportBtn:Show()
     end
 end
 
@@ -422,7 +428,7 @@ local function buildRow(parent)
     row.editBox:SetScript("OnEscapePressed", function() cancelEdit(row) end)
 
     row.cancelBtn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    row.cancelBtn:SetSize(COL_DELETE_W, 22)
+    row.cancelBtn:SetSize(COL_ACTION_W, 22)
     row.cancelBtn:SetPoint("RIGHT", row, "RIGHT", -RIGHT_PAD, 0)
     row.cancelBtn:SetText("Cancel")
     row.cancelBtn:Hide()
@@ -460,17 +466,37 @@ local function buildRow(parent)
     row.subGrid._buttons = {}
     row.subGrid:Hide()
 
-    -- Delete + Rename anchored to the row's RIGHT edge so they always
-    -- sit at the far right regardless of row width. Delete sits
-    -- rightmost; Rename to its left.
+    -- Right-edge button cluster, packed right -> left:
+    --   Delete | Export | Rename | colorSwatch | resetBtn
+    -- Anchored to the row's RIGHT edge so they stay put regardless of width.
     row.deleteBtn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    row.deleteBtn:SetSize(COL_DELETE_W, 22)
+    row.deleteBtn:SetSize(COL_ACTION_W, 22)
     row.deleteBtn:SetPoint("RIGHT", row, "RIGHT", -RIGHT_PAD, 0)
     row.deleteBtn:SetText("Delete")
 
+    -- Export sits between Delete and Rename. Generates the share code for
+    -- this collection and opens the copy popup. Only shown for non-empty
+    -- collections (see Refresh); nothing to share otherwise.
+    row.exportBtn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+    row.exportBtn:SetSize(COL_ACTION_W, 22)
+    row.exportBtn:SetPoint("RIGHT", row.deleteBtn, "LEFT", -6, 0)
+    row.exportBtn:SetText("Export")
+    row.exportBtn:SetScript("OnClick", function()
+        local name = row._name
+        if not name or not NS.Collections.Exists(name) then return end
+        local code = NS.CollectionShare.ExportCollection(name)
+        if not code then
+            flashError("Couldn't export this collection.")
+            return
+        end
+        if NS.UI.ShowExportDialog then
+            NS.UI.ShowExportDialog(name, code)
+        end
+    end)
+
     row.editBtn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    row.editBtn:SetSize(COL_EDIT_W, 22)
-    row.editBtn:SetPoint("RIGHT", row.deleteBtn, "LEFT", -6, 0)
+    row.editBtn:SetSize(COL_ACTION_W, 22)
+    row.editBtn:SetPoint("RIGHT", row.exportBtn, "LEFT", -6, 0)
     row.editBtn:SetText("Rename")
     row.editBtn:SetScript("OnClick", function() startEdit(row) end)
 
@@ -670,10 +696,14 @@ Refresh = function()
             end
 
             -- Hint text reflects current state. Hidden entirely when
-            -- the collection is empty (clicks are no-ops there).
+            -- the collection is empty (clicks are no-ops there). The
+            -- Export button follows the same rule — nothing to share
+            -- from an empty collection.
             if n == 0 then
                 row.expandHint:Hide()
+                row.exportBtn:Hide()
             else
+                row.exportBtn:Show()
                 row.expandHint:Show()
                 row.expandHint:SetText(row._expanded
                     and "click to hide items"
@@ -839,10 +869,25 @@ local function build()
 
     -- "New Collection" button
     newBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
-    newBtn:SetSize(180, 24)
+    newBtn:SetSize(120, 24)
     newBtn:SetPoint("TOPLEFT", header, "BOTTOMLEFT", SIDE_PAD, -16)
     newBtn:SetText("New Collection")
     newBtn:SetScript("OnClick", createNewCollection)
+
+    -- Import button — sits right of New Collection (same size). Opens the
+    -- paste popup; on success the manager refreshes to show the new collection.
+    local importBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
+    importBtn:SetSize(120, 24)
+    importBtn:SetPoint("LEFT", newBtn, "RIGHT", 10, 0)
+    importBtn:SetText("Import")
+    importBtn:SetScript("OnClick", function()
+        if NS.UI.ShowImportDialog then
+            NS.UI.ShowImportDialog(function()
+                Refresh()
+                notifyDropdown()
+            end)
+        end
+    end)
 
     -- Icon-size slider, anchored to the right edge of the manager
     -- frame at a fixed width — keeps the cluster small and away from
@@ -1005,6 +1050,8 @@ end
 function NS.UI.CloseCollectionsManager()
     if managerFrame then managerFrame:Hide() end
     showCatalogContent(true)
+    -- Don't leave an Export/Import popup floating after the manager closes.
+    if NS.UI.HideShareDialog then NS.UI.HideShareDialog() end
 end
 
 -- Safety net: when the catalog frame hides (user closes the addon),
@@ -1018,6 +1065,7 @@ local function attachCatalogOnHide()
         if managerFrame and managerFrame:IsShown() then
             managerFrame:Hide()
             showCatalogContent(true)
+            if NS.UI.HideShareDialog then NS.UI.HideShareDialog() end
         end
     end)
 end

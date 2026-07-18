@@ -21,6 +21,7 @@ Core\Fonts.lua
 Core\Utils.lua
 Core\ModelSceneUtils.lua
 Core\Collections.lua
+Core\CollectionShare.lua
 Core\Init.lua
 
 # Data
@@ -41,5 +42,6 @@ UI\CatalogFrame.lua
 UI\CatalogGrid.lua
 UI\CatalogDetail.lua
 UI\CollectionsManager.lua
+UI\CollectionShareDialog.lua
 UI\CollectionsSubmenu.lua
 UI\WhatsNew.lua
