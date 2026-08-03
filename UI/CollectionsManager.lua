@@ -1033,6 +1033,8 @@ end
 function NS.UI.OpenCollectionsManager()
     if not managerFrame then build() end
     if not managerFrame then return end
+    -- Close the Alerts manager if open (they share the overlay area).
+    if NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
     showCatalogContent(false)
     managerFrame:Show()
     Refresh()
