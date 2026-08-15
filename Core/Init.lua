@@ -33,6 +33,8 @@ local DEFAULTS = {
         showVendorUncollected = true, -- yellow exclamation on uncollected decor without bonus
         showTooltipModel = true,     -- 3D model preview beneath decor item tooltips
         font = nil,                  -- LSM font name for addon text; nil = Blizzard default
+        alertsEnabled = true,        -- master switch for zone alerts (per-alert toggles still apply)
+        alertFilterZoneOnly = false, -- "Alert Filters" dropdown: restrict to current zone
     },
     whatsNew = {
         lastSeenVersion = nil,     -- tracks which version's callouts were shown
@@ -113,6 +115,12 @@ local function InitSavedVars()
     -- not a replacement (the star icon stays). See Core/Collections.lua.
     if NS.Collections and NS.Collections.Init then
         NS.Collections.Init(HearthAndSeekDB)
+    end
+
+    -- Alerts module: bind to SavedVariables (seeds the `alerts` sub-table).
+    -- See Core/Alerts.lua.
+    if NS.Alerts and NS.Alerts.Init then
+        NS.Alerts.Init(HearthAndSeekDB)
     end
 end
 

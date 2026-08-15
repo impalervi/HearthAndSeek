@@ -19,13 +19,17 @@ Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 Core\Constants.lua
 Core\Fonts.lua
 Core\Utils.lua
+Core\ItemFilter.lua
 Core\ModelSceneUtils.lua
 Core\Collections.lua
 Core\CollectionShare.lua
+Core\Alerts.lua
+Core\AlertsEngine.lua
 Core\Init.lua
 
 # Data
 Data\CatalogData.lua
+Data\CatalogFixups.lua
 Data\QuestChains.lua
 
 # Modules
@@ -34,6 +38,7 @@ Modules\VendorOverlay.lua
 Modules\CraftingOrderOverlay.lua
 Modules\TooltipModelPreview.lua
 Modules\CatalogDumper.lua
+Modules\AlertsNotifier.lua
 
 # UI (XML templates must load before Lua files that reference them)
 UI\CatalogTemplates.xml
@@ -43,5 +48,6 @@ UI\CatalogGrid.lua
 UI\CatalogDetail.lua
 UI\CollectionsManager.lua
 UI\CollectionShareDialog.lua
+UI\AlertsManager.lua
 UI\CollectionsSubmenu.lua
 UI\WhatsNew.lua

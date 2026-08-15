@@ -447,6 +447,209 @@ local function CreateFilterCheckbox(parent, labelText, yOffset, color, onClick)
     return check, yOffset - 22
 end
 
+-------------------------------------------------------------------------------
+-- Alert Filters dropdown: a list of saved alerts. Picking one clears the current
+-- filters and loads that alert's saved filter-set as the active filters (shown
+-- as normal Active Filters pills; cleared via Reset) — see ApplyAlertFilterSet.
+-- Rebuilt on each open so create/rename/delete are always reflected.
+-------------------------------------------------------------------------------
+local function PopulateAlertDropdown(panel)
+    local sc = panel._scrollChild
+    if not sc then return end
+    panel._alertRows = panel._alertRows or {}
+
+    local ROW_H = 22
+    local allNames = (NS.Alerts and NS.Alerts.List) and NS.Alerts.List() or {}
+    -- Only alerts that actually have filters can be applied here (a filter-less
+    -- alert would just load an empty set); hide them from the list.
+    local names, anyAlerts = {}, #allNames > 0
+    for _, n in ipairs(allNames) do
+        if not (NS.Alerts.HasFilters) or NS.Alerts.HasFilters(n) then
+            names[#names + 1] = n
+        end
+    end
+
+    local active = NS.UI._activeAlertFilter
+
+    local y = -6
+
+    -- Header option: "Show current zone only". When on, picking an alert also
+    -- restricts the view to the player's current zone (same set the chat
+    -- notification counts), so the numbers match. Persisted in settings.
+    if not panel._zoneCheck then
+        local cb = CreateFrame("CheckButton", nil, sc, "UICheckButtonTemplate")
+        cb:SetSize(20, 20)
+        cb:SetHitRectInsets(0, -190, 0, 0)
+        local lbl = sc:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+        lbl:SetPoint("LEFT", cb, "RIGHT", 2, 0)
+        lbl:SetText("Show current zone only")
+        lbl:SetTextColor(0.85, 0.88, 0.95, 1)
+        cb._label = lbl
+        cb:SetScript("OnClick", function(self)
+            local on = self:GetChecked() and true or false
+            if NS.db and NS.db.settings then
+                NS.db.settings.alertFilterZoneOnly = on
+            end
+            -- Reflect the toggle immediately on the current view: checking adds
+            -- the current-zone pill to whatever filters are active; unchecking
+            -- removes it. (Selecting an alert row also honours this setting.)
+            if not NS.UI.CatalogGrid_SetZoneRestriction then return end
+            if on then
+                local set, zoneName
+                if NS.AlertsNotifier and NS.AlertsNotifier.GetCurrentZoneItemSet then
+                    set, zoneName = NS.AlertsNotifier.GetCurrentZoneItemSet()
+                end
+                if not set and NS.Utils and NS.Utils.PrintMessage then
+                    NS.Utils.PrintMessage(
+                        "|cffffd200Zone Alerts|r - couldn't determine your current zone; showing no items.")
+                end
+                NS.UI.CatalogGrid_SetZoneRestriction(set or {}, zoneName)
+            else
+                NS.UI.CatalogGrid_SetZoneRestriction(nil, nil)
+            end
+        end)
+        cb:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText("Show current zone only", 1, 1, 1)
+            GameTooltip:AddLine(
+                "Also restrict the alert's items to your current zone, matching the chat notification's count.",
+                0.8, 0.8, 0.8, true)
+            GameTooltip:Show()
+        end)
+        cb:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        panel._zoneCheck = cb
+
+        local sep = sc:CreateTexture(nil, "ARTWORK")
+        sep:SetHeight(1)
+        sep:SetColorTexture(0.35, 0.30, 0.18, 0.8)
+        panel._zoneSep = sep
+    end
+    panel._zoneCheck:ClearAllPoints()
+    panel._zoneCheck:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+    panel._zoneCheck:SetChecked(
+        NS.db and NS.db.settings and NS.db.settings.alertFilterZoneOnly and true or false)
+    panel._zoneCheck:Show()
+    panel._zoneCheck._label:Show()
+    y = y - 24
+    panel._zoneSep:ClearAllPoints()
+    panel._zoneSep:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+    panel._zoneSep:SetPoint("TOPRIGHT", sc, "TOPRIGHT", -6, y)
+    panel._zoneSep:Show()
+    y = y - 6
+
+    local idx = 0
+    local function nextRow()
+        idx = idx + 1
+        local row = panel._alertRows[idx]
+        if not row then
+            row = CreateFrame("Button", nil, sc)
+            row:SetHeight(ROW_H)
+            local hl = row:CreateTexture(nil, "HIGHLIGHT")
+            hl:SetAllPoints()
+            hl:SetColorTexture(1, 0.82, 0, 0.15)
+            -- Radio button (single-select: only one alert loads at a time). It's
+            -- display-only — mouse disabled so the whole row handles the click.
+            row._radio = CreateFrame("CheckButton", nil, row, "UIRadioButtonTemplate")
+            row._radio:SetSize(16, 16)
+            row._radio:SetPoint("LEFT", row, "LEFT", 8, 0)
+            row._radio:EnableMouse(false)
+            row._label = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+            row._label:SetPoint("LEFT", row._radio, "RIGHT", 4, 0)
+            row._label:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+            row._label:SetJustifyH("LEFT")
+            row._label:SetWordWrap(false)
+            panel._alertRows[idx] = row
+        end
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", sc, "TOPLEFT", 0, y)
+        row:SetPoint("TOPRIGHT", sc, "TOPRIGHT", 0, y)
+        row:EnableMouse(true)
+        row:Show()
+        y = y - ROW_H
+        return row
+    end
+
+    -- One row per alert: picking it loads the alert's saved filters as the
+    -- active catalog filters (see NS.UI.ApplyAlertFilterSet). The radio reflects
+    -- which alert (if any) is currently loaded; Reset clears it.
+    for _, name in ipairs(names) do
+        local thisName = name
+        local row = nextRow()
+        row._radio:Show()
+        row._radio:SetChecked(active == thisName)
+        row._label:SetText(thisName)
+        row._label:SetTextColor(1, 0.95, 0.85, 1)
+        row:SetScript("OnClick", function()
+            CloseActiveDropdown()
+            local f = NS.Alerts and NS.Alerts.GetFilters and NS.Alerts.GetFilters(thisName)
+            if not (f and NS.UI.ApplyAlertFilterSet) then return end
+            -- "Current zone only": restrict to the same item set the chat
+            -- notification counts. If the zone can't be resolved, restrict to
+            -- nothing (an empty set) — matching "no notification here".
+            local zoneSet, zoneLabel
+            local zoneOnly = NS.db and NS.db.settings and NS.db.settings.alertFilterZoneOnly
+            if zoneOnly and NS.AlertsNotifier and NS.AlertsNotifier.GetCurrentZoneItemSet then
+                local set, zoneName = NS.AlertsNotifier.GetCurrentZoneItemSet()
+                zoneSet = set or {}
+                zoneLabel = zoneName   -- nil if the zone couldn't be resolved
+                if not set and NS.Utils and NS.Utils.PrintMessage then
+                    NS.Utils.PrintMessage(
+                        "|cffffd200Zone Alerts|r - couldn't determine your current zone; showing no items.")
+                end
+            end
+            NS.UI.ApplyAlertFilterSet(f, thisName, zoneSet, zoneLabel)
+        end)
+    end
+
+    if #names == 0 then
+        local row = nextRow()
+        row._radio:Hide()
+        if anyAlerts then
+            row._label:SetText("No alerts with filters yet \226\128\148 add filters with the bell.")
+        else
+            row._label:SetText("No alerts yet \226\128\148 create some with the bell.")
+        end
+        row._label:SetTextColor(0.55, 0.55, 0.60, 1)
+        row:SetScript("OnClick", nil)
+        row:EnableMouse(false)
+    end
+
+    -- Hide any leftover pooled rows from a previous (longer) open.
+    for i = idx + 1, #panel._alertRows do
+        panel._alertRows[i]:Hide()
+    end
+
+    -- Footer: separator + "Manage Alerts" (mirrors the Collections dropdown).
+    y = y - 6
+    if not panel._manageAlertsBtn then
+        local sep = sc:CreateTexture(nil, "ARTWORK")
+        sep:SetHeight(1)
+        sep:SetColorTexture(0.4, 0.35, 0.2, 0.8)
+        panel._alertSep = sep
+        local mb = CreateFrame("Button", nil, sc, "UIPanelButtonTemplate")
+        mb:SetHeight(22)
+        mb:SetText("Manage Alerts")
+        mb:SetScript("OnClick", function()
+            CloseActiveDropdown()
+            if NS.UI.OpenAlertsManager then NS.UI.OpenAlertsManager() end
+        end)
+        panel._manageAlertsBtn = mb
+    end
+    panel._alertSep:ClearAllPoints()
+    panel._alertSep:SetPoint("TOPLEFT", sc, "TOPLEFT", 8, y)
+    panel._alertSep:SetPoint("TOPRIGHT", sc, "TOPRIGHT", -8, y)
+    panel._alertSep:Show()
+    y = y - 9
+    panel._manageAlertsBtn:ClearAllPoints()
+    panel._manageAlertsBtn:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+    panel._manageAlertsBtn:SetPoint("TOPRIGHT", sc, "TOPRIGHT", -6, y)
+    panel._manageAlertsBtn:Show()
+    y = y - 22 - 4
+
+    sc:SetHeight(math.max(1, -y + 4))
+    FitDropdownToContent(panel, sc)
+end
+
 local function CreateFilterGroup(contentFrame, groupName, anchorFrame, color, childList, dropdownPanel, groupsListRef, childWidgetTbl, groupWidgetTbl, toggleGroupFn, toggleKey)
     local group = CreateFrame("Frame", nil, contentFrame)
     group:SetPoint("LEFT", contentFrame, "LEFT", 0, 0)
@@ -1560,6 +1763,48 @@ local function InitFilterBar(parentFrame)
         prevBtn = btn
     end
 
+    -- Alert Filters button (custom dropdown, not FILTER_SECTIONS-driven).
+    do
+        local btn = CreateFrame("Button", nil, filterBar)
+        btn:SetSize(100, CatSizing.FilterBarHeight - 8)
+        if prevBtn then
+            btn:SetPoint("LEFT", prevBtn, "RIGHT", 3, 0)
+        else
+            btn:SetPoint("LEFT", filterBar, "LEFT", 6, 0)
+        end
+        local btnBg = btn:CreateTexture(nil, "BACKGROUND")
+        btnBg:SetAllPoints()
+        btnBg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
+        btn._bg = btnBg
+        local btnLabel = btn:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
+        btnLabel:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        btnLabel:SetText("Alert Filters")
+        btnLabel:SetTextColor(1, 0.82, 0, 1)
+        btn._label = btnLabel
+        btn._isDropdownOpen = false
+        btn._isAlertButton = true
+        btn._btnDef = { key = "alertfilters" }
+        btn:SetScript("OnEnter", function(self)
+            if not self._isDropdownOpen and not self._isActive then
+                self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonActive")
+            end
+            self._label:SetTextColor(1, 0.95, 0.4, 1)
+        end)
+        btn:SetScript("OnLeave", function(self)
+            if not self._isDropdownOpen and not self._isActive then
+                self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
+            end
+            self._label:SetTextColor(1, 0.82, 0, 1)
+        end)
+
+        local panel = CreateDropdownPanel(parentFrame, btn, 220)
+        AddDropdownScroll(panel, 220)
+        panel:SetScript("OnShow", function() PopulateAlertDropdown(panel) end)
+        btn._panel = panel
+        btn:SetScript("OnClick", function(self) OpenDropdown(panel, self) end)
+        filterBarButtons[#filterBarButtons + 1] = btn
+    end
+
     -- Close dropdowns when main frame hides
     parentFrame:HookScript("OnHide", function()
         CloseActiveDropdown()
@@ -1585,7 +1830,7 @@ local function UpdateFilterBarButtonStates()
         local btnDef = btn._btnDef
         local hasActive = false
 
-        for _, secID in ipairs(btnDef.sectionIDs) do
+        for _, secID in ipairs(btnDef.sectionIDs or {}) do
             local secDef = FindSectionDef(secID)
             if not secDef then
                 -- skip
@@ -1933,6 +2178,33 @@ local function RefreshFooterBar()
 
     end  -- for FILTER_SECTIONS
 
+    -- Top-level category filters (from the Alert Filters preset). These have no
+    -- sidebar widget, so they live only in filterState.categories and get their
+    -- own pills here; the X removes the category and re-applies.
+    local fsCat = NS.UI.CatalogGrid_GetFilterState and NS.UI.CatalogGrid_GetFilterState()
+    if fsCat and fsCat.categories then
+        local catNames = (NS.CatalogData and NS.CatalogData.CategoryNames) or {}
+        for catID in pairs(fsCat.categories) do
+            local capturedCat = catID
+            AddTag(catNames[catID] or ("Category " .. catID), nil, function()
+                fsCat.categories[capturedCat] = nil
+                if NS.UI.CatalogGrid_ApplyFilters then NS.UI.CatalogGrid_ApplyFilters() end
+            end)
+        end
+    end
+
+    -- "Current zone only" restriction (from the Alert Filters dropdown). Has no
+    -- sidebar widget; lives in filterState._zoneItemSet with a display label.
+    -- Coloured teal to match the zone name in the chat notification. The X clears
+    -- just the zone restriction, leaving the rest of the filters intact.
+    if fsCat and fsCat._zoneItemSet then
+        AddTag(fsCat._zoneItemLabel or "Current zone", { 0.25, 0.80, 0.80 }, function()
+            fsCat._zoneItemSet = nil
+            fsCat._zoneItemLabel = nil
+            if NS.UI.CatalogGrid_ApplyFilters then NS.UI.CatalogGrid_ApplyFilters() end
+        end)
+    end
+
     -- Update footer height: grow downward, capped at MAX_ROWS with scroll
     local numRows = tagIdx > 0 and (yRow + 1) or 1  -- always at least 1 row for label
 
@@ -2025,6 +2297,9 @@ function NS.UI.ResetAllFilters()
         NS.UI._catalogSearchBox:SetText("")
         NS.UI._catalogSearchBox:ClearFocus()
     end
+
+    -- No alert is "loaded" anymore (clears the Alert Filters dropdown radio).
+    NS.UI._activeAlertFilter = nil
 
     -- Reset grid filter state and reapply
     if NS.UI.CatalogGrid_ResetFilters then
@@ -2177,6 +2452,34 @@ local function RestoreFiltersFromSaved()
         end
 
     end
+end
+
+-------------------------------------------------------------------------------
+-- Load an alert's saved filter-set as the active catalog filters: clear
+-- everything, copy the set into filter state, sync the sidebar widgets, then
+-- apply. It then shows as normal Active Filters pills (cleared via Reset).
+-------------------------------------------------------------------------------
+-- `zoneItemSet` (optional): when the "current zone only" option is on, the set
+-- of decorIDs obtainable in the player's current zone (from AlertsNotifier), so
+-- the view mirrors the chat notification. `zoneItemLabel` names the footer pill.
+-- Alert filters always hide collected.
+function NS.UI.ApplyAlertFilterSet(fs, name, zoneItemSet, zoneItemLabel)
+    if type(fs) ~= "table" then return end
+    NS.UI.ResetAllFilters()                    -- clean slate (also clears the marker)
+    if NS.UI.CatalogGrid_ApplyFilterSet then
+        NS.UI.CatalogGrid_ApplyFilterSet(fs, {  -- copy set into filter state (no apply)
+            hideCollected = true,
+            zoneItemSet   = zoneItemSet,
+            zoneItemLabel = zoneItemLabel,
+        })
+    end
+    RestoreFiltersFromSaved()                  -- sync sidebar checkboxes to it
+    if NS.UI.CatalogGrid_ApplyFilters then
+        NS.UI.CatalogGrid_ApplyFilters()       -- grid + counts + footer pills
+    end
+    -- Mark which alert is loaded so the dropdown radio reflects it. Set AFTER the
+    -- reset above (which nils it); cleared again by any manual Reset.
+    NS.UI._activeAlertFilter = name
 end
 
 -------------------------------------------------------------------------------
@@ -2464,15 +2767,52 @@ function NS.UI.InitCatalog()
     settingsHL:SetBlendMode("ADD")
     settingsBtn:SetScript("OnEnter", function()
         settingsIcon:SetVertexColor(1, 0.85, 0.2, 1)
+        GameTooltip:SetOwner(settingsBtn, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:SetText("Settings")
+        GameTooltip:AddLine("Display, filters, vendor overlays, collections, and more.",
+            0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
     end)
     settingsBtn:SetScript("OnLeave", function()
         if not catalogFrame._settingsPanel:IsShown() then
             settingsIcon:SetVertexColor(1, 0.9, 0.45, 1)
         end
+        GameTooltip:Hide()
     end)
     catalogFrame._settingsBtn = settingsBtn
     catalogFrame._settingsIcon = settingsIcon
     NS.UI.RegisterWhatsNewAnchor("settingsBtn", settingsBtn)
+
+    -- Alerts button (bell), left of the gear. Opens the zone-alerts manager.
+    local alertsBtn = CreateFrame("Button", nil, titleBar)
+    alertsBtn:SetSize(32, 32)
+    alertsBtn:SetPoint("RIGHT", settingsBtn, "LEFT", 6, 0)
+    -- Broadcast/speech glyph — fitting, since alerts arrive in the chat window.
+    local alertsIcon = alertsBtn:CreateTexture(nil, "ARTWORK")
+    alertsIcon:SetSize(18, 18)
+    alertsIcon:SetPoint("CENTER", 0, 0)
+    alertsIcon:SetTexture("Interface\\FriendsFrame\\UI-Toast-BroadcastIcon")
+    alertsIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    local alertsHL = alertsBtn:CreateTexture(nil, "HIGHLIGHT")
+    alertsHL:SetAllPoints()
+    alertsHL:SetTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
+    alertsHL:SetBlendMode("ADD")
+    alertsBtn:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(alertsBtn, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:SetText("Zone Alerts")
+        GameTooltip:AddLine("Get chat notifications about uncollected decor in the zone you enter.",
+            0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    alertsBtn:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    -- Toggle: clicking the bell while the Alerts page is open closes it.
+    alertsBtn:SetScript("OnClick", function()
+        if NS.UI.ToggleAlertsManager then NS.UI.ToggleAlertsManager() end
+    end)
+    catalogFrame._alertsBtn = alertsBtn
+    NS.UI.RegisterWhatsNewAnchor("alertsBtn", alertsBtn)
 
     -- Settings panel (opens to the right of the main window)
     local settingsPanel = CreateFrame("Frame", nil, catalogFrame, "BackdropTemplate")
@@ -2941,7 +3281,7 @@ function NS.UI.InitCatalog()
     local searchBox = CreateFrame("EditBox", "HearthAndSeekCatalogSearch", titleBar,
                                    "SearchBoxTemplate")
     searchBox:SetSize(CatSizing.SearchBoxWidth, 26)
-    searchBox:SetPoint("RIGHT", settingsBtn, "LEFT", -8, 0)
+    searchBox:SetPoint("RIGHT", alertsBtn, "LEFT", -8, 0)
     searchBox:SetAutoFocus(false)
     searchBox:SetScript("OnTextChanged", function(self)
         SearchBoxTemplate_OnTextChanged(self)
@@ -3307,6 +3647,19 @@ function NS.UI.InitCatalog()
         resizeTimer = C_Timer.NewTimer(0.1, function()
             resizeTimer = nil
             DoReflow()
+        end)
+    end)
+
+    -- Recompute the grid layout once the frame is actually shown. At build time
+    -- the grid is hidden and its anchor-derived width can resolve as 0, which
+    -- collapses the column count to 1; showing the frame doesn't change its size,
+    -- so OnSizeChanged never fires to fix it. Defer one frame so the layout is
+    -- resolved, then reflow (a no-op if the column count is already correct).
+    catalogFrame:HookScript("OnShow", function()
+        C_Timer.After(0, function()
+            if catalogFrame:IsShown() and NS.UI.CatalogGrid_Reflow then
+                NS.UI.CatalogGrid_Reflow()
+            end
         end)
     end)
 

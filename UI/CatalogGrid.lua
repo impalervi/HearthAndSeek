@@ -66,6 +66,9 @@ local filterState = {
     collected       = true,
     notCollected    = true,
     subcategories = {},  -- { [subcatID] = true, ... }
+    categories    = {},  -- { [categoryID] = true, ... } — top-level category (OR);
+                         -- has no sidebar widget, only its own footer pills.
+                         -- Used by the "Alert Filters" preset dropdown.
     themes        = {},  -- { [themeID] = true, ... }
 
     -- Collections section toggles — table-driven (see COLLECTION_FILTERS
@@ -135,30 +138,9 @@ local function COLLECTION_FILTERS()
 end
 local filteredItems = {}
 
--- Reverse map subcatID → categoryID, built lazily from
--- CatalogData.CategorySubcategories on first ApplyFilters. Drives the
--- "OR within group, AND across groups" subcategory filter and the
--- group-level self-exclusion in the dyn-count formula.
-local SubcatToCategory = {}
-local function BuildSubcatToCategory()
-    if next(SubcatToCategory) then return end
-    local map = NS.CatalogData and NS.CatalogData.CategorySubcategories
-    if not map then return end
-    for catID, subcatList in pairs(map) do
-        for _, sid in ipairs(subcatList) do
-            SubcatToCategory[sid] = catID
-        end
-    end
-end
-
--- Resolve a subcat to its group key. Orphans (subcat IDs not present
--- in CategorySubcategories — e.g. data drift) are treated as their
--- own singleton group via a negative sentinel, so they still flow
--- through the AND-across-groups filter without being silently dropped.
--- Real catIDs are positive integers, so negatives can't collide.
-local function CatOfSubcat(sid)
-    return SubcatToCategory[sid] or (-sid)
-end
+-- The subcatID → categoryID reverse map now lives in Core/ItemFilter.lua
+-- (exposed as ctx.catOfSubcat). Both the per-item predicate and the dynamic-
+-- count block below share that single source of truth.
 
 --- Save current filter state to SavedVariables (excludes searchText).
 local function SaveFilterState()
@@ -170,6 +152,7 @@ local function SaveFilterState()
         professions   = CopyTable(filterState.professions),
         factions      = CopyTable(filterState.factions),
         subcategories = CopyTable(filterState.subcategories),
+        categories    = CopyTable(filterState.categories),
         themes        = CopyTable(filterState.themes),
         collected     = filterState.collected,
         notCollected  = filterState.notCollected,
@@ -362,6 +345,7 @@ end
 local hyperlinkCache = {}
 local ownershipCache = {}       -- decorID → { collected=bool }
 local ownershipCacheBuilt = false
+local ownershipReady = false    -- cache reflects REAL data (not a cold all-zero read)
 local ownershipRetryCount = 0
 local OWNERSHIP_MAX_RETRIES = 5
 local OWNERSHIP_RETRY_DELAY = 1.0  -- seconds between retries
@@ -393,7 +377,12 @@ end
 
 local function BuildOwnershipCache()
     if ownershipCacheBuilt then return end
-    if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByRecordID then return end
+    if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByRecordID then
+        -- No housing system on this client: nothing to gate on. Mark ready so
+        -- consumers (the zone-alert notifier) don't retry forever.
+        ownershipReady = true
+        return
+    end
     if not NS.CatalogData or not NS.CatalogData.NameIndex then return end
     PrimeHousingCatalog()
     local entryType = Enum.HousingCatalogEntryType and Enum.HousingCatalogEntryType.Decor or 1
@@ -443,6 +432,12 @@ local function BuildOwnershipCache()
                 NS.UI.RefreshDetailPanel()
             end
         end)
+    else
+        -- Warm (real quantities) OR retries exhausted (best effort — a genuinely
+        -- empty player is indistinguishable from an un-primed one). Consumers that
+        -- must not read a cold all-uncollected cache (the zone-alert notifier) gate
+        -- on this.
+        ownershipReady = true
     end
 end
 
@@ -550,10 +545,19 @@ end
 
 function NS.UI.RefreshOwnershipCache()
     ownershipCacheBuilt = false
+    ownershipReady = false
     ownershipCache = {}
     iconCache = {}
     ownershipRetryCount = 0
     BuildOwnershipCache()
+end
+
+--- Whether the ownership cache reflects real collection data (not a cold,
+--- all-zero read before the Housing API is primed). The zone-alert notifier
+--- gates on this so it never reports an inflated "all uncollected" count.
+function NS.UI.CatalogGrid_IsOwnershipReady()
+    BuildOwnershipCache()
+    return ownershipReady
 end
 
 -------------------------------------------------------------------------------
@@ -576,6 +580,7 @@ local function ScheduleCollectionRefresh()
     C_Timer.After(0.5, function()
         refreshPending = false
         ownershipCacheBuilt = false
+        ownershipReady = false
         ownershipCache = {}
         ownershipRetryCount = 0
         BuildOwnershipCache()
@@ -1454,10 +1459,95 @@ end
 -- For each dimension, the count reflects "items passing all OTHER filters".
 -- This lets the sidebar show how many items would show for each option.
 -------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
+-- Shared filter-evaluation deps. The pure predicate in Core/ItemFilter.lua is
+-- dependency-injected; this wires it to the grid's WoW-backed helpers (vendor
+-- accessibility + the ownership cache) and the live Collections registry. The
+-- Alerts feature reuses this so a saved filter combo evaluates exactly like the
+-- sidebar. factionBucket / themeGroupSet / categorySubcats fall back to the
+-- module defaults (NS.GetFactionBucket / NS.GetThemeGroupSet / CategorySubcategories).
+-------------------------------------------------------------------------------
+local function BuildFilterDeps()
+    return {
+        isVendorAccessible = IsVendorAccessible,
+        isCollected = function(id)
+            local o = ownershipCache[id]
+            return o and o.collected or false
+        end,
+        collectionFilters = COLLECTION_FILTERS(),
+        collectionCtx = {
+            favoritesDB      = NS.favorites or (NS.db and NS.db.favorites) or {},
+            recentlyAddedSet = NS.CatalogData and NS.CatalogData.RecentlyAdded or {},
+        },
+    }
+end
+
+-- Alerts reuse these: the deps builder + an ownership primer/accessor so a saved
+-- filter combo can be evaluated (and "uncollected" resolved) outside the grid
+-- without touching the live filter view.
+NS.UI.CatalogGrid_BuildFilterDeps = BuildFilterDeps
+function NS.UI.CatalogGrid_EnsureOwnership()
+    BuildOwnershipCache()
+end
+function NS.UI.CatalogGrid_IsCollected(id)
+    BuildOwnershipCache()
+    local o = ownershipCache[id]
+    return o and o.collected or false
+end
+
+--- Copy a saved filter-set (e.g. an alert's) into the live filter state so it
+--- becomes the active filters (shown as footer pills, cleared via Reset). Only
+--- the dimensions present are copied; the caller resets first for a clean slate,
+--- syncs the sidebar widgets, then applies.
+-- Load a saved filter-set into the live filter state (no apply). `opts`:
+--   hideCollected -> force the collection filter to "uncollected only"
+--   zoneItemSet   -> restrict to this explicit set of decorIDs (or nil = all)
+--   zoneItemLabel -> display name for the zone-restriction footer pill
+function NS.UI.CatalogGrid_ApplyFilterSet(fs, opts)
+    if type(fs) ~= "table" then return end
+    opts = opts or {}
+    local function copySet(src)
+        local out = {}
+        if type(src) == "table" then
+            for k, v in pairs(src) do out[k] = v end
+        end
+        return out
+    end
+    filterState.sources       = copySet(fs.sources)
+    filterState.qualities     = copySet(fs.qualities)
+    filterState.professions   = copySet(fs.professions)
+    filterState.factions      = copySet(fs.factions)
+    filterState.subcategories = copySet(fs.subcategories)
+    filterState.categories    = copySet(fs.categories)
+    filterState.themes        = copySet(fs.themes)
+    if fs.collected ~= nil then filterState.collected = fs.collected end
+    if fs.notCollected ~= nil then filterState.notCollected = fs.notCollected end
+    -- Collections-section toggles (favorites / recently-added / userCol_*).
+    for _, cf in ipairs(COLLECTION_FILTERS()) do
+        if fs[cf.key] ~= nil then filterState[cf.key] = fs[cf.key] end
+    end
+    -- Alert filters always show uncollected only (matches the notification).
+    if opts.hideCollected then
+        filterState.collected    = false
+        filterState.notCollected = true
+    end
+    -- Optional zone allowlist + its display label (transient; never persisted).
+    filterState._zoneItemSet = opts.zoneItemSet
+    filterState._zoneItemLabel = opts.zoneItemLabel
+end
+
+-- Toggle the "current zone only" restriction on the live view, independent of
+-- the rest of the active filters. Pass (set, label) to add/replace it, or nil to
+-- clear it; re-applies immediately so the footer pill + counts update.
+function NS.UI.CatalogGrid_SetZoneRestriction(set, label)
+    filterState._zoneItemSet = set
+    filterState._zoneItemLabel = label
+    NS.UI.CatalogGrid_ApplyFilters()
+end
+
 function NS.UI.CatalogGrid_ApplyFilters()
     CatSizing = CatSizing or NS.CatalogSizing
     if not NS.CatalogData or not NS.CatalogData.Items then return end
-    BuildSubcatToCategory()
 
     -- Ensure ownership cache is built
     BuildOwnershipCache()
@@ -1469,66 +1559,22 @@ function NS.UI.CatalogGrid_ApplyFilters()
 
     local allItems = NS.CatalogData.NameIndex or {}
 
-    -- Pre-compute which dimension filters are active
-    local hasSrcFilter  = next(filterState.sources) ~= nil
-    local hasZoneFilter = next(filterState.zones) ~= nil
-    local hasQualFilter = next(filterState.qualities) ~= nil
-    local hasProfFilter = next(filterState.professions) ~= nil
-    local hasFactionFilter = next(filterState.factions) ~= nil
-    local hasSubcatFilter = next(filterState.subcategories) ~= nil
+    -- Build the shared filter-evaluation context (Core/ItemFilter.lua) from the
+    -- live filter state + the grid's WoW-backed deps. The per-item predicate and
+    -- all the derived filter data now live in that module; pull back the handful
+    -- of derived tables the dynamic-count block below still reads directly.
+    local ctx = NS.ItemFilter.BuildContext(filterState, BuildFilterDeps())
+    local activeSubcatsByCategory = ctx.activeSubcatsByCategory
+    local totalActiveSubcats      = ctx.totalActiveSubcats
+    local aesThemeSet             = ctx.aesThemeSet
+    local culThemeSet             = ctx.culThemeSet
+    local collectionFilters       = ctx.collectionFilters
+    local activeCollectionFilters = ctx.activeCollectionFilters
+    local hasThemeFilter          = ctx.hasThemeFilter
 
-    -- Precompute per-category active-subcat counts (used by the category
-    -- group-level self-exclusion in the dyn-count loop). Keyed by catID.
-    local activeSubcatsByCategory = {}
-    local totalActiveSubcats = 0
-    for sid, _ in pairs(filterState.subcategories) do
-        local catID = CatOfSubcat(sid)
-        activeSubcatsByCategory[catID] = (activeSubcatsByCategory[catID] or 0) + 1
-        totalActiveSubcats = totalActiveSubcats + 1
-    end
-
-    -- Collection filter: active only when partially checked
-    local collAll  = filterState.collected and filterState.notCollected
-    local collNone = not filterState.collected and not filterState.notCollected
-    local hasCollFilter = not collAll and not collNone
-
-    -- Collections-section filters — table-driven (see COLLECTION_FILTERS).
-    -- We cache external references (favoritesDB, RecentlyAdded set) once
-    -- into `collectionCtx` so per-item matchers don't re-resolve globals.
-    local collectionCtx = {
-        favoritesDB      = NS.favorites or (NS.db and NS.db.favorites) or {},
-        recentlyAddedSet = NS.CatalogData and NS.CatalogData.RecentlyAdded or {},
-    }
-    -- Snapshot the registry once per ApplyFilters. The function rebuilds
-    -- a fresh array on every call (so user collections are picked up
-    -- automatically), but inside the per-item loop we reuse the same
-    -- array — calling COLLECTION_FILTERS() ~3 times per item × thousands
-    -- of items would be a real perf hit.
-    local collectionFilters = COLLECTION_FILTERS()
-    local activeCollectionFilters = {}
-    for _, cf in ipairs(collectionFilters) do
-        activeCollectionFilters[cf.key] = filterState[cf.key] == true
-    end
-
-    -- Theme filter — Aesthetic (group 2) and Culture (group 1) are SEPARATE
-    -- facets: UNION within each group, INTERSECTION across the two (so e.g.
-    -- "Cottage Hearth" + "Human" = human cottage items, not their union).
-    -- Partition the active selections once so the per-item predicate can AND
-    -- the two groups. `hasThemeFilter` (either group active) drives the
-    -- confidence sort below.
-    local aesThemeSet = NS.GetThemeGroupSet(2)  -- Aesthetic
-    local culThemeSet = NS.GetThemeGroupSet(1)  -- Culture
-    local hasAesFilter, hasCulFilter = false, false
-    for tid in pairs(filterState.themes) do
-        if aesThemeSet[tid] then
-            hasAesFilter = true
-        elseif culThemeSet[tid] then
-            hasCulFilter = true
-        end
-    end
-    local hasThemeFilter = hasAesFilter or hasCulFilter
-
-    -- Text search (with synonym expansion and word-boundary matching)
+    -- Text search stays grid-side: it reads the live search box and the catalog
+    -- name tables, and alerts don't use it. Gate on it before the dimension
+    -- predicate below.
     local query = strtrim(filterState.searchText):lower()
     local hasQuery = query ~= ""
     local searchTerms = hasQuery and ExpandSynonyms(query) or nil
@@ -1631,124 +1677,35 @@ function NS.UI.CatalogGrid_ApplyFilters()
             if not found then break end
         end
 
-        -- Determine pass/fail for each dimension
-        -- Source: check primary sourceType AND secondary sources (dual-source items).
-        -- Items may match multiple source filters (e.g. Quest item with vendor
-        -- matches both Quest and Vendor filters, even after quest completion).
-        local vendorReady = IsVendorAccessible(item)
-        local pSrc
-        if not hasSrcFilter then
-            pSrc = true
-        else
-            pSrc = filterState.sources[item.sourceType]
-                or (filterState.sources["Vendor"] and vendorReady)
-                or (item.achievementName and item.achievementName ~= ""
-                    and filterState.sources["Achievement"])
-                or (item.vendorUnlockAchievement and item.vendorUnlockAchievement ~= ""
-                    and filterState.sources["Achievement"])
-                or (item.questID and item.questID > 0 and not item.skipQuestChain
-                    and filterState.sources["Quest"])
-            pSrc = pSrc and true or false
-        end
-        local pZone = not hasZoneFilter or (item.zone and filterState.zones[item.zone] ~= nil)
-        local pQual = not hasQualFilter or (filterState.qualities[item.quality] ~= nil)
-        local pProf = not hasProfFilter or (item.professionName and item.professionName ~= ""
-                                            and filterState.professions[item.professionName] ~= nil)
-        -- Faction: every item collapses to exactly one bucket
-        -- (alliance/horde/neutral). Missing/empty faction = neutral.
-        local factionBucket = NS.GetFactionBucket(item)
-        local pFaction = not hasFactionFilter or (filterState.factions[factionBucket] ~= nil)
-
-        -- Category filter: OR within a group, AND across groups.
-        -- Selecting "all of Structural" then adding "Misc Furnishings"
-        -- means: item must have any Structural subcat AND any Furnishings
-        -- subcat — i.e. items in BOTH categories. Within a single group,
-        -- subcats still OR together (selecting Walls + Floors keeps both
-        -- visible).
-        local pCat = true
-        if hasSubcatFilter then
-            local subcats = item.subcategoryIDs
-            if not subcats then
-                pCat = false
-            else
-                local matchedGroups = nil
-                for _, sid in ipairs(subcats) do
-                    if filterState.subcategories[sid] then
-                        local catID = CatOfSubcat(sid)
-                        if not matchedGroups then matchedGroups = {} end
-                        matchedGroups[catID] = true
-                    end
-                end
-                if not matchedGroups then
-                    pCat = false
-                else
-                    for catID, _ in pairs(activeSubcatsByCategory) do
-                        if not matchedGroups[catID] then
-                            pCat = false
-                            break
-                        end
-                    end
-                end
-            end
-        end
-
-        -- Collection check
-        local ownInfo = ownershipCache[id]
-        local isCollected = ownInfo and ownInfo.collected or false
-        local isNotColl   = not isCollected
-
-        local pColl = true
-        if hasCollFilter then
-            pColl = false
-            if isCollected and filterState.collected then pColl = true end
-            if isNotColl and filterState.notCollected then pColl = true end
-        end
-
-        -- Collections-section filters — registry-driven.
-        -- `collMatch[key]` = does this item match the filter's predicate
-        -- (independent of whether the filter is currently active)?
-        -- `pCollection` = AND of (active → match) across all entries.
-        local collMatch = {}
-        local pCollection = true
-        for _, cf in ipairs(collectionFilters) do
-            local m = cf.matches(id, collectionCtx)
-            collMatch[cf.key] = m
-            if activeCollectionFilters[cf.key] and not m then
-                pCollection = false
-            end
-        end
-
-        -- Theme check: pass each ACTIVE theme group via UNION within the group,
-        -- and require ALL active groups (INTERSECTION across Aesthetic/Culture).
-        -- pAes/pCul are kept in loop scope so the theme-count block below can
-        -- apply group-aware self-exclusion.
-        local pAes, pCul = true, true
-        if hasAesFilter or hasCulFilter then
-            if hasAesFilter then pAes = false end
-            if hasCulFilter then pCul = false end
-            local tids = item.themeIDs
-            if tids then
-                for _, tid in ipairs(tids) do
-                    if filterState.themes[tid] then
-                        if aesThemeSet[tid] then
-                            pAes = true
-                        elseif culThemeSet[tid] then
-                            pCul = true
-                        end
-                    end
-                end
-            end
-        end
-        local pTheme = pAes and pCul
+        -- Per-item pass/fail via the shared predicate (Core/ItemFilter.lua).
+        -- Unpack the full breakdown into the locals the dynamic-count block
+        -- below still reads (behaviour is identical to the old inline logic).
+        local r = NS.ItemFilter.Evaluate(item, id, ctx)
+        local pSrc, pZone, pQual, pProf, pFaction =
+            r.pSrc, r.pZone, r.pQual, r.pProf, r.pFaction
+        local pCat, pColl, pCollection, pTheme =
+            r.pCat, r.pColl, r.pCollection, r.pTheme
+        local pCategory = r.pCategory
+        local pZoneItem = r.pZoneItem
+        local pAes, pCul = r.pAes, r.pCul
+        local vendorReady, factionBucket = r.vendorReady, r.factionBucket
+        local isCollected, isNotColl, collMatch = r.isCollected, r.isNotColl, r.collMatch
 
         -- Item passes ALL filters -> add to filtered list
-        if pSrc and pZone and pQual and pProf and pFaction and pColl and pCollection and pCat and pTheme then
+        if r.pass then
             filteredItems[#filteredItems + 1] = id
             dynCounts.progressTotal = dynCounts.progressTotal + 1
             if isCollected then
                 dynCounts.progressCollected = dynCounts.progressCollected + 1
             end
         end
+
+        -- The top-level category filter and the zone-item allowlist have no
+        -- sidebar dropdown of their own, so each is an "other" filter for every
+        -- dynamic count below. Items failing either must not contribute to any
+        -- count — skip the whole block for them (they're already excluded from
+        -- the grid via r.pass).
+        if not pCategory or not pZoneItem then break end
 
         -----------------------------------------------------------------------
         -- Dynamic counts: for each dimension, count items passing all OTHER
@@ -1856,7 +1813,7 @@ function NS.UI.CatalogGrid_ApplyFilters()
                 local itemActiveTotal = 0
                 for _, sid in ipairs(subcats) do
                     if filterState.subcategories[sid] then
-                        local catID = CatOfSubcat(sid)
+                        local catID = ctx.catOfSubcat(sid)
                         groupActive[catID] = (groupActive[catID] or 0) + 1
                         itemActiveTotal = itemActiveTotal + 1
                     end
@@ -1868,7 +1825,7 @@ function NS.UI.CatalogGrid_ApplyFilters()
                 -- away). Group totals are computed at display time as the
                 -- sum of these children, so the two always agree visually.
                 for _, sid in ipairs(subcats) do
-                    local catID = CatOfSubcat(sid)
+                    local catID = ctx.catOfSubcat(sid)
                     local activeOutside = itemActiveTotal - (groupActive[catID] or 0)
                     local filterOutside = totalActiveSubcats - (activeSubcatsByCategory[catID] or 0)
                     if activeOutside > 0 or filterOutside == 0 then
@@ -2127,10 +2084,13 @@ function NS.UI.CatalogGrid_ResetFilters()
     filterState.professions = {}
     filterState.factions = {}
     filterState.subcategories = {}
+    filterState.categories = {}
     filterState.themes = {}
     filterState.searchText = ""
     filterState.collected = true
     filterState.notCollected = true
+    filterState._zoneItemSet = nil
+    filterState._zoneItemLabel = nil
     -- Registry-driven: clear every Collections-section toggle.
     for _, cf in ipairs(COLLECTION_FILTERS()) do
         filterState[cf.key] = false
@@ -2164,6 +2124,7 @@ function NS.UI.InitCatalogGrid(parent)
         if saved.professions   then filterState.professions   = CopyTable(saved.professions) end
         if saved.factions      then filterState.factions      = CopyTable(saved.factions) end
         if saved.subcategories then filterState.subcategories = CopyTable(saved.subcategories) end
+        if saved.categories    then filterState.categories    = CopyTable(saved.categories) end
         if saved.themes        then filterState.themes        = CopyTable(saved.themes) end
         if saved.collected     ~= nil then filterState.collected     = saved.collected end
         if saved.notCollected  ~= nil then filterState.notCollected  = saved.notCollected end
@@ -2259,6 +2220,14 @@ end
 -------------------------------------------------------------------------------
 function NS.UI.CatalogGrid_Reflow()
     if not gridParent or not CatSizing then return end
+
+    -- Never compute columns from an unresolved layout. A never-shown grid reports
+    -- width 0, which would collapse dynamicCols to 1 and leave a single vertical
+    -- column until the next real resize; the OnShow-deferred reflow (CatalogFrame)
+    -- re-runs this once the frame is laid out. Gate on WIDTH (not IsVisible) so a
+    -- hidden-but-laid-out grid — e.g. while a manager overlay is open — still
+    -- reflows correctly on resize.
+    if (gridParent:GetWidth() or 0) <= 0 then return end
 
     local size = CatSizing.GridItemSize
     local gap  = CatSizing.GridItemSpacing
