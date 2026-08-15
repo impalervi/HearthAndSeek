@@ -139,3 +139,64 @@ class TestEndToEndZoneIndex:
         # 217 = Ruins of Gilneas: SHOULD contain it now.
         rg = idx[217]
         assert rg is not None and 1794 in [rg[i] for i in range(1, len(rg) + 1)]
+
+
+def _zuronar_item(env):
+    # Shape mirrors the real Zuronar items (no mapID/coords, no AVs).
+    return env.L("""{ decorID = 25565, name = "Luminant Soldier's War Banner",
+        npcID = 198166, zone = "Naigtal" }""")
+
+
+class TestAddVendors:
+    def test_zuronar_gets_naigtal_coords(self, env):
+        items = env.lua.table(); items[25565] = _zuronar_item(env)
+        env.FX.Apply(items)
+        it = items[25565]
+        assert it.mapID == 2600
+        assert abs(it.npcX - 48.0) < 1e-6 and abs(it.npcY - 83.0) < 1e-6
+        assert it.zone == "Naigtal"
+
+    def test_zuronar_gets_val_additional_vendor(self, env):
+        items = env.lua.table(); items[25565] = _zuronar_item(env)
+        env.FX.Apply(items)
+        avs = items[25565].additionalVendors
+        assert avs is not None and len(avs) == 1
+        assert avs[1].mapID == 2599 and avs[1].zone == "Val"
+
+    def test_addvendors_idempotent(self, env):
+        items = env.lua.table(); items[25565] = _zuronar_item(env)
+        env.FX.Apply(items); env.FX.Apply(items)
+        assert len(items[25565].additionalVendors) == 1  # Val not duplicated
+
+    def test_zuronar_end_to_end_both_zones_indexed(self, env):
+        items = env.lua.table(); items[25565] = _zuronar_item(env)
+        env.FX.Apply(items)
+        idx = env.AE.BuildZoneIndex(items, env.L("{}"))
+        assert idx[2600] is not None  # Naigtal
+        assert idx[2599] is not None  # Val
+
+
+class TestZoneFixups:
+    # CatalogFixups self-applies on load; the fixture's mock CatalogData exists,
+    # so the zone-table fixups have already run by the time a test starts.
+    def test_zone_mapids_added(self, env):
+        z2m = env.ns.CatalogData.ZoneToMapID
+        assert z2m is not None
+        assert z2m["Naigtal"] == 2600 and z2m["Val"] == 2599
+
+    def test_trusted_zones_added(self, env):
+        tz = env.ns.CatalogData.TrustedZoneIDs
+        assert tz is not None
+        assert tz[2600] is True and tz[2599] is True
+
+    def test_does_not_clobber_existing_mapping(self, env):
+        env.ns.CatalogData.ZoneToMapID["Naigtal"] = 9999
+        env.FX.Apply()  # no-arg -> live/zone path
+        assert env.ns.CatalogData.ZoneToMapID["Naigtal"] == 9999
+
+    def test_explicit_items_arg_skips_zone_fixups(self, env):
+        # Passing an items table must NOT touch the zone tables (unit-test safety).
+        env.ns.CatalogData.ZoneToMapID = env.lua.table()
+        items = env.lua.table()
+        env.FX.Apply(items)
+        assert env.ns.CatalogData.ZoneToMapID["Naigtal"] is None

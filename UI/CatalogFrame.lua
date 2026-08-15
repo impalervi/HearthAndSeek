@@ -619,6 +619,33 @@ local function PopulateAlertDropdown(panel)
         panel._alertRows[i]:Hide()
     end
 
+    -- Footer: separator + "Manage Alerts" (mirrors the Collections dropdown).
+    y = y - 6
+    if not panel._manageAlertsBtn then
+        local sep = sc:CreateTexture(nil, "ARTWORK")
+        sep:SetHeight(1)
+        sep:SetColorTexture(0.4, 0.35, 0.2, 0.8)
+        panel._alertSep = sep
+        local mb = CreateFrame("Button", nil, sc, "UIPanelButtonTemplate")
+        mb:SetHeight(22)
+        mb:SetText("Manage Alerts")
+        mb:SetScript("OnClick", function()
+            CloseActiveDropdown()
+            if NS.UI.OpenAlertsManager then NS.UI.OpenAlertsManager() end
+        end)
+        panel._manageAlertsBtn = mb
+    end
+    panel._alertSep:ClearAllPoints()
+    panel._alertSep:SetPoint("TOPLEFT", sc, "TOPLEFT", 8, y)
+    panel._alertSep:SetPoint("TOPRIGHT", sc, "TOPRIGHT", -8, y)
+    panel._alertSep:Show()
+    y = y - 9
+    panel._manageAlertsBtn:ClearAllPoints()
+    panel._manageAlertsBtn:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+    panel._manageAlertsBtn:SetPoint("TOPRIGHT", sc, "TOPRIGHT", -6, y)
+    panel._manageAlertsBtn:Show()
+    y = y - 22 - 4
+
     sc:SetHeight(math.max(1, -y + 4))
     FitDropdownToContent(panel, sc)
 end
@@ -3620,6 +3647,19 @@ function NS.UI.InitCatalog()
         resizeTimer = C_Timer.NewTimer(0.1, function()
             resizeTimer = nil
             DoReflow()
+        end)
+    end)
+
+    -- Recompute the grid layout once the frame is actually shown. At build time
+    -- the grid is hidden and its anchor-derived width can resolve as 0, which
+    -- collapses the column count to 1; showing the frame doesn't change its size,
+    -- so OnSizeChanged never fires to fix it. Defer one frame so the layout is
+    -- resolved, then reflow (a no-op if the column count is already correct).
+    catalogFrame:HookScript("OnShow", function()
+        C_Timer.After(0, function()
+            if catalogFrame:IsShown() and NS.UI.CatalogGrid_Reflow then
+                NS.UI.CatalogGrid_Reflow()
+            end
         end)
     end)
 

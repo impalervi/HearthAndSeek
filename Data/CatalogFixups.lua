@@ -18,9 +18,13 @@
 --         zone = "<real zone name>", mapID = <real mapID>,   -- relocate primary
 --         npcX = <x>, npcY = <y>,                            -- (optional) coords
 --         removeMapIDs = { [<badMapID>] = true, ... },        -- drop stale AV pins
+--         addVendors = { { name=, npcID=, zone=, mapID=, x=, y= }, ... }, -- extra vendors
 --     }
---   Every item whose PRIMARY vendor is that npcID is relocated, and any
---   additionalVendors sitting on a removeMapIDs map are dropped.
+--   Every item whose PRIMARY vendor is that npcID is relocated; additionalVendors
+--   on a removeMapIDs map are dropped; addVendors are appended (deduped by mapID).
+--
+--   For zones the scraper never mapped, add ZONE_MAPIDS (name -> uiMapID) so
+--   navigation can resolve them, and TRUSTED_ZONES so their coords pin directly.
 -------------------------------------------------------------------------------
 local _, NS = ...
 
@@ -37,36 +41,100 @@ local NPC_LOCATION = {
         zone = "Ruins of Gilneas", mapID = 217, npcX = 56.94, npcY = 55.91,
         removeMapIDs = { [84] = true },   -- drop the bogus Stormwind City vendor
     },
+
+    -- Zuronar sells in BOTH Naigtal (#2600) and Val (#2599); the scrape captured
+    -- neither mapID nor coords, so his 6 items couldn't navigate. Make Naigtal the
+    -- primary (navigation target) and list Val as an additional vendor so both
+    -- zones' alerts still count these items. /way #2600 48.0 83.0 (Naigtal).
+    [198166] = {
+        zone = "Naigtal", mapID = 2600, npcX = 48.0, npcY = 83.0,
+        addVendors = {
+            { name = "Zuronar", npcID = 198166, zone = "Val",
+              mapID = 2599, x = 63.5, y = 20.9 },
+        },
+    },
 }
 
---- Apply all curated fixups to an items table (defaults to the live catalog).
---- Pure and idempotent — safe to call more than once. Exposed for unit tests.
+-- Zone name -> uiMapID for zones the scraper never emitted (navigation +
+-- zone-alert resolution both key off these).
+local ZONE_MAPIDS = {
+    ["Naigtal"] = 2600,
+    ["Val"]     = 2599,
+}
+
+-- Midnight zones that are directly navigable (coords pin on the zone map itself
+-- rather than a parent) — mirrors CatalogData.TrustedZoneIDs.
+local TRUSTED_ZONES = {
+    [2600] = true,  -- Naigtal
+    [2599] = true,  -- Val
+}
+
+-- Append addVendors entries to an item's additionalVendors, deduped by mapID.
+local function applyAddVendors(item, addVendors)
+    if type(addVendors) ~= "table" then return end
+    item.additionalVendors = item.additionalVendors or {}
+    local avs = item.additionalVendors
+    for _, nv in ipairs(addVendors) do
+        local dup = false
+        for _, av in ipairs(avs) do
+            if av.mapID == nv.mapID then dup = true break end
+        end
+        if not dup then
+            avs[#avs + 1] = {
+                name = nv.name, npcID = nv.npcID, zone = nv.zone,
+                mapID = nv.mapID, x = nv.x, y = nv.y,
+            }
+        end
+    end
+end
+
+--- Apply all curated fixups. Pure and idempotent — safe to call more than once.
+--- `items` (optional) targets a specific items table for unit tests; the zone-
+--- table fixups only run against the live catalog (the no-arg self-apply).
 function CatalogFixups.Apply(items)
+    local explicit = items ~= nil
     items = items or (NS.CatalogData and NS.CatalogData.Items)
-    if type(items) ~= "table" then return end
 
-    for _, item in pairs(items) do
-        if type(item) == "table" then
-            local fix = item.npcID and NPC_LOCATION[item.npcID]
-            if fix then
-                -- Relocate the primary vendor.
-                if fix.zone  then item.zone  = fix.zone  end
-                if fix.mapID then item.mapID = fix.mapID end
-                if fix.npcX  then item.npcX  = fix.npcX  end
-                if fix.npcY  then item.npcY  = fix.npcY  end
+    if type(items) == "table" then
+        for _, item in pairs(items) do
+            if type(item) == "table" then
+                local fix = item.npcID and NPC_LOCATION[item.npcID]
+                if fix then
+                    -- Relocate the primary vendor.
+                    if fix.zone  then item.zone  = fix.zone  end
+                    if fix.mapID then item.mapID = fix.mapID end
+                    if fix.npcX  then item.npcX  = fix.npcX  end
+                    if fix.npcY  then item.npcY  = fix.npcY  end
 
-                -- Drop stale additional-vendor pins (by mapID).
-                local avs = item.additionalVendors
-                if fix.removeMapIDs and type(avs) == "table" then
-                    for i = #avs, 1, -1 do
-                        local av = avs[i]
-                        if av and fix.removeMapIDs[av.mapID] then
-                            table.remove(avs, i)
+                    -- Drop stale additional-vendor pins (by mapID).
+                    local avs = item.additionalVendors
+                    if fix.removeMapIDs and type(avs) == "table" then
+                        for i = #avs, 1, -1 do
+                            local av = avs[i]
+                            if av and fix.removeMapIDs[av.mapID] then
+                                table.remove(avs, i)
+                            end
                         end
+                        if #avs == 0 then item.additionalVendors = nil end
                     end
-                    if #avs == 0 then item.additionalVendors = nil end
+
+                    -- Append extra vendors (e.g. a second zone the NPC sells in).
+                    applyAddVendors(item, fix.addVendors)
                 end
             end
+        end
+    end
+
+    -- Zone-table fixups: only against the live catalog, not a test items table.
+    if not explicit and NS.CatalogData then
+        local cd = NS.CatalogData
+        cd.ZoneToMapID = cd.ZoneToMapID or {}
+        for name, mid in pairs(ZONE_MAPIDS) do
+            if cd.ZoneToMapID[name] == nil then cd.ZoneToMapID[name] = mid end
+        end
+        cd.TrustedZoneIDs = cd.TrustedZoneIDs or {}
+        for mid in pairs(TRUSTED_ZONES) do
+            cd.TrustedZoneIDs[mid] = true
         end
     end
 end

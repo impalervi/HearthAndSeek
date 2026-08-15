@@ -345,6 +345,7 @@ end
 local hyperlinkCache = {}
 local ownershipCache = {}       -- decorID → { collected=bool }
 local ownershipCacheBuilt = false
+local ownershipReady = false    -- cache reflects REAL data (not a cold all-zero read)
 local ownershipRetryCount = 0
 local OWNERSHIP_MAX_RETRIES = 5
 local OWNERSHIP_RETRY_DELAY = 1.0  -- seconds between retries
@@ -376,7 +377,12 @@ end
 
 local function BuildOwnershipCache()
     if ownershipCacheBuilt then return end
-    if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByRecordID then return end
+    if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByRecordID then
+        -- No housing system on this client: nothing to gate on. Mark ready so
+        -- consumers (the zone-alert notifier) don't retry forever.
+        ownershipReady = true
+        return
+    end
     if not NS.CatalogData or not NS.CatalogData.NameIndex then return end
     PrimeHousingCatalog()
     local entryType = Enum.HousingCatalogEntryType and Enum.HousingCatalogEntryType.Decor or 1
@@ -426,6 +432,12 @@ local function BuildOwnershipCache()
                 NS.UI.RefreshDetailPanel()
             end
         end)
+    else
+        -- Warm (real quantities) OR retries exhausted (best effort — a genuinely
+        -- empty player is indistinguishable from an un-primed one). Consumers that
+        -- must not read a cold all-uncollected cache (the zone-alert notifier) gate
+        -- on this.
+        ownershipReady = true
     end
 end
 
@@ -533,10 +545,19 @@ end
 
 function NS.UI.RefreshOwnershipCache()
     ownershipCacheBuilt = false
+    ownershipReady = false
     ownershipCache = {}
     iconCache = {}
     ownershipRetryCount = 0
     BuildOwnershipCache()
+end
+
+--- Whether the ownership cache reflects real collection data (not a cold,
+--- all-zero read before the Housing API is primed). The zone-alert notifier
+--- gates on this so it never reports an inflated "all uncollected" count.
+function NS.UI.CatalogGrid_IsOwnershipReady()
+    BuildOwnershipCache()
+    return ownershipReady
 end
 
 -------------------------------------------------------------------------------
@@ -559,6 +580,7 @@ local function ScheduleCollectionRefresh()
     C_Timer.After(0.5, function()
         refreshPending = false
         ownershipCacheBuilt = false
+        ownershipReady = false
         ownershipCache = {}
         ownershipRetryCount = 0
         BuildOwnershipCache()
@@ -2198,6 +2220,14 @@ end
 -------------------------------------------------------------------------------
 function NS.UI.CatalogGrid_Reflow()
     if not gridParent or not CatSizing then return end
+
+    -- Never compute columns from an unresolved layout. A never-shown grid reports
+    -- width 0, which would collapse dynamicCols to 1 and leave a single vertical
+    -- column until the next real resize; the OnShow-deferred reflow (CatalogFrame)
+    -- re-runs this once the frame is laid out. Gate on WIDTH (not IsVisible) so a
+    -- hidden-but-laid-out grid — e.g. while a manager overlay is open — still
+    -- reflows correctly on resize.
+    if (gridParent:GetWidth() or 0) <= 0 then return end
 
     local size = CatSizing.GridItemSize
     local gap  = CatSizing.GridItemSpacing

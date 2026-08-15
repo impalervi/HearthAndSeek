@@ -172,10 +172,19 @@ local function cancelEdit(row)
     row.filtersBtn:Show()
     row.editBtn:Show()
     row.deleteBtn:Show()
+    -- Cancelling the initial rename of a just-created alert means "don't create
+    -- it" — remove the throwaway alert entirely.
+    if row._isNew then
+        row._isNew = false
+        local name = row._name
+        if name and NS.Alerts.Exists(name) then NS.Alerts.Delete(name) end
+        Refresh()
+    end
 end
 
 local function commitEdit(row)
     local newName = row.editBox:GetText() or ""
+    row._isNew = false          -- confirmed; no longer a throwaway new alert
     cancelEdit(row)
     if newName == row._name then return end
     local ok, reason = NS.Alerts.Rename(row._name, newName)
@@ -363,6 +372,7 @@ Refresh = function()
             row._name = name
             row._isEditing = false
             row._deleteArmed = false
+            row._isNew = false
             row.editBox:Hide()
             row.okBtn:Hide()
             row.cancelBtn:Hide()
@@ -385,6 +395,12 @@ Refresh = function()
             row:ClearAllPoints()
             row:Show()
         elseif row then
+            -- Clear edit state on pooled rows scrolled out of the list too, so a
+            -- hidden row can never retain a stale _isNew (which cancelEdit would
+            -- act on) or keep editbox focus.
+            row._isNew = false
+            row._isEditing = false
+            row.editBox:ClearFocus()
             row:Hide()
         end
     end
@@ -434,7 +450,10 @@ local function createNewAlert()
     for idx, n in ipairs(list) do
         if n == name then
             local row = rowPool[idx]
-            if row then startEdit(row) end
+            if row then
+                startEdit(row)
+                row._isNew = true   -- Cancel/Escape now removes this alert
+            end
             return
         end
     end

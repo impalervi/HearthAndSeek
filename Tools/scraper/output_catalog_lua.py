@@ -536,6 +536,8 @@ ZONE_TO_MAPID: dict[str, int] = {
     # Midnight other
     "Chamber of Heart": 1021,
     "Amirdrassil": 2239,          # Bel'ameth (outdoor tree)
+    "Naigtal": 2600,              # Zuronar sells here (and in Val)
+    "Val": 2599,                  # Zuronar sells here (and in Naigtal)
     "Midnight Delves": 2537,       # Quel'Thalas continent map
     # Neighborhoods (player housing)
     "Founder's Point": 2352,

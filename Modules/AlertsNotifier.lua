@@ -22,6 +22,7 @@ local DEBOUNCE = 1.0          -- seconds; collapses the ZONE_CHANGED* burst
 local zoneIndex = nil         -- cached mapID -> { decorID, ... }
 local lastZone  = nil         -- last resolved zone we notified for
 local pending   = false       -- debounce guard
+local ownershipWait = false   -- retry guard while the ownership cache warms up
 
 -------------------------------------------------------------------------------
 -- Helpers
@@ -112,21 +113,35 @@ local function runCheck()
     if not zoneMap then return end
     -- Only when the resolved zone actually changed.
     if zoneMap == lastZone then return end
-    lastZone = zoneMap
 
     local zoneIds = index[zoneMap]
     if not zoneIds then return end
 
     if NS.Alerts.Total() == 0 then return end
 
-    -- Prime the ownership cache so "uncollected" is accurate. The catalog grid's
-    -- own event frame keeps it fresh on housing events even if the catalog UI was
-    -- never opened; if the Housing Dashboard hasn't been opened once this session
-    -- the API may briefly read everything as uncollected (self-corrects on the
-    -- next housing event / retry).
+    -- Prime the ownership cache and require it to reflect REAL collection data
+    -- before counting. Until the Housing API is warm (Dashboard not opened this
+    -- session) it reads everything as uncollected, which would inflate the count.
+    -- In that case DON'T notify and DON'T latch the zone — retry shortly so the
+    -- eventual notification matches the catalog view. (This was the 44-vs-26
+    -- discrepancy: an inflated cold-cache count.)
     if NS.UI and NS.UI.CatalogGrid_EnsureOwnership then
         NS.UI.CatalogGrid_EnsureOwnership()
     end
+    if NS.UI and NS.UI.CatalogGrid_IsOwnershipReady
+        and not NS.UI.CatalogGrid_IsOwnershipReady() then
+        if not ownershipWait then
+            ownershipWait = true
+            C_Timer.After(1.5, function()
+                ownershipWait = false
+                runCheck()
+            end)
+        end
+        return
+    end
+
+    lastZone = zoneMap   -- ownership is warm: safe to latch + notify
+
     local deps = NS.UI and NS.UI.CatalogGrid_BuildFilterDeps and NS.UI.CatalogGrid_BuildFilterDeps()
     if not deps then return end
 
