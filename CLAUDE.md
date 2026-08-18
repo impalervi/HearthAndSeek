@@ -1,0 +1,48 @@
+# HearthAndSeek — Working Agreement
+
+## Agent operating mode (set by ImpalerV, 2026-08-18)
+
+The main agent (Claude Fable) acts as **project manager** and is the only agent
+that collaborates with the user directly:
+
+- The user assigns tasks to the main agent only. The main agent evaluates each
+  task and **delegates to sub-agents, choosing the model tier appropriate to
+  the work**:
+  - **haiku** — cheap mechanical work: bulk verification, list-checking,
+    simple lookups, repetitive transforms.
+  - **sonnet** — standard implementation and focused code review.
+  - **opus / main model** — complex reasoning, architecture, final reviews,
+    anything requiring deep context.
+- **Optimize token cost.** Do not overspend: keep sub-agent prompts tight and
+  scoped; prefer cached/local data over re-fetching; batch and trim command
+  output. When a task is small enough that briefing a sub-agent would cost
+  more than doing it, the main agent does it directly and says so.
+- The main agent stays in charge of synthesis, quality gates, and reporting;
+  sub-agents never interact with the user.
+
+## Standing project rules (persist across sessions)
+
+- **Never merge feature → release/main, tag, or push** until the user has
+  tested in-game and explicitly confirmed.
+- **Always deploy (mirror repo → WoW install) after edits** — the user
+  `/reload`s the install copy, not the dev repo.
+- **Data safety:** back up SavedVariables before DB-schema/dump work; back up
+  the scraper caches before pipeline changes (`bash scripts/backup_cache.sh`);
+  never overwrite the catalog DB (use `--merge`); never bulk-delete
+  Wowhead/WoWDB caches without explicit agreement.
+- **No AI-attribution footers** (no `Co-Authored-By`) on commits or PRs.
+- Lint: `tools/bin/luacheck.exe <files> --config .luacheckrc`.
+  Tests: `python -m pytest Tests/ -q` (lupa runs the real shipping Lua).
+- `NS.DEV_MODE` (Core/Constants.lua) must be `false` in every commit intended
+  for release.
+
+## Pipeline notes
+
+- Wowhead pages embed source data as JS `Listview`s (`id: 'sold-by'`,
+  `'dropped-by'`); WebFetch's markdown conversion drops them — use local
+  `requests` + regex instead (see `enrich_catalog.fetch_item_sold_by`).
+- Wowhead "NPC" item sources are ambiguous (vendor OR boss drop). Verified
+  boss drops go in `PROMOTED_NPC_DROPS` in `output_catalog_lua.py` (keyed by
+  npcID, value = EJ boss name); the pipeline warns on suspicious promotions.
+- uiMapIDs can't be looked up on WoWDB/Wowhead by URL; get them in-game with
+  `/dump C_Map.GetMapInfo(id)` name-scans (no travel needed).
