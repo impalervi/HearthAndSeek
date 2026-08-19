@@ -24,6 +24,26 @@
       "Wild Garden"
     ]
   },
+  "1136": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "1140": {
+    "aesthetics": [
+      "Haunted Manor"
+    ]
+  },
+  "1150": {
+    "aesthetics": [
+      "Haunted Manor"
+    ]
+  },
+  "1154": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
   "1161": {
     "aesthetics": [
       "Haunted Manor",
@@ -127,6 +147,56 @@
       "Sacred Temple"
     ]
   },
+  "1283": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "1284": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "1426": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "1427": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "1428": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "1430": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "1730": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "1907": {
+    "aesthetics": [
+      "Royal Court",
+      "Haunted Manor"
+    ]
+  },
+  "1909": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
   "2299": {
     "aesthetics": [
       "Arcane Sanctum"
@@ -141,6 +211,11 @@
   "2523": {
     "aesthetics": [
       "Cottage Hearth"
+    ]
+  },
+  "2587": {
+    "aesthetics": [
+      "Wild Garden"
     ]
   },
   "2605": {
@@ -159,9 +234,45 @@
       "War Room"
     ]
   },
+  "3913": {
+    "aesthetics": [
+      "Haunted Manor"
+    ]
+  },
   "4427": {
     "aesthetics": [
       "Feast Hall"
+    ]
+  },
+  "5129": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "5130": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "5131": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "5648": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple",
+      "Haunted Manor"
+    ]
+  },
+  "5796": {
+    "aesthetics": [
+      "Royal Court",
+      "Arcane Sanctum"
     ]
   },
   "5894": {
@@ -175,6 +286,16 @@
       "Wild Garden"
     ]
   },
+  "7832": {
+    "aesthetics": [
+      "Arcane Sanctum"
+    ]
+  },
+  "7834": {
+    "aesthetics": [
+      "Arcane Sanctum"
+    ]
+  },
   "8810": {
     "aesthetics": [
       "Enchanted Grove",
@@ -186,9 +307,55 @@
       "Feast Hall"
     ]
   },
+  "8990": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
   "8993": {
     "aesthetics": [
       "Enchanted Grove"
+    ]
+  },
+  "9265": {
+    "aesthetics": [
+      "Wild Garden"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9270": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9271": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9272": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9273": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ],
+    "cultures": [
+      "Pandaren"
     ]
   },
   "9274": {
@@ -196,14 +363,88 @@
       "Royal Court"
     ]
   },
+  "9275": {
+    "aesthetics": [
+      "Cottage Hearth",
+      "Royal Court"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9276": {
+    "aesthetics": [
+      "Feast Hall"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9277": {
+    "aesthetics": [
+      "Feast Hall"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9278": {
+    "aesthetics": [
+      "Feast Hall"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9279": {
+    "aesthetics": [
+      "Feast Hall"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9280": {
+    "aesthetics": [
+      "Feast Hall"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9281": {
+    "aesthetics": [
+      "Wild Garden"
+    ],
+    "cultures": [
+      "Pandaren"
+    ]
+  },
+  "9289": {
+    "aesthetics": [
+      "War Room",
+      "Primal Camp"
+    ]
+  },
   "9443": {
     "aesthetics": [
       "Wild Garden"
     ]
   },
+  "9627": {
+    "aesthetics": [
+      "Primal Camp"
+    ]
+  },
   "10327": {
     "aesthetics": [
       "Enchanted Grove"
+    ]
+  },
+  "10368": {
+    "aesthetics": [
+      "Primal Camp",
+      "Haunted Manor"
     ]
   },
   "10542": {
@@ -217,10 +458,34 @@
       "Enchanted Grove"
     ]
   },
+  "10859": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "10862": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
   "10952": {
     "aesthetics": [
       "Cottage Hearth",
       "Feast Hall"
+    ]
+  },
+  "11140": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "11285": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
     ]
   },
   "11326": {
@@ -260,6 +525,12 @@
   "12143": {
     "aesthetics": [
       "Seafarer's Haven"
+    ]
+  },
+  "12145": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
     ]
   },
   "12204": {
@@ -305,10 +576,56 @@
       "Feast Hall"
     ]
   },
+  "15156": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "15157": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
   "15229": {
     "aesthetics": [
       "Arcane Sanctum",
       "Feast Hall"
+    ]
+  },
+  "15265": {
+    "aesthetics": [
+      "Tinker's Workshop"
+    ]
+  },
+  "15266": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "15283": {
+    "aesthetics": [
+      "Tinker's Workshop"
+    ]
+  },
+  "15284": {
+    "aesthetics": [
+      "Primal Camp",
+      "Haunted Manor"
+    ]
+  },
+  "15285": {
+    "aesthetics": [
+      "Primal Camp",
+      "Haunted Manor"
+    ]
+  },
+  "15293": {
+    "aesthetics": [
+      "Cottage Hearth",
+      "Wild Garden"
     ]
   },
   "15486": {
@@ -327,6 +644,11 @@
     "aesthetics": [
       "War Room",
       "Enchanted Grove"
+    ]
+  },
+  "15506": {
+    "aesthetics": [
+      "Primal Camp"
     ]
   },
   "15547": {
@@ -357,6 +679,12 @@
     "aesthetics": [
       "Arcane Sanctum",
       "Feast Hall"
+    ]
+  },
+  "15569": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
     ]
   },
   "15743": {
@@ -391,6 +719,11 @@
       "Wild Garden"
     ]
   },
+  "16093": {
+    "aesthetics": [
+      "Haunted Manor"
+    ]
+  },
   "16227": {
     "aesthetics": [
       "Cottage Hearth",
@@ -415,9 +748,21 @@
       "Feast Hall"
     ]
   },
+  "16316": {
+    "aesthetics": [
+      "Royal Court",
+      "Arcane Sanctum"
+    ]
+  },
   "16691": {
     "aesthetics": [
       "Royal Court"
+    ]
+  },
+  "16808": {
+    "aesthetics": [
+      "Royal Court",
+      "Arcane Sanctum"
     ]
   },
   "16962": {
@@ -503,14 +848,36 @@
       "Wild Garden"
     ]
   },
+  "18615": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
   "18794": {
     "aesthetics": [
       "Wild Garden"
     ]
   },
+  "18798": {
+    "aesthetics": [
+      "Primal Camp"
+    ]
+  },
   "18800": {
     "aesthetics": [
       "Void Rift"
+    ]
+  },
+  "18880": {
+    "aesthetics": [
+      "Royal Court",
+      "Enchanted Grove"
+    ]
+  },
+  "18960": {
+    "aesthetics": [
+      "Royal Court",
+      "Enchanted Grove"
     ]
   },
   "19763": {
@@ -522,6 +889,12 @@
   "19848": {
     "aesthetics": [
       "Wild Garden"
+    ]
+  },
+  "20332": {
+    "aesthetics": [
+      "Royal Court",
+      "Enchanted Grove"
     ]
   },
   "20632": {
@@ -563,136 +936,27 @@
       "Wild Garden"
     ]
   },
-  "22143": {
+  "21873": {
     "aesthetics": [
-      "Scholar's Archive",
-      "Void Rift"
+      "Primal Camp",
+      "Sacred Temple"
     ]
   },
-  "22181": {
+  "21886": {
     "aesthetics": [
-      "Scholar's Archive",
-      "Void Rift"
+      "Feast Hall",
+      "War Room"
     ]
   },
-  "22182": {
+  "21948": {
     "aesthetics": [
-      "Arcane Sanctum",
-      "Scholar's Archive"
-    ]
-  },
-  "22183": {
-    "aesthetics": [
-      "Void Rift"
-    ]
-  },
-  "22388": {
-    "aesthetics": [
-      "Scholar's Archive",
-      "Void Rift"
-    ]
-  },
-  "9265": {
-    "aesthetics": [
-      "Wild Garden"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9270": {
-    "aesthetics": [
-      "Cottage Hearth"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9271": {
-    "aesthetics": [
-      "Cottage Hearth"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9272": {
-    "aesthetics": [
-      "Cottage Hearth"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9273": {
-    "aesthetics": [
-      "Cottage Hearth"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9275": {
-    "aesthetics": [
-      "Cottage Hearth",
       "Royal Court"
-    ],
-    "cultures": [
-      "Pandaren"
     ]
   },
-  "9276": {
+  "21951": {
     "aesthetics": [
-      "Feast Hall"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9277": {
-    "aesthetics": [
-      "Feast Hall"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9278": {
-    "aesthetics": [
-      "Feast Hall"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9279": {
-    "aesthetics": [
-      "Feast Hall"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9280": {
-    "aesthetics": [
-      "Feast Hall"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "9281": {
-    "aesthetics": [
-      "Wild Garden"
-    ],
-    "cultures": [
-      "Pandaren"
-    ]
-  },
-  "15293": {
-    "aesthetics": [
-      "Cottage Hearth",
-      "Wild Garden"
+      "Royal Court",
+      "Arcane Sanctum"
     ]
   },
   "22006": {
@@ -740,6 +1004,580 @@
     ],
     "cultures": [
       "Dwarven"
+    ]
+  },
+  "22143": {
+    "aesthetics": [
+      "Scholar's Archive",
+      "Void Rift"
+    ]
+  },
+  "22145": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "22146": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "22147": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "22148": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "22181": {
+    "aesthetics": [
+      "Scholar's Archive",
+      "Void Rift"
+    ]
+  },
+  "22182": {
+    "aesthetics": [
+      "Arcane Sanctum",
+      "Scholar's Archive"
+    ]
+  },
+  "22183": {
+    "aesthetics": [
+      "Void Rift"
+    ]
+  },
+  "22388": {
+    "aesthetics": [
+      "Scholar's Archive",
+      "Void Rift"
+    ]
+  },
+  "22916": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "22917": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "22918": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "22919": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "22920": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "22921": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "22922": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "22924": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "22925": {
+    "aesthetics": [
+      "Sacred Temple",
+      "War Room"
+    ]
+  },
+  "22926": {
+    "aesthetics": [
+      "Sacred Temple"
+    ]
+  },
+  "22927": {
+    "aesthetics": [
+      "Sacred Temple"
+    ]
+  },
+  "23178": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "23179": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "23180": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "23181": {
+    "aesthetics": [
+      "Feast Hall"
+    ]
+  },
+  "23183": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "23184": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "23188": {
+    "aesthetics": [
+      "Sacred Temple"
+    ]
+  },
+  "23549": {
+    "aesthetics": [
+      "Feast Hall"
+    ]
+  },
+  "23869": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "23871": {
+    "aesthetics": [
+      "Feast Hall"
+    ]
+  },
+  "24196": {
+    "aesthetics": [
+      "Seafarer's Haven"
+    ]
+  },
+  "24512": {
+    "aesthetics": [
+      "Primal Camp",
+      "Haunted Manor"
+    ]
+  },
+  "24630": {
+    "aesthetics": [
+      "Primal Camp"
+    ]
+  },
+  "24765": {
+    "aesthetics": [
+      "Royal Court",
+      "Arcane Sanctum"
+    ]
+  },
+  "24890": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "24891": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25103": {
+    "aesthetics": [
+      "Primal Camp"
+    ]
+  },
+  "25105": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25106": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "25121": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "25122": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25128": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "25131": {
+    "aesthetics": [
+      "War Room"
+    ]
+  },
+  "25132": {
+    "aesthetics": [
+      "War Room"
+    ]
+  },
+  "25133": {
+    "aesthetics": [
+      "War Room"
+    ]
+  },
+  "25274": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25279": {
+    "aesthetics": [
+      "War Room"
+    ]
+  },
+  "25284": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25286": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25287": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25288": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25289": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25292": {
+    "aesthetics": [
+      "Sacred Temple"
+    ]
+  },
+  "25293": {
+    "aesthetics": [
+      "Sacred Temple"
+    ]
+  },
+  "25294": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "25295": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "25296": {
+    "aesthetics": [
+      "Royal Court",
+      "Arcane Sanctum"
+    ]
+  },
+  "25297": {
+    "aesthetics": [
+      "Primal Camp"
+    ]
+  },
+  "25299": {
+    "aesthetics": [
+      "Scholar's Archive"
+    ]
+  },
+  "25337": {
+    "aesthetics": [
+      "Seafarer's Haven"
+    ]
+  },
+  "25666": {
+    "aesthetics": [
+      "Royal Court"
+    ]
+  },
+  "25765": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "25895": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "25896": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "26097": {
+    "aesthetics": [
+      "War Room"
+    ]
+  },
+  "26196": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "26202": {
+    "aesthetics": [
+      "War Room"
+    ]
+  },
+  "26203": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "26205": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "26208": {
+    "aesthetics": [
+      "Royal Court",
+      "Haunted Manor"
+    ]
+  },
+  "26367": {
+    "aesthetics": [
+      "Scholar's Archive"
+    ]
+  },
+  "26377": {
+    "aesthetics": [
+      "Wild Garden"
+    ]
+  },
+  "26379": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "26380": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "26381": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "26382": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "26383": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "26384": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "26386": {
+    "aesthetics": [
+      "Seafarer's Haven"
+    ]
+  },
+  "26477": {
+    "aesthetics": [
+      "Sacred Temple",
+      "Arcane Sanctum"
+    ]
+  },
+  "26484": {
+    "aesthetics": [
+      "Scholar's Archive"
+    ]
+  },
+  "26485": {
+    "aesthetics": [
+      "Seafarer's Haven"
+    ]
+  },
+  "26491": {
+    "aesthetics": [
+      "Void Rift"
+    ]
+  },
+  "26492": {
+    "aesthetics": [
+      "Arcane Sanctum",
+      "Royal Court"
+    ]
+  },
+  "26494": {
+    "aesthetics": [
+      "Tinker's Workshop"
+    ]
+  },
+  "26496": {
+    "aesthetics": [
+      "Seafarer's Haven"
+    ]
+  },
+  "26651": {
+    "aesthetics": [
+      "Sacred Temple",
+      "Feast Hall"
+    ]
+  },
+  "26703": {
+    "aesthetics": [
+      "War Room"
+    ]
+  },
+  "26704": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "26705": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "26706": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "26707": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "26708": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "26871": {
+    "aesthetics": [
+      "Primal Camp"
+    ]
+  },
+  "26875": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "26876": {
+    "aesthetics": [
+      "War Room"
+    ]
+  },
+  "26877": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "26936": {
+    "aesthetics": [
+      "Seafarer's Haven"
+    ]
+  },
+  "26937": {
+    "aesthetics": [
+      "Seafarer's Haven"
+    ]
+  },
+  "26938": {
+    "aesthetics": [
+      "Cottage Hearth"
+    ]
+  },
+  "26939": {
+    "aesthetics": [
+      "Seafarer's Haven"
+    ]
+  },
+  "26940": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "27041": {
+    "aesthetics": [
+      "Primal Camp",
+      "Sacred Temple"
+    ]
+  },
+  "27045": {
+    "aesthetics": [
+      "Tinker's Workshop",
+      "Royal Court",
+      "Cottage Hearth"
+    ]
+  },
+  "27046": {
+    "aesthetics": [
+      "Tinker's Workshop"
+    ]
+  },
+  "27973": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
     ]
   }
 }
