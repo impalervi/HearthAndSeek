@@ -492,7 +492,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Potted violet bellflowers — decorative garden flora"
+      "notes": "Potted violet bellflowers \u2014 decorative garden flora"
     },
     {
       "decorID": 584,
@@ -502,7 +502,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Potted violet bellflowers — decorative garden flora"
+      "notes": "Potted violet bellflowers \u2014 decorative garden flora"
     },
     {
       "decorID": 586,
@@ -512,7 +512,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Potted violet bellflowers — decorative garden flora"
+      "notes": "Potted violet bellflowers \u2014 decorative garden flora"
     },
     {
       "decorID": 673,
@@ -5507,7 +5507,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Plain arched wooden bench — rustic"
+      "notes": "Plain arched wooden bench \u2014 rustic"
     },
     {
       "decorID": 2510,
@@ -5688,7 +5688,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Farm water trough — pastoral/farmhouse"
+      "notes": "Farm water trough \u2014 pastoral/farmhouse"
     },
     {
       "decorID": 2537,
@@ -5698,7 +5698,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Hay-filled feeding trough — farm"
+      "notes": "Hay-filled feeding trough \u2014 farm"
     },
     {
       "decorID": 2538,
@@ -5708,7 +5708,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Simple carved stone bench — rustic"
+      "notes": "Simple carved stone bench \u2014 rustic"
     },
     {
       "decorID": 2540,
@@ -5718,7 +5718,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Standing fire brazier — frontier/camp lighting"
+      "notes": "Standing fire brazier \u2014 frontier/camp lighting"
     },
     {
       "decorID": 2541,
@@ -5728,7 +5728,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Town street lamp — frontier town infrastructure"
+      "notes": "Town street lamp \u2014 frontier town infrastructure"
     },
     {
       "decorID": 2542,
@@ -5748,7 +5748,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Wooden feeding trough — farm"
+      "notes": "Wooden feeding trough \u2014 farm"
     },
     {
       "decorID": 2545,
@@ -5818,7 +5818,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Small covered wooden table — rustic"
+      "notes": "Small covered wooden table \u2014 rustic"
     },
     {
       "decorID": 2579,
@@ -5828,7 +5828,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Small wooden table — rustic"
+      "notes": "Small wooden table \u2014 rustic"
     },
     {
       "decorID": 2588,
@@ -6708,6 +6708,16 @@
       "notes": "Mounted dragon skull trophy on wooden plaque, hunting lodge decor"
     },
     {
+      "decorID": 4157,
+      "name": "Traditional Brewfest Stein",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
       "decorID": 4159,
       "name": "Draconic Stone Table",
       "aesthetics": [
@@ -7039,6 +7049,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Rough fabric tent, simple frontier/outpost construction"
+    },
+    {
+      "decorID": 4426,
+      "name": "Stack of Kafa Mugs",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
     },
     {
       "decorID": 4427,
@@ -8183,7 +8203,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Runed stone placard/marker — rustic stonework"
+      "notes": "Runed stone placard/marker \u2014 rustic stonework"
     },
     {
       "decorID": 5877,
@@ -8466,7 +8486,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Gravestone — cemetery/macabre"
+      "notes": "Gravestone \u2014 cemetery/macabre"
     },
     {
       "decorID": 7583,
@@ -8476,7 +8496,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Gravestone — cemetery/macabre"
+      "notes": "Gravestone \u2014 cemetery/macabre"
     },
     {
       "decorID": 7584,
@@ -8486,7 +8506,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Gravestone — cemetery/macabre"
+      "notes": "Gravestone \u2014 cemetery/macabre"
     },
     {
       "decorID": 7585,
@@ -8496,7 +8516,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Gravestone — cemetery/macabre"
+      "notes": "Gravestone \u2014 cemetery/macabre"
     },
     {
       "decorID": 7606,
@@ -8669,7 +8689,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Tusked leather wall tapestry — tribal/orcish"
+      "notes": "Tusked leather wall tapestry \u2014 tribal/orcish"
     },
     {
       "decorID": 7689,
@@ -8679,7 +8699,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Banner pelt — tribal/orcish"
+      "notes": "Banner pelt \u2014 tribal/orcish"
     },
     {
       "decorID": 7690,
@@ -9073,7 +9093,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Painted wood scraps — rustic debris"
+      "notes": "Painted wood scraps \u2014 rustic debris"
     },
     {
       "decorID": 7872,
@@ -9083,7 +9103,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Painted wood scrap pile — rustic debris"
+      "notes": "Painted wood scrap pile \u2014 rustic debris"
     },
     {
       "decorID": 7873,
@@ -9661,7 +9681,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Wooden fence — rustic"
+      "notes": "Wooden fence \u2014 rustic"
     },
     {
       "decorID": 8977,
@@ -9671,7 +9691,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Long wooden fence — rustic"
+      "notes": "Long wooden fence \u2014 rustic"
     },
     {
       "decorID": 8978,
@@ -9725,7 +9745,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Covered wooden desk — rustic"
+      "notes": "Covered wooden desk \u2014 rustic"
     },
     {
       "decorID": 8986,
@@ -9735,7 +9755,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Sturdy wooden desk — rustic"
+      "notes": "Sturdy wooden desk \u2014 rustic"
     },
     {
       "decorID": 8987,
@@ -10015,7 +10035,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Old wooden fence — rustic"
+      "notes": "Old wooden fence \u2014 rustic"
     },
     {
       "decorID": 9058,
@@ -10025,7 +10045,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Old wooden fence — rustic"
+      "notes": "Old wooden fence \u2014 rustic"
     },
     {
       "decorID": 9059,
@@ -10055,7 +10075,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Broken wooden fence — rustic"
+      "notes": "Broken wooden fence \u2014 rustic"
     },
     {
       "decorID": 9063,
@@ -10065,7 +10085,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Old broken wooden fence — rustic"
+      "notes": "Old broken wooden fence \u2014 rustic"
     },
     {
       "decorID": 9064,
@@ -10651,6 +10671,16 @@
       "notes": "Stone/metal candelabra from Gundargaz, Earthen lighting"
     },
     {
+      "decorID": 9290,
+      "name": "Revered Deepstone Table",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
       "decorID": 9419,
       "name": "Thalassian Chest",
       "aesthetics": [
@@ -11114,7 +11144,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Smith's hammer — frontier crafting tool decor"
+      "notes": "Smith's hammer \u2014 frontier crafting tool decor"
     },
     {
       "decorID": 10335,
@@ -11124,7 +11154,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Miner's pickaxe — frontier tool decor"
+      "notes": "Miner's pickaxe \u2014 frontier tool decor"
     },
     {
       "decorID": 10336,
@@ -11134,7 +11164,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Woodworker's hand saw — frontier tool decor"
+      "notes": "Woodworker's hand saw \u2014 frontier tool decor"
     },
     {
       "decorID": 10337,
@@ -11144,7 +11174,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Crafter's chisel — frontier tool decor"
+      "notes": "Crafter's chisel \u2014 frontier tool decor"
     },
     {
       "decorID": 10338,
@@ -11154,7 +11184,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Peon's shovel — frontier tool decor"
+      "notes": "Peon's shovel \u2014 frontier tool decor"
     },
     {
       "decorID": 10339,
@@ -11346,7 +11376,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Logger's axe — frontier tool decor"
+      "notes": "Logger's axe \u2014 frontier tool decor"
     },
     {
       "decorID": 10537,
@@ -11478,7 +11508,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Iron chandelier — rustic interior lighting"
+      "notes": "Iron chandelier \u2014 rustic interior lighting"
     },
     {
       "decorID": 10891,
@@ -11488,7 +11518,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Low-hanging iron chandelier — rustic lighting"
+      "notes": "Low-hanging iron chandelier \u2014 rustic lighting"
     },
     {
       "decorID": 10892,
@@ -11508,7 +11538,15 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Canoe — coastal/nautical"
+      "notes": "Canoe \u2014 coastal/nautical"
+    },
+    {
+      "decorID": 10896,
+      "name": "Purified Ancient Urn",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
     },
     {
       "decorID": 10913,
@@ -11619,7 +11657,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Standing tusk — tribal trophy"
+      "notes": "Standing tusk \u2014 tribal trophy"
     },
     {
       "decorID": 11130,
@@ -13492,7 +13530,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Fisher's rack — fishing/coastal"
+      "notes": "Fisher's rack \u2014 fishing/coastal"
     },
     {
       "decorID": 11944,
@@ -13544,7 +13582,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Fisher's rack — fishing/coastal"
+      "notes": "Fisher's rack \u2014 fishing/coastal"
     },
     {
       "decorID": 11952,
@@ -13631,7 +13669,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Reinforced wooden barrel — rustic storage"
+      "notes": "Reinforced wooden barrel \u2014 rustic storage"
     },
     {
       "decorID": 12170,
@@ -13641,7 +13679,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Empty wooden barrel — rustic storage"
+      "notes": "Empty wooden barrel \u2014 rustic storage"
     },
     {
       "decorID": 12171,
@@ -13686,7 +13724,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Refined wooden bed — rustic"
+      "notes": "Refined wooden bed \u2014 rustic"
     },
     {
       "decorID": 12189,
@@ -13716,7 +13754,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "River paddle — nautical"
+      "notes": "River paddle \u2014 nautical"
     },
     {
       "decorID": 12193,
@@ -13726,7 +13764,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Tusk-adorned stitched rug — tribal"
+      "notes": "Tusk-adorned stitched rug \u2014 tribal"
     },
     {
       "decorID": 12194,
@@ -13736,7 +13774,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Small stitched rug — homespun"
+      "notes": "Small stitched rug \u2014 homespun"
     },
     {
       "decorID": 12195,
@@ -13939,7 +13977,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Padded wooden bench — rustic"
+      "notes": "Padded wooden bench \u2014 rustic"
     },
     {
       "decorID": 12215,
@@ -13949,7 +13987,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Sturdy wooden crate — rustic storage"
+      "notes": "Sturdy wooden crate \u2014 rustic storage"
     },
     {
       "decorID": 12217,
@@ -14192,7 +14230,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Rolled leathers — tribal/frontier"
+      "notes": "Rolled leathers \u2014 tribal/frontier"
     },
     {
       "decorID": 12454,
@@ -14202,7 +14240,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Hanging ropes — camp decor"
+      "notes": "Hanging ropes \u2014 camp decor"
     },
     {
       "decorID": 12455,
@@ -14212,7 +14250,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Knotted hanging ropes — camp decor"
+      "notes": "Knotted hanging ropes \u2014 camp decor"
     },
     {
       "decorID": 12456,
@@ -14222,7 +14260,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Tusked hanging ropes — tribal camp decor"
+      "notes": "Tusked hanging ropes \u2014 tribal camp decor"
     },
     {
       "decorID": 12457,
@@ -14232,7 +14270,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Plain hanging ropes — camp decor"
+      "notes": "Plain hanging ropes \u2014 camp decor"
     },
     {
       "decorID": 12458,
@@ -14242,7 +14280,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Adorned hanging ropes — tribal camp decor"
+      "notes": "Adorned hanging ropes \u2014 tribal camp decor"
     },
     {
       "decorID": 12459,
@@ -14252,7 +14290,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Lightly adorned hanging ropes — camp decor"
+      "notes": "Lightly adorned hanging ropes \u2014 camp decor"
     },
     {
       "decorID": 14204,
@@ -14284,7 +14322,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Farmer's hay pile — pastoral"
+      "notes": "Farmer's hay pile \u2014 pastoral"
     },
     {
       "decorID": 14347,
@@ -14294,7 +14332,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Farmer's hay pile — pastoral"
+      "notes": "Farmer's hay pile \u2014 pastoral"
     },
     {
       "decorID": 14348,
@@ -14304,7 +14342,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Farmer's hay pile — pastoral"
+      "notes": "Farmer's hay pile \u2014 pastoral"
     },
     {
       "decorID": 14350,
@@ -15230,7 +15268,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Carved wooden chair — rustic"
+      "notes": "Carved wooden chair \u2014 rustic"
     },
     {
       "decorID": 14808,
@@ -15295,7 +15333,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Coiled rope — nautical"
+      "notes": "Coiled rope \u2014 nautical"
     },
     {
       "decorID": 14818,
@@ -15305,7 +15343,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Fishing net — coastal/nautical"
+      "notes": "Fishing net \u2014 coastal/nautical"
     },
     {
       "decorID": 14820,
@@ -15908,7 +15946,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Roofer's shingle — building material"
+      "notes": "Roofer's shingle \u2014 building material"
     },
     {
       "decorID": 15262,
@@ -15918,7 +15956,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Roofer's shingle pile — building material"
+      "notes": "Roofer's shingle pile \u2014 building material"
     },
     {
       "decorID": 15263,
@@ -15928,7 +15966,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Clump of hay — pastoral"
+      "notes": "Clump of hay \u2014 pastoral"
     },
     {
       "decorID": 15264,
@@ -15938,7 +15976,27 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Wooden construction crane — frontier construction"
+      "notes": "Wooden construction crane \u2014 frontier construction"
+    },
+    {
+      "decorID": 15286,
+      "name": "Purified Folk Mirror",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 15290,
+      "name": "Cherished Pet's Rug",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
     },
     {
       "decorID": 15399,
@@ -16675,7 +16733,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Ornate elegant elven bathtub — opulent"
+      "notes": "Ornate elegant elven bathtub \u2014 opulent"
     },
     {
       "decorID": 15599,
@@ -16685,7 +16743,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Ornate elegant elven bathtub — opulent"
+      "notes": "Ornate elegant elven bathtub \u2014 opulent"
     },
     {
       "decorID": 15605,
@@ -17520,7 +17578,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Elegant elven storage table — opulent"
+      "notes": "Elegant elven storage table \u2014 opulent"
     },
     {
       "decorID": 17359,
@@ -17530,7 +17588,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Elegant elven washbasin — opulent"
+      "notes": "Elegant elven washbasin \u2014 opulent"
     },
     {
       "decorID": 17439,
@@ -17909,7 +17967,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Orcish fire-bowl chandelier — camp lighting"
+      "notes": "Orcish fire-bowl chandelier \u2014 camp lighting"
     },
     {
       "decorID": 17610,
@@ -17919,7 +17977,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Orcish fire-bowl chandelier — camp lighting"
+      "notes": "Orcish fire-bowl chandelier \u2014 camp lighting"
     },
     {
       "decorID": 17611,
@@ -17929,7 +17987,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Orcish fire-bowl chandelier — camp lighting"
+      "notes": "Orcish fire-bowl chandelier \u2014 camp lighting"
     },
     {
       "decorID": 17628,
@@ -17966,6 +18024,26 @@
       "notes": "Golden victory trophy with Voidspire theme"
     },
     {
+      "decorID": 17799,
+      "name": "Soulcoiler Canopy",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 17800,
+      "name": "Flat Snakeskin Canopy",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
       "decorID": 17862,
       "name": "Short Hanging Tavern Lantern",
       "aesthetics": [
@@ -17973,7 +18051,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Tavern lantern — pub/tavern"
+      "notes": "Tavern lantern \u2014 pub/tavern"
     },
     {
       "decorID": 17863,
@@ -18101,7 +18179,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Tavern lantern — pub/tavern"
+      "notes": "Tavern lantern \u2014 pub/tavern"
     },
     {
       "decorID": 17880,
@@ -18111,7 +18189,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Tavern lantern — pub/tavern"
+      "notes": "Tavern lantern \u2014 pub/tavern"
     },
     {
       "decorID": 17886,
@@ -18215,7 +18293,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Ornate elven stove — kitchen + opulent elven"
+      "notes": "Ornate elven stove \u2014 kitchen + opulent elven"
     },
     {
       "decorID": 18617,
@@ -18236,7 +18314,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Campfire grill — camp cooking"
+      "notes": "Campfire grill \u2014 camp cooking"
     },
     {
       "decorID": 18619,
@@ -18246,7 +18324,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Hay bale — pastoral"
+      "notes": "Hay bale \u2014 pastoral"
     },
     {
       "decorID": 18620,
@@ -18256,7 +18334,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Iron candlelight lantern — rustic lighting"
+      "notes": "Iron candlelight lantern \u2014 rustic lighting"
     },
     {
       "decorID": 18793,
@@ -18266,7 +18344,17 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Elegant elven water well — opulent"
+      "notes": "Elegant elven water well \u2014 opulent"
+    },
+    {
+      "decorID": 18796,
+      "name": "Purified Folk Candle",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
     },
     {
       "decorID": 18802,
@@ -18277,7 +18365,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Lightforged golden fence — holy/gilded"
+      "notes": "Lightforged golden fence \u2014 holy/gilded"
     },
     {
       "decorID": 18897,
@@ -18290,6 +18378,26 @@
       "notes": "Ceremonial heraldic banner"
     },
     {
+      "decorID": 18900,
+      "name": "Ula'tek Ritual Monolith",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 18901,
+      "name": "Venom Scholar's Focus",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
       "decorID": 19159,
       "name": "Loose Wisps of Hay",
       "aesthetics": [
@@ -18297,7 +18405,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Wisps of hay — pastoral"
+      "notes": "Wisps of hay \u2014 pastoral"
     },
     {
       "decorID": 19197,
@@ -18331,7 +18439,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Wisps of hay — pastoral"
+      "notes": "Wisps of hay \u2014 pastoral"
     },
     {
       "decorID": 19216,
@@ -18341,7 +18449,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Wisps of hay — pastoral"
+      "notes": "Wisps of hay \u2014 pastoral"
     },
     {
       "decorID": 19217,
@@ -18351,7 +18459,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Wisps of hay — pastoral"
+      "notes": "Wisps of hay \u2014 pastoral"
     },
     {
       "decorID": 19218,
@@ -18371,7 +18479,7 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Mounted tavern wall lantern — pub"
+      "notes": "Mounted tavern wall lantern \u2014 pub"
     },
     {
       "decorID": 19229,
@@ -18430,6 +18538,108 @@
       "notes": "Tavern weapon-check rack/bar fixture"
     },
     {
+      "decorID": 21102,
+      "name": "Serpent-Caller Spike",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21324,
+      "name": "Stitched Blisterfang Bag",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21325,
+      "name": "Fanged Scaleskin Pouch",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21615,
+      "name": "Venomjade Necklace",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21616,
+      "name": "Feathered Ula'tek Talisman",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21617,
+      "name": "Opened Serpentine Reliquary",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21653,
+      "name": "Clutch of Ula'tek",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21720,
+      "name": "Egg of Ula'tek",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21725,
+      "name": "Destroyed Clutch of Ula'tek",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21832,
+      "name": "Venomous Tendril",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21833,
+      "name": "Oozing Vilescar Barricade",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
       "decorID": 21857,
       "name": "Tome of Kings",
       "aesthetics": [
@@ -18440,6 +18650,26 @@
       "notes": "Large tome/book"
     },
     {
+      "decorID": 21947,
+      "name": "Orchestrion of Echoing Atonement",
+      "aesthetics": [
+        "Void Rift"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21949,
+      "name": "Seaside Firefly Jar",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
       "decorID": 21950,
       "name": "Square Woolen Rug",
       "aesthetics": [
@@ -18447,7 +18677,225 @@
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Woolen rug — homespun"
+      "notes": "Woolen rug \u2014 homespun"
+    },
+    {
+      "decorID": 21952,
+      "name": "Venomous Pyre",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21953,
+      "name": "Venombound Ropes",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 22144,
+      "name": "Seaside Tiki Frondtree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 22397,
+      "name": "Seaside Tiki Market Stand",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 22398,
+      "name": "Seaside Charcoal Grill",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 22775,
+      "name": "Condensed Anima Orb",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 22895,
+      "name": "Seaside Cushioned Chair",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23175,
+      "name": "Seaside Lounge Chair",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23176,
+      "name": "Maruukai Barricade",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23177,
+      "name": "Wide Maruukai Barricade",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23182,
+      "name": "Bakar's Napping Rug",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23185,
+      "name": "Maruukai Chef's Stove",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23186,
+      "name": "Tapered Maruukai Barricade",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23548,
+      "name": "Bakar's Favorite Ball",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23550,
+      "name": "Bakar's Snack",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23551,
+      "name": "Bakar's Dinner",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23553,
+      "name": "Small Wooden Floor Tile",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23554,
+      "name": "Large Wooden Floor Tile",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23555,
+      "name": "Small Triangular Wooden Tile",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23556,
+      "name": "Large Triangular Wooden Tile",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23557,
+      "name": "Tall Round Wooden Column",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23558,
+      "name": "Short Round Wooden Column",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23559,
+      "name": "Short Square Wooden Column",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23560,
+      "name": "Tall Square Wooden Column",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
     },
     {
       "decorID": 23706,
@@ -18457,7 +18905,119 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Glowing orb of Azeroth — magical artifact"
+      "notes": "Glowing orb of Azeroth \u2014 magical artifact"
+    },
+    {
+      "decorID": 23707,
+      "name": "Small Wooden Wall Tile",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23708,
+      "name": "Large Wooden Wall Tile",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23709,
+      "name": "Wide Wooden Staircase",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23710,
+      "name": "Spiral Wooden Stairs",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23868,
+      "name": "Seaside Hanging Lantern",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23870,
+      "name": "Seaside Painted Surfboard",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23873,
+      "name": "Sealed Serpentine Reliquary",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23874,
+      "name": "Wrapped Scaleskin Urn",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23875,
+      "name": "Cracked Vilescar Urn",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23876,
+      "name": "Charmed Blisterfang Urn",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23881,
+      "name": "Soulcoiler Sconce",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23883,
+      "name": "Seaside Waterfall Basin",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
     },
     {
       "decorID": 24193,
@@ -18467,7 +19027,7 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Framed Horde faction emblem — martial pride"
+      "notes": "Framed Horde faction emblem \u2014 martial pride"
     },
     {
       "decorID": 24194,
@@ -18477,7 +19037,99 @@
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Framed Alliance faction emblem — martial pride"
+      "notes": "Framed Alliance faction emblem \u2014 martial pride"
+    },
+    {
+      "decorID": 24519,
+      "name": "Soulcoiler Jaw",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 24753,
+      "name": "Seaside Tiki Gazebo",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 24755,
+      "name": "Seaside Fire Pit",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 24889,
+      "name": "Zul'Aman Swamp Palm Sprout",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25101,
+      "name": "Westfall Pet Cage",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25102,
+      "name": "Crossroads Pet Cage",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25137,
+      "name": "Venomous Thread",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25138,
+      "name": "Venomous Globule",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25139,
+      "name": "Venomous Defender's Barricade",
+      "aesthetics": [
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25300,
+      "name": "Blue Tortollan Signpost",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
     },
     {
       "decorID": 25307,
@@ -18488,6 +19140,24 @@
       "confidence": "medium",
       "unclear": false,
       "notes": "Blood elf arcane simulacrum device"
+    },
+    {
+      "decorID": 25336,
+      "name": "Yellowed Kelp Pile",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25546,
+      "name": "Pepe",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
     },
     {
       "decorID": 25564,
@@ -18543,6 +19213,535 @@
       "confidence": "medium",
       "unclear": false,
       "notes": "Lightforged control console"
+    },
+    {
+      "decorID": 25672,
+      "name": "Brewfest Fence",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25673,
+      "name": "Brewfest Fencepost",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25674,
+      "name": "Hanging Brewfest Wreath",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25675,
+      "name": "Brewfest Crate",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25812,
+      "name": "Pillar of the Coiled Isle",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25813,
+      "name": "Venom-Fanged Font",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25936,
+      "name": "Perch of the Dawnfire Phoenix",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26197,
+      "name": "Hanging Yellowed Kelp",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26198,
+      "name": "Hatchery of Hissing Eggs",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26201,
+      "name": "Kobold's Hanging Kandles",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26204,
+      "name": "Corrosive Cache",
+      "aesthetics": [
+        "Void Rift"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26363,
+      "name": "Mounted Moby",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26364,
+      "name": "Tortollan Traveler's Tincture",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26365,
+      "name": "Compact Cookfire",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26366,
+      "name": "Tortollan Slingsack",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26370,
+      "name": "Empty Tortollan Display Rack",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26371,
+      "name": "Sea Glass Bauble",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26372,
+      "name": "Aetherlume Field Lamp",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26373,
+      "name": "Tortollan Traveler's Chest",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26374,
+      "name": "Lost Explorers' Mailbox",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26375,
+      "name": "Pungent Atal'Utek Shroom",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26376,
+      "name": "Atal'Utek Ivy",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26378,
+      "name": "Stretched Snakeskin Rack",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26387,
+      "name": "Sea Glass Lamp Post",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26389,
+      "name": "Apothecary's Tortollan Display Rack",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26391,
+      "name": "Ersatz Venom Splatter",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26478,
+      "name": "Ancient Memories of the Sea",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26481,
+      "name": "Tortollan Scholar Satchel",
+      "aesthetics": [
+        "Scholar's Archive"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26482,
+      "name": "Sealeather Sack",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26483,
+      "name": "Collector's Tortollan Display Rack",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26487,
+      "name": "Clumped Asteroidea",
+      "aesthetics": [
+        "Void Rift"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26488,
+      "name": "Opalescent Amani Peridot",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26489,
+      "name": "Piercing Amani Lapis",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26490,
+      "name": "Roaring Amani Garnet",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26495,
+      "name": "Twilight's Blade Bedroll",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26564,
+      "name": "Mason's Tortollan Display Rack",
+      "aesthetics": [
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26613,
+      "name": "Warrens Candlecooker",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26614,
+      "name": "Kobold Dig-Thing",
+      "aesthetics": [
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26617,
+      "name": "Highlighting High Light",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26618,
+      "name": "Small Warrens Candle",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26619,
+      "name": "Kobold Sit-Thing",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26621,
+      "name": "Medium Warrens Candle",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26785,
+      "name": "Large Warrens Candle",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26786,
+      "name": "Large Threedium Warrens Candle",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26787,
+      "name": "Candle Cage",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26788,
+      "name": "Bold Kobold Kabin",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26789,
+      "name": "Hot Kobold Treasure",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26878,
+      "name": "Tuskarr Fire Pit",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26879,
+      "name": "Tuskarr Hanging Grill",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 27042,
+      "name": "\"The Hunger Awakens\" Mural",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 27043,
+      "name": "\"Rage of the Shackled\" Mural",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 27044,
+      "name": "Beguiling Memories of the Sea",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 27167,
+      "name": "Color-Curious Candle",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "12.1 visual classification"
     }
-  ]
+  ],
+  "metadata": {
+    "total_items": 1900
+  }
 }
