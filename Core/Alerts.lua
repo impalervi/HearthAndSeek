@@ -40,6 +40,7 @@ Alerts.MAX_NAME_LEN = 24   -- fits the manager row's name column
 -- Public-facing failure reasons returned by Create / Rename.
 Alerts.ERR_EMPTY     = "empty"     -- name is "" after trim
 Alerts.ERR_RESERVED  = "reserved"  -- starts with "_"
+Alerts.ERR_BAD_CHAR  = "bad_char"  -- contains "|" (would corrupt chat markup)
 Alerts.ERR_TOO_LONG  = "too_long"
 Alerts.ERR_DUPLICATE = "duplicate"
 Alerts.ERR_AT_CAP    = "at_cap"
@@ -61,6 +62,7 @@ local function validateName(name, existingName)
     name = trim(name)
     if name == "" then return Alerts.ERR_EMPTY end
     if name:sub(1, 1) == "_" then return Alerts.ERR_RESERVED end
+    if name:find("|", 1, true) then return Alerts.ERR_BAD_CHAR end
     if #name > Alerts.MAX_NAME_LEN then return Alerts.ERR_TOO_LONG end
     local db = Alerts._db
     if db and db[name] and name ~= existingName then

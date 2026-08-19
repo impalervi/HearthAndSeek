@@ -148,6 +148,39 @@ function AlertsEngine.ResolvePlayerZone(playerMapID, zoneIndex, opts)
 end
 
 -------------------------------------------------------------------------------
+-- Chat "[View]" hyperlink for zone-alert notifications.
+--
+-- BuildAlertViewLink(mapID, alertName) -> "|Haddon:HearthAndSeekAlert:...|h..."
+-- ParseAlertViewLink(link)             -> mapID, alertName | nil
+--
+-- Payload shape: "addon:HearthAndSeekAlert:<mapID>:<encodedName>". The alert
+-- name is percent-encoded (every non-alphanumeric byte) so user-typed names
+-- (spaces, punctuation, colons) stay within the safe hyperlink charset.
+-- Clicks are dispatched via a SetItemRef posthook in Modules/AlertsNotifier.
+-------------------------------------------------------------------------------
+local LINK_PREFIX = "addon:HearthAndSeekAlert:"
+
+function AlertsEngine.BuildAlertViewLink(mapID, alertName)
+    if type(mapID) ~= "number" or type(alertName) ~= "string" then return nil end
+    local encoded = alertName:gsub("[^%w]", function(c)
+        return string.format("%%%02X", c:byte())
+    end)
+    -- 71d5ff = Blizzard's standard spell-link blue (same as HDG's [View]):
+    -- addon: links get no automatic color, so we embed the familiar one.
+    return string.format("|H%s%d:%s|h|cff71d5ff[View]|r|h", LINK_PREFIX, mapID, encoded)
+end
+
+function AlertsEngine.ParseAlertViewLink(link)
+    if type(link) ~= "string" then return nil end
+    local mapID, encoded = link:match("^addon:HearthAndSeekAlert:(%d+):(.*)$")
+    if not mapID then return nil end
+    local name = encoded:gsub("%%(%x%x)", function(h)
+        return string.char(tonumber(h, 16))
+    end)
+    return tonumber(mapID), name
+end
+
+-------------------------------------------------------------------------------
 -- CountUncollectedInZone(items, zoneIds, alertFilters, deps) -> uncollected, total
 --
 -- For every decorID obtainable in the zone, evaluate the alert's filter combo
