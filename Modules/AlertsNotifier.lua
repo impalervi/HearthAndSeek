@@ -107,7 +107,7 @@ local function notify(name, count, zoneName, zoneMap)
     local link = NS.AlertsEngine and NS.AlertsEngine.BuildAlertViewLink
         and NS.AlertsEngine.BuildAlertViewLink(zoneMap, name)
     NS.Utils.PrintMessage(string.format(
-        "|cffffd200%s|r - %d uncollected %s in |cff40c8c8%s|r.%s",
+        "|cff00ccff%s|r - %d uncollected %s in |cff40c8c8%s|r.%s",
         name, count, noun, zoneName, link and (" " .. link) or ""))
 end
 
@@ -213,7 +213,7 @@ hooksecurefunc("SetItemRef", function(link)
     if not (NS.Alerts and NS.Alerts.Exists and NS.Alerts.Exists(alertName)) then
         if NS.Utils and NS.Utils.PrintMessage then
             NS.Utils.PrintMessage(string.format(
-                "Alert |cffffd200%s|r no longer exists.", tostring(alertName)))
+                "Alert |cff00ccff%s|r no longer exists.", tostring(alertName)))
         end
         return
     end
