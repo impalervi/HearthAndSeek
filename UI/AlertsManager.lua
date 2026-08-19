@@ -122,6 +122,8 @@ local function failureMessage(reason)
         return "Name can't be empty."
     elseif reason == A.ERR_RESERVED then
         return "Names can't start with '_'."
+    elseif reason == A.ERR_BAD_CHAR then
+        return "Names can't contain '|'."
     elseif reason == A.ERR_TOO_LONG then
         return "Name is too long (max " .. A.MAX_NAME_LEN .. ")."
     elseif reason == A.ERR_DUPLICATE then

@@ -77,11 +77,11 @@ end
 --   set, zoneName  when the zone resolves (set may be empty for a known-but-empty
 --                  zone — e.g. a city the catalog treats as its own zone)
 --   nil            when the zone can't be resolved (not in the world, an instance…)
-function AlertsNotifier.GetCurrentZoneItemSet()
+-- Same, for an explicit zone mapID (used by the chat "[View]" link, whose
+-- notification may be clicked long after the player has moved on).
+function AlertsNotifier.GetZoneItemSet(zoneMap)
     local index = ensureIndex()
-    if not index then return nil end
-    local zoneMap = currentZoneMapID(index)
-    if not zoneMap then return nil end
+    if not index or type(zoneMap) ~= "number" then return nil end
     local set = {}
     local list = index[zoneMap]
     if list then
@@ -91,12 +91,24 @@ function AlertsNotifier.GetCurrentZoneItemSet()
     return set, (info and info.name) or nil
 end
 
-local function notify(name, count, zoneName)
+function AlertsNotifier.GetCurrentZoneItemSet()
+    local index = ensureIndex()
+    if not index then return nil end
+    local zoneMap = currentZoneMapID(index)
+    if not zoneMap then return nil end
+    return AlertsNotifier.GetZoneItemSet(zoneMap)
+end
+
+local function notify(name, count, zoneName, zoneMap)
     if not (NS.Utils and NS.Utils.PrintMessage) then return end
     local noun = (count == 1) and "item" or "items"
+    -- Trailing "[View]" hyperlink opens the catalog pre-filtered to this
+    -- alert + zone (see the SetItemRef posthook below).
+    local link = NS.AlertsEngine and NS.AlertsEngine.BuildAlertViewLink
+        and NS.AlertsEngine.BuildAlertViewLink(zoneMap, name)
     NS.Utils.PrintMessage(string.format(
-        "|cffffd200%s|r - %d uncollected %s in |cff40c8c8%s|r.",
-        name, count, noun, zoneName))
+        "|cffffd200%s|r - %d uncollected %s in |cff40c8c8%s|r.%s",
+        name, count, noun, zoneName, link and (" " .. link) or ""))
 end
 
 -------------------------------------------------------------------------------
@@ -156,7 +168,7 @@ local function runCheck()
             local filters = NS.Alerts.GetFilters(name)
             local uncollected = NS.AlertsEngine.CountUncollectedInZone(items, zoneIds, filters, deps)
             if uncollected and uncollected > 0 then
-                notify(name, uncollected, zoneName)
+                notify(name, uncollected, zoneName, zoneMap)
             end
         end
     end
@@ -186,3 +198,39 @@ frame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 frame:RegisterEvent("ZONE_CHANGED")
 frame:RegisterEvent("ZONE_CHANGED_INDOORS")
 frame:SetScript("OnEvent", schedule)
+
+-------------------------------------------------------------------------------
+-- Chat-link click: "[View]" on an alert notification opens the catalog with
+-- that alert's filters + the notified zone's item set applied — the same view
+-- the chat count was computed from. hooksecurefunc posthook is taint-safe;
+-- unknown "addon:" links are no-ops for Blizzard, so this only ADDs behavior.
+-------------------------------------------------------------------------------
+hooksecurefunc("SetItemRef", function(link)
+    if not (NS.AlertsEngine and NS.AlertsEngine.ParseAlertViewLink) then return end
+    local mapID, alertName = NS.AlertsEngine.ParseAlertViewLink(link)
+    if not mapID then return end
+
+    if not (NS.Alerts and NS.Alerts.Exists and NS.Alerts.Exists(alertName)) then
+        if NS.Utils and NS.Utils.PrintMessage then
+            NS.Utils.PrintMessage(string.format(
+                "Alert |cffffd200%s|r no longer exists.", tostring(alertName)))
+        end
+        return
+    end
+
+    local filters = NS.Alerts.GetFilters(alertName)
+    local set, zoneLabel = AlertsNotifier.GetZoneItemSet(mapID)
+
+    -- Ensure the catalog is open with the grid visible (close any manager
+    -- overlay), then load the alert + zone restriction as the active filters
+    -- (shown as normal Active Filters pills).
+    local cf = _G["HearthAndSeekCatalogFrame"]
+    if cf and not cf:IsShown() and NS.UI and NS.UI.ToggleCatalog then
+        NS.UI.ToggleCatalog()
+    end
+    if NS.UI and NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
+    if NS.UI and NS.UI.CloseCollectionsManager then NS.UI.CloseCollectionsManager() end
+    if NS.UI and NS.UI.ApplyAlertFilterSet then
+        NS.UI.ApplyAlertFilterSet(filters, alertName, set or {}, zoneLabel)
+    end
+end)

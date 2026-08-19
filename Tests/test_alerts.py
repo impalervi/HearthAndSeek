@@ -98,6 +98,11 @@ class TestValidation:
         ok, why = env.reason(env.A.Create("x" * (int(env.A.MAX_NAME_LEN) + 1)))
         assert ok is False and why == env.A.ERR_TOO_LONG
 
+    def test_pipe_rejected(self, env):
+        # "|" would corrupt chat markup in notifications (color codes/links).
+        ok, why = env.reason(env.A.Create("My|cffff0000Alert"))
+        assert ok is False and why == env.A.ERR_BAD_CHAR
+
     def test_trims_name(self, env):
         env.A.Create("  Spaced  ")
         assert env.A.Exists("Spaced") is True

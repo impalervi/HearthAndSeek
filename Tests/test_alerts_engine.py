@@ -127,6 +127,31 @@ class TestBuildZoneIndex:
         n = env.AE.BuildZoneIndex(items, env.L("{}"))
         assert env.index_keys(n) == [2351, 2352]  # neutral sees both
 
+    def test_view_link_roundtrip_plain(self, env):
+        link = env.AE.BuildAlertViewLink(613, "MyAlert")
+        assert "|Haddon:HearthAndSeekAlert:613:MyAlert|h" in link
+        assert "[View]" in link
+        payload = link.split("|h")[0][2:]  # strip leading |H
+        m, n = env.AE.ParseAlertViewLink(payload)
+        assert m == 613 and n == "MyAlert"
+
+    def test_view_link_roundtrip_special_chars(self, env):
+        # Spaces, punctuation, and colons in user-typed names must survive.
+        for name in ("My First Alert", "a:b:c", "Ula'tek stuff!", "50% off"):
+            link = env.AE.BuildAlertViewLink(2606, name)
+            payload = link.split("|h")[0][2:]
+            m, n = env.AE.ParseAlertViewLink(payload)
+            assert m == 2606 and n == name, name
+
+    def test_view_link_parse_rejects_foreign_links(self, env):
+        for bad in ("item:12345", "addon:HDGZone", "addon:HearthAndSeekAlert:xx:name", ""):
+            assert env.AE.ParseAlertViewLink(bad) is None
+        assert env.AE.ParseAlertViewLink(None) is None
+
+    def test_view_link_build_rejects_bad_args(self, env):
+        assert env.AE.BuildAlertViewLink(None, "x") is None
+        assert env.AE.BuildAlertViewLink(613, None) is None
+
     def test_faction_gated_by_av_faction_tag(self, env):
         # Rarer shape: no factionVendors, opposite vendor carries a faction tag.
         items = env.L("""{ [1] = {
