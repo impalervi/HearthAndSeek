@@ -239,7 +239,7 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
                     tooltip:AddLine("|T" .. (NS.LOGO_TEXTURE or "") .. ":14|t "
                         .. "|cffffd700[H&S]|r "
                         .. "|cff55aaeeALT+Left Click|r for full screen preview",
-                        0.5, 0.5, 0.5)
+                        0.85, 0.87, 0.92)
                 end
 
                 -- Keep currentItem in sync immediately so ALT+click works
