@@ -31,6 +31,8 @@ read_globals = {
     "C_SuperTrack",
     "C_Texture",
     "C_Timer",
+    "EventRegistry",
+    "HousingCatalogDecorEntryMixin",
     "ITEM_QUALITY_COLORS",
     "UiMapPoint",
 

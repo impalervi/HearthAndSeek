@@ -39,6 +39,7 @@ Modules\CraftingOrderOverlay.lua
 Modules\TooltipModelPreview.lua
 Modules\CatalogDumper.lua
 Modules\AlertsNotifier.lua
+Modules\HousingDashboardLink.lua
 
 # UI (XML templates must load before Lua files that reference them)
 UI\CatalogTemplates.xml
