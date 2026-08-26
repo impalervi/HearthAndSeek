@@ -6,11 +6,15 @@
 -- close. Title bar, filter bar, and footer stay visible.
 --
 -- Public API:
---   NS.UI.OpenCollectionsManager()
---   NS.UI.CloseCollectionsManager()
+--   NS.UI.OpenCollectionsManager()   -- "collections" page
+--   NS.UI.OpenBlueprintsManager()    -- "blueprints" page (same shared frame)
+--   NS.UI.CloseCollectionsManager()  -- hides the shared frame, either mode
 --
 -- The manager is built lazily on first open. State (selected collection,
--- inline edit) does not persist across opens.
+-- inline edit) does not persist across opens. The frame is shared between
+-- two mode-based pages — "collections" (regular collections) and
+-- "blueprints" (Blueprint-imported collections, IsBlueprint) — with
+-- per-mode title, button row, and row list (see buildRenderList).
 -------------------------------------------------------------------------------
 local _, NS = ...
 NS.UI = NS.UI or {}
@@ -28,7 +32,15 @@ local scrollChild  = nil  -- scrolls inside listFrame; rows live here
 local scrollBar    = nil  -- Slider widget (matches main grid's scroll bar)
 local scrollBarUpdating = false  -- guard against OnValueChanged feedback
 local scrollOffset = 0
-local newBtn       = nil
+local newBtn       = nil  -- "New Collection" (collections mode only)
+local importBtn    = nil  -- "Import H&S Collection" (collections mode only)
+local blueprintBtn = nil  -- "Import Blueprint" (blueprints mode only)
+local titleText    = nil  -- page title FontString, swapped per mode
+
+-- Page mode: "collections" | "blueprints". The shared frame renders only
+-- the active mode's collections (buildRenderList filters on IsBlueprint);
+-- applyModeChrome swaps the title + button row when the mode changes.
+local managerMode  = "collections"
 
 -------------------------------------------------------------------------------
 -- Layout constants
@@ -38,14 +50,20 @@ local ROW_GAP      = 2
 local LIST_PAD_TOP = 12
 local SIDE_PAD     = 16
 
--- Row layout — name + count + expand hint packed on the LEFT; the action
--- cluster (reset · swatch · Rename · Export · Delete) anchored to the RIGHT
--- edge of the row. The name column can grow to fill remaining space.
-local COL_NAME_X      = 12
-local COL_NAME_W      = 170
-local COL_COUNT_X     = 188
-local COL_COUNT_W     = 40
-local COL_HINT_X      = 232    -- subtle "click to show items" hint position
+-- Row layout — expand indicator + name + count + expand hint packed on the
+-- LEFT; the action cluster (reset · swatch · Rename · Export · Delete)
+-- anchored to the RIGHT edge of the row. At the minimum frame width
+-- (1100px frame − 330px detail panel − paddings) rows are ~725px wide and
+-- the action cluster occupies the rightmost ~322px, i.e. starts at ~403px
+-- from the row's left edge — the fixed columns below all end before that,
+-- and the expand hint is right-anchored to the cluster so it can never
+-- overlap it (it clips instead; see buildRow).
+local COL_ICON_X      = 10    -- plus/minus expand indicator (16x16)
+local COL_NAME_X      = 34    -- shifted right to clear the indicator
+local COL_NAME_W      = 150
+local COL_COUNT_X     = 192
+local COL_COUNT_W     = 200   -- room for "107 items · 107 missing" untruncated
+                              -- (the old "click to Expand" hint span is free now)
 local COL_EDIT_W      = 70    -- OK button width (rename mode)
 local COL_SWATCH_W    = 22
 local COL_ACTION_W    = 82    -- shared width for Rename / Export / Delete / Cancel (fits "Confirm?")
@@ -75,6 +93,7 @@ local COL_NAME     = { 1.00, 0.95, 0.85 }    -- ivory (collection names)
 local COL_COUNT    = { 0.55, 0.55, 0.55 }    -- gray (item counts)
 local COL_HINT     = { 0.45, 0.45, 0.50 }    -- dim gray (hints)
 local COL_DANGER   = { 0.95, 0.35, 0.35 }    -- red (delete hint text)
+local COL_MISSING  = "ffff9060"              -- soft orange (missing-item fragment, |c markup incl. alpha)
 
 -------------------------------------------------------------------------------
 -- Helpers
@@ -317,7 +336,7 @@ local function startEdit(row)
     if row.colorSwatch then row.colorSwatch:Hide() end
     if row.resetBtn then row.resetBtn:Hide() end
     if row.exportBtn then row.exportBtn:Hide() end
-    if row.expandHint then row.expandHint:Hide() end
+    if row.expandIcon then row.expandIcon:Hide() end
 end
 
 local function cancelEdit(row)
@@ -332,12 +351,10 @@ local function cancelEdit(row)
     row.deleteBtn:Show()
     if row.colorSwatch then row.colorSwatch:Show() end
     if row.resetBtn then row.resetBtn:Show() end
-    -- Only restore the expand hint if the collection actually has items.
-    -- Without this, freshly-created empty collections (which auto-enter
-    -- rename mode) end up showing "click to show items" once the rename
-    -- finishes, even though clicking is a no-op for a 0-item collection.
-    if row.expandHint and rowHasItems(row) then
-        row.expandHint:Show()
+    -- Only restore the expand indicator if the collection actually has
+    -- items — clicking is a no-op for a 0-item collection.
+    if rowHasItems(row) then
+        if row.expandIcon then row.expandIcon:Show() end
     end
     if row.exportBtn and rowHasItems(row) then
         row.exportBtn:Show()
@@ -405,6 +422,15 @@ local function buildRow(parent)
     row:SetScript("OnEnter", function() row:SetBackdropColor(0.14, 0.14, 0.18, 0.7) end)
     row:SetScript("OnLeave", function() row:SetBackdropColor(0.10, 0.10, 0.12, 0.6) end)
 
+    -- Expand indicator — Blizzard's standard plus/minus, LEFT of the name.
+    -- Only visible when the collection has items (see Refresh); texture is
+    -- swapped between Plus (collapsed) and Minus (expanded) there too.
+    row.expandIcon = row:CreateTexture(nil, "ARTWORK")
+    row.expandIcon:SetSize(16, 16)
+    row.expandIcon:SetPoint("LEFT", row, "LEFT", COL_ICON_X, 0)
+    row.expandIcon:SetTexture("Interface\\Buttons\\UI-PlusButton-Up")
+    row.expandIcon:Hide()
+
     -- Name label (read-only display) — fixed width on the LEFT.
     row.nameLabel = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     row.nameLabel:SetPoint("LEFT", row, "LEFT", COL_NAME_X, 0)
@@ -441,21 +467,20 @@ local function buildRow(parent)
     row.okBtn:Hide()
     row.okBtn:SetScript("OnClick", function() commitEdit(row) end)
 
-    -- Item count, immediately right of the name
+    -- Item count, immediately right of the name. Text is "N items" or
+    -- "N items · M missing" (see Refresh) — the "missing" fragment carries
+    -- its own inline color code, so this FontString's own color only
+    -- applies to the "N items" portion.
     row.countLabel = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     row.countLabel:SetPoint("LEFT", row, "LEFT", COL_COUNT_X, 0)
     row.countLabel:SetWidth(COL_COUNT_W)
     row.countLabel:SetJustifyH("LEFT")
+    row.countLabel:SetWordWrap(false)
     row.countLabel:SetTextColor(unpack(COL_COUNT))
 
-    -- Subtle expand hint — replaces the old "Show Items" button.
-    -- Whole row is the click target (see OnMouseUp above); this just
-    -- whispers what the click does.
+    -- Whole row is the click target for expand/collapse (see OnMouseUp
+    -- above); the left-side plus/minus indicator is the affordance.
     row._expanded = false
-    row.expandHint = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
-    row.expandHint:SetPoint("LEFT", row, "LEFT", COL_HINT_X, 0)
-    row.expandHint:SetTextColor(unpack(COL_HINT))
-    row.expandHint:SetText("click to show items")
 
     -- Sub-grid container (children: pooled item buttons). Anchored
     -- below the row. Height grows with item count when populated.
@@ -484,6 +509,20 @@ local function buildRow(parent)
     row.exportBtn:SetScript("OnClick", function()
         local name = row._name
         if not name or not NS.Collections.Exists(name) then return end
+        -- Blueprint-imported collections carry TWO shareable codes; show
+        -- both at once (Blueprint code first) in the dual-field dialog.
+        if NS.Collections.IsBlueprint and NS.Collections.IsBlueprint(name) then
+            local hsCode = NS.CollectionShare.ExportCollection(name)
+            local bpCode = NS.Collections.GetBlueprintCode(name)
+            if not hsCode and not bpCode then
+                flashError("Couldn't export this collection.")
+                return
+            end
+            if NS.UI.ShowBlueprintExportDialog then
+                NS.UI.ShowBlueprintExportDialog(name, bpCode, hsCode)
+            end
+            return
+        end
         local code = NS.CollectionShare.ExportCollection(name)
         if not code then
             flashError("Couldn't export this collection.")
@@ -629,6 +668,27 @@ local function getRow(idx, parent)
     return row
 end
 
+-- Render list for the ACTIVE mode only: regular collections on the
+-- "collections" page, IsBlueprint collections on the "blueprints" page.
+-- This is the single source of truth for "row index N corresponds to
+-- which collection name" used by Refresh, relayoutRows,
+-- createNewCollection, and the Import-Blueprint callback — rowPool[idx]
+-- always matches this list's idx-th entry. Order within a mode follows
+-- NS.Collections.List() (creation order).
+local function buildRenderList()
+    local all = (NS.Collections.List and NS.Collections.List()) or {}
+    local wantBlueprints = (managerMode == "blueprints")
+    local out = {}
+    for _, name in ipairs(all) do
+        local isBp = (NS.Collections.IsBlueprint
+            and NS.Collections.IsBlueprint(name)) and true or false
+        if isBp == wantBlueprints then
+            out[#out + 1] = name
+        end
+    end
+    return out
+end
+
 -- Anchor each visible row inside scrollChild, accumulating y-offset so
 -- expanded rows (with sub-grid below) push subsequent rows down. Called
 -- from Refresh after row state is rebuilt, and from the icon-size slider
@@ -636,7 +696,7 @@ end
 -- sub-grid would let it overlap the row that follows. Returns the final
 -- y-offset so callers can compute content height.
 relayoutRows = function()
-    local total = NS.Collections.List and #NS.Collections.List() or 0
+    local total = #buildRenderList()
     local yOffset = -LIST_PAD_TOP
     for i = 1, total do
         local row = rowPool[i]
@@ -653,14 +713,29 @@ relayoutRows = function()
     return yOffset
 end
 
+-- Count how many of a collection's items are NOT collected, per
+-- NS.UI.CatalogGrid_IsCollected. Used by the row summary ("N items · M
+-- missing"). Mirrors populateSubGrid's own read of NS.Collections._db.
+local function countMissing(name)
+    if not NS.UI.CatalogGrid_IsCollected then return 0 end
+    local set = NS.Collections._db and NS.Collections._db[name]
+    if not set then return 0 end
+    local missing = 0
+    for id in pairs(set) do
+        if type(id) == "number" and not NS.UI.CatalogGrid_IsCollected(id) then
+            missing = missing + 1
+        end
+    end
+    return missing
+end
+
 -------------------------------------------------------------------------------
 -- Refresh: rebuild the list from NS.Collections
 -------------------------------------------------------------------------------
 Refresh = function()
     if not managerFrame then return end
-    local names = NS.Collections.List()
+    local names = buildRenderList()
     local total = #names
-    local cap   = NS.Collections.MAX_COUNT
 
     -- Show/hide rows
     for i = 1, math.max(total, #rowPool) do
@@ -671,12 +746,21 @@ Refresh = function()
             row._isEditing = false
             row._deleteArmed = false
             row.editBox:Hide()
+            -- Release keyboard focus too: with the shared two-mode frame a
+            -- mid-rename Refresh (e.g. mode switch) can otherwise leave a
+            -- hidden EditBox still capturing keystrokes.
+            row.editBox:ClearFocus()
             row.okBtn:Hide()
             row.cancelBtn:Hide()
             row.nameLabel:SetText(names[i])
             row.nameLabel:Show()
             local n = NS.Collections.Count(names[i])
-            row.countLabel:SetText("(" .. n .. ")")
+            local missing = n > 0 and countMissing(names[i]) or 0
+            local summary = n .. " items"
+            if missing > 0 then
+                summary = summary .. " |c" .. COL_MISSING .. "· " .. missing .. " missing|r"
+            end
+            row.countLabel:SetText(summary)
             row.countLabel:Show()
             row.editBtn:Show()
             row.deleteBtn:Show()
@@ -695,19 +779,20 @@ Refresh = function()
                 row.subGrid:Hide()
             end
 
-            -- Hint text reflects current state. Hidden entirely when
-            -- the collection is empty (clicks are no-ops there). The
-            -- Export button follows the same rule — nothing to share
-            -- from an empty collection.
+            -- Expand affordances reflect current state. Hidden entirely
+            -- when the collection is empty (clicks are no-ops there). The
+            -- Export button follows the same rule — nothing to share from
+            -- an empty collection. The plus/minus indicator tracks the
+            -- expanded state.
             if n == 0 then
-                row.expandHint:Hide()
+                row.expandIcon:Hide()
                 row.exportBtn:Hide()
             else
                 row.exportBtn:Show()
-                row.expandHint:Show()
-                row.expandHint:SetText(row._expanded
-                    and "click to hide items"
-                    or  "click to show items")
+                row.expandIcon:SetTexture(row._expanded
+                    and "Interface\\Buttons\\UI-MinusButton-Up"
+                    or  "Interface\\Buttons\\UI-PlusButton-Up")
+                row.expandIcon:Show()
             end
 
             -- Refresh the sub-grid contents if currently expanded so
@@ -753,21 +838,29 @@ Refresh = function()
         end
     end
 
-    -- Empty-state hint (no collections yet)
+    -- Empty-state hint (per-mode text is set by applyModeChrome)
     if total == 0 then
         emptyText:Show()
     else
         emptyText:Hide()
     end
 
-    -- Cap counter at bottom
-    capText:SetText(total .. " / " .. cap .. " collections")
-    if total >= cap then
+    -- Cap counter at bottom — each page has its OWN cap (regular collections
+    -- vs blueprints are independent thresholds). `total` is already the
+    -- current mode's count (buildRenderList is mode-filtered).
+    local isBP = managerMode == "blueprints"
+    local modeCap = isBP and (NS.Collections.MAX_BLUEPRINTS or 40)
+        or (NS.Collections.MAX_COUNT or 40)
+    capText:SetText(total .. " / " .. modeCap
+        .. (isBP and " blueprints" or " collections"))
+    if total >= modeCap then
         capText:SetTextColor(unpack(COL_DANGER))
         newBtn:Disable()
+        if blueprintBtn then blueprintBtn:Disable() end
     else
         capText:SetTextColor(unpack(COL_HINT))
         newBtn:Enable()
+        if blueprintBtn then blueprintBtn:Enable() end
     end
 end
 
@@ -790,14 +883,37 @@ local function createNewCollection()
     end
     Refresh()
     notifyDropdown()
-    -- Find the row we just created and start editing it
-    local list = NS.Collections.List()
+    -- Find the row we just created and start editing it. Uses the same
+    -- combined (regulars-then-blueprints) order Refresh rendered with, so
+    -- rowPool[idx] is guaranteed to match.
+    local list = buildRenderList()
     for idx, n in ipairs(list) do
         if n == name then
             local row = rowPool[idx]
             if row then startEdit(row) end
             return
         end
+    end
+end
+
+-------------------------------------------------------------------------------
+-- applyModeChrome: swap title, button row, and empty-state text to match
+-- the active managerMode. Called at the end of build() and on every
+-- open/mode switch (see openManager).
+-------------------------------------------------------------------------------
+local function applyModeChrome()
+    if not managerFrame then return end
+    local isBp = (managerMode == "blueprints")
+    if titleText then
+        titleText:SetText(isBp and "Manage Blueprints" or "Manage Collections")
+    end
+    if newBtn       then newBtn:SetShown(not isBp)       end
+    if importBtn    then importBtn:SetShown(not isBp)    end
+    if blueprintBtn then blueprintBtn:SetShown(isBp)     end
+    if emptyText then
+        emptyText:SetText(isBp
+            and "No blueprints yet. Click \"Import Blueprint\" to add one."
+            or  "No collections yet. Click \"New Collection\" to create one.")
     end
 end
 
@@ -849,10 +965,12 @@ local function build()
     header:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 0, 0)
     header:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", 0, 0)
 
-    local title = header:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
-    title:SetPoint("LEFT", header, "LEFT", SIDE_PAD, 0)
-    title:SetText("Manage Collections")
-    title:SetTextColor(unpack(COL_HEADER))
+    -- Title text is per-mode ("Manage Collections" / "Manage Blueprints")
+    -- and set by applyModeChrome, called at the end of build() and on
+    -- every open/mode switch.
+    titleText = header:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalLarge")
+    titleText:SetPoint("LEFT", header, "LEFT", SIDE_PAD, 0)
+    titleText:SetTextColor(unpack(COL_HEADER))
 
     local doneBtn = CreateFrame("Button", nil, header, "UIPanelButtonTemplate")
     doneBtn:SetSize(80, 24)
@@ -867,19 +985,20 @@ local function build()
     sep:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", -SIDE_PAD, -2)
     sep:SetColorTexture(0.25, 0.20, 0.10, 0.9)
 
-    -- "New Collection" button
+    -- "New Collection" button (collections mode only)
     newBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
     newBtn:SetSize(120, 24)
     newBtn:SetPoint("TOPLEFT", header, "BOTTOMLEFT", SIDE_PAD, -16)
     newBtn:SetText("New Collection")
     newBtn:SetScript("OnClick", createNewCollection)
 
-    -- Import button — sits right of New Collection (same size). Opens the
-    -- paste popup; on success the manager refreshes to show the new collection.
-    local importBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
-    importBtn:SetSize(120, 24)
+    -- Import H&S Collection — sits right of New Collection (collections
+    -- mode only). Opens the paste popup; on success the manager refreshes
+    -- to show the new collection.
+    importBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
+    importBtn:SetSize(160, 24)
     importBtn:SetPoint("LEFT", newBtn, "RIGHT", 10, 0)
-    importBtn:SetText("Import")
+    importBtn:SetText("Import H&S Collection")
     importBtn:SetScript("OnClick", function()
         if NS.UI.ShowImportDialog then
             NS.UI.ShowImportDialog(function()
@@ -887,6 +1006,75 @@ local function build()
                 notifyDropdown()
             end)
         end
+    end)
+
+    -- Import Blueprint — turns a WoW housing Blueprint share code into a new
+    -- collection holding the blueprint's unique decor items (async server
+    -- fetch; the dialog owns the requesting/error states). Blueprints mode
+    -- only — occupies the same slot as New Collection, which is hidden then
+    -- (applyModeChrome swaps the two button sets).
+    blueprintBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
+    blueprintBtn:SetSize(140, 24)
+    blueprintBtn:SetPoint("TOPLEFT", header, "BOTTOMLEFT", SIDE_PAD, -16)
+    blueprintBtn:SetText("Import Blueprint")
+    blueprintBtn:SetScript("OnClick", function()
+        if not NS.UI.ShowBlueprintImportDialog then return end
+        NS.UI.ShowBlueprintImportDialog(function(ids, stats, code)
+            -- Next free "Blueprint N" name; user lands in inline rename.
+            local i = 1
+            while NS.Collections.Exists("Blueprint " .. i) do i = i + 1 end
+            local name = "Blueprint " .. i
+            -- Atomic create+tag: counts against the BLUEPRINT cap (separate
+            -- from the regular-collections cap) and stores the origin code
+            -- so it can be re-shared. Falls back to a regular create only in
+            -- the degenerate no-code case.
+            local ok, reason
+            if code and NS.Collections.CreateBlueprint then
+                ok, reason = NS.Collections.CreateBlueprint(name, code)
+            else
+                ok, reason = NS.Collections.Create(name)
+            end
+            if not ok then
+                if reason == NS.Collections.ERR_AT_CAP then
+                    flashError("You've reached the limit of "
+                        .. (NS.Collections.MAX_BLUEPRINTS or 40) .. " blueprints.")
+                else
+                    flashError(failureMessage(reason))
+                end
+                return
+            end
+            for _, id in ipairs(ids) do
+                NS.Collections.AddItem(name, id)
+            end
+            if NS.Utils and NS.Utils.PrintMessage then
+                local msg = "Blueprint imported as \"" .. name .. "\" — " .. #ids
+                    .. (#ids == 1 and " unique decor item" or " unique decor items")
+                if stats and stats.unknown and stats.unknown > 0 then
+                    msg = msg .. " |cff888888(" .. stats.unknown
+                        .. " not in your catalog)|r"
+                end
+                NS.Utils.PrintMessage(msg)
+            end
+            notifyDropdown()
+            -- The reply is ASYNC (up to 30s): the user may have closed the
+            -- manager meanwhile. Only refresh rows and enter inline rename
+            -- when the page is actually visible — startEdit on a hidden row
+            -- would silently steal keyboard focus into an invisible EditBox.
+            if not (managerFrame and managerFrame:IsShown()) then return end
+            Refresh()
+            -- CreateBlueprint makes IsBlueprint(name) true, and this button
+            -- only exists on the blueprints page, so the mode-filtered
+            -- buildRenderList() includes the new collection — matching the
+            -- row order Refresh just rendered.
+            local list = buildRenderList()
+            for idx, n in ipairs(list) do
+                if n == name then
+                    local row = rowPool[idx]
+                    if row then startEdit(row) end
+                    break
+                end
+            end
+        end)
     end)
 
     -- Icon-size slider, anchored to the right edge of the manager
@@ -1014,10 +1202,9 @@ local function build()
 
     listFrame._applyScroll = applyScroll
 
-    -- Empty-state hint
+    -- Empty-state hint (text is per-mode, set by applyModeChrome)
     emptyText = managerFrame:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
     emptyText:SetPoint("CENTER", listFrame, "CENTER", 0, 0)
-    emptyText:SetText("No collections yet. Click \"New Collection\" to create one.")
     emptyText:SetTextColor(unpack(COL_HINT))
     emptyText:Hide()
 
@@ -1025,19 +1212,47 @@ local function build()
     capText = managerFrame:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     capText:SetPoint("BOTTOM", managerFrame, "BOTTOM", 0, 12)
     capText:SetTextColor(unpack(COL_HINT))
+
+    -- Stamp the initial mode's title/buttons/empty text.
+    applyModeChrome()
 end
 
 -------------------------------------------------------------------------------
 -- Public API
 -------------------------------------------------------------------------------
-function NS.UI.OpenCollectionsManager()
+local function openManager(mode)
     if not managerFrame then build() end
     if not managerFrame then return end
     -- Close the Alerts manager if open (they share the overlay area).
     if NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
+    if managerMode ~= mode then
+        managerMode = mode
+        -- Row expansion state lives on the pooled row frames (per slot,
+        -- not per collection) — collapse everything so a row expanded on
+        -- one page doesn't come up expanded showing a different
+        -- collection's sub-grid on the other. Reset scroll for the same
+        -- reason: the two pages have independent content heights.
+        for _, r in pairs(rowPool) do
+            r._expanded = false
+            if r.subGrid then r.subGrid:Hide() end
+        end
+        scrollOffset = 0
+    end
+    applyModeChrome()
     showCatalogContent(false)
     managerFrame:Show()
     Refresh()
+end
+
+--- Open (or switch to) the regular-collections page.
+function NS.UI.OpenCollectionsManager()
+    openManager("collections")
+end
+
+--- Open (or switch to) the blueprints page. Same shared frame — opening
+--- one page while the other is visible just switches mode + refreshes.
+function NS.UI.OpenBlueprintsManager()
+    openManager("blueprints")
 end
 
 -- External refresh hook for code that mutates collections from

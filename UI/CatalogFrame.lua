@@ -410,12 +410,59 @@ local function AddDropdownScroll(panel, panelWidth)
 end
 
 --- Compute actual content height inside a dropdown scrollChild and resize panel
---- (capped at DropdownMaxHeight).
+--- (capped at DropdownMaxHeight). Panels with a pinned footer strip (see
+--- AttachPinnedFooter) reserve its height OUTSIDE the scrollable content:
+--- when content fits, the panel is sized to content + footer exactly so
+--- the footer sits right below the content with no dead gap; when capped
+--- at max height, only the content region scrolls and the footer stays put.
 local function FitDropdownToContent(panel, scrollChild)
     local contentH = scrollChild:GetHeight()
     local maxH = (CatSizing and CatSizing.DropdownMaxHeight) or 400
-    local panelH = math.min(contentH + 8, maxH)
+    local footerH = panel._pinnedFooterHeight or 0
+    local panelH = math.min(contentH + 8 + footerH, maxH)
     panel:SetHeight(panelH)
+end
+
+--- Attach a footer strip (separator + one full-width button) pinned to the
+--- BOTTOM of a dropdown panel, outside the scroll clip: the clip frame's
+--- bottom edge is raised above the strip, so wheel-scrolling moves only the
+--- list content and the button never scrolls out of view. Records the
+--- reserved height in panel._pinnedFooterHeight, which
+--- FitDropdownToContent folds into the panel-height calculation.
+--- Returns the footer button.
+local PINNED_FOOTER_H = 41   -- 6 gap + 1 sep + 8 gap + 22 button + 4 pad
+local function AttachPinnedFooter(panel, buttonText, onClick)
+    local footer = CreateFrame("Frame", nil, panel)
+    footer:SetHeight(PINNED_FOOTER_H)
+    footer:SetPoint("BOTTOMLEFT",  panel, "BOTTOMLEFT",  4, 4)
+    footer:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -4, 4)
+    -- Swallow wheel events so hovering the footer doesn't scroll the list
+    -- (the panel itself is the wheel handler — see AddDropdownScroll).
+    footer:EnableMouseWheel(true)
+    footer:SetScript("OnMouseWheel", function() end)
+
+    local sep = footer:CreateTexture(nil, "ARTWORK")
+    sep:SetHeight(1)
+    sep:SetPoint("TOPLEFT",  footer, "TOPLEFT",  4, -6)
+    sep:SetPoint("TOPRIGHT", footer, "TOPRIGHT", -4, -6)
+    sep:SetColorTexture(0.4, 0.35, 0.2, 0.8)
+
+    local btn = CreateFrame("Button", nil, footer, "UIPanelButtonTemplate")
+    btn:SetHeight(22)
+    btn:SetPoint("TOPLEFT",  footer, "TOPLEFT",  2, -15)
+    btn:SetPoint("TOPRIGHT", footer, "TOPRIGHT", -2, -15)
+    btn:SetText(buttonText)
+    btn:SetScript("OnClick", onClick)
+
+    -- Raise the scroll clip's bottom above the footer so scrolled content
+    -- clips at the separator instead of sliding underneath the button.
+    if panel._scroll then
+        panel._scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT",
+            -4, 4 + PINNED_FOOTER_H)
+    end
+    panel._pinnedFooterHeight = PINNED_FOOTER_H
+    panel._pinnedFooter = footer
+    return btn
 end
 
 local function CreateFilterCheckbox(parent, labelText, yOffset, color, onClick)
@@ -1411,11 +1458,21 @@ end
 local function rebuildFavoritesUserCollections(secContent)
     secContent._userCollWidgets = secContent._userCollWidgets or {}
     -- Hide previously-built widgets and unregister them from filterWidgets.
+    -- Ownership note: this cleanup only touches keys from OUR OWN previous
+    -- build (regular collections). The Blueprints dropdown registers its
+    -- checkboxes under the same filterWidgets.favorites table (tagged
+    -- _isBlueprint = true; see PopulateBlueprintsDropdown) — never wipe an
+    -- entry the blueprints panel currently owns, even if a stale record of
+    -- ours shares the key (e.g. a collection converted to a blueprint
+    -- between rebuilds).
     for _, w in ipairs(secContent._userCollWidgets) do
         w.check:Hide()
         if w.label then w.label:Hide() end
         if w.key and filterWidgets.favorites then
-            filterWidgets.favorites[w.key] = nil
+            local cur = filterWidgets.favorites[w.key]
+            if cur and not cur._isBlueprint then
+                filterWidgets.favorites[w.key] = nil
+            end
         end
     end
     secContent._userCollWidgets = {}
@@ -1425,7 +1482,17 @@ local function rebuildFavoritesUserCollections(secContent)
     local staticHeight = secContent._staticHeight or 0
     local yOff = -staticHeight
 
-    local userColls = (NS.Collections and NS.Collections.List) and NS.Collections.List() or {}
+    -- Blueprint-imported collections get their own "Blueprints" filter-bar
+    -- dropdown (see PopulateBlueprintsDropdown below) and are excluded
+    -- here so they don't show up twice.
+    local userColls = {}
+    if NS.Collections and NS.Collections.List then
+        for _, name in ipairs(NS.Collections.List()) do
+            if not (NS.Collections.IsBlueprint and NS.Collections.IsBlueprint(name)) then
+                userColls[#userColls + 1] = name
+            end
+        end
+    end
 
     -- Visual separator between the static items and the user-defined
     -- collection block. Only shown when at least one user collection
@@ -1498,7 +1565,33 @@ NS.UI.RebuildFavoritesUserCollections = rebuildFavoritesUserCollections
 -- filter dropdown. Rebuilds checkboxes, recomputes heights, and
 -- re-applies grid filters so the count badges reflect the new state.
 -------------------------------------------------------------------------------
+-- Drop blueprint-owned entries (tagged _isBlueprint by
+-- PopulateBlueprintsDropdown) from the shared favorites registry when
+-- their collection was deleted, renamed (old key orphaned), or is no
+-- longer a blueprint. Called on every blueprints-dropdown populate AND
+-- from RefreshCollectionsDropdown, so manager-side delete/rename cleans
+-- the registry immediately — without this, a checked-then-deleted
+-- blueprint would keep its footer pill alive via the stale entry.
+local function PruneBlueprintRegistry()
+    local reg = filterWidgets.favorites
+    if not reg then return end
+    for key, w in pairs(reg) do
+        if w._isBlueprint then
+            local name = key:sub(9)  -- strip "userCol_" prefix
+            local stillBlueprint = NS.Collections
+                and NS.Collections.Exists and NS.Collections.Exists(name)
+                and NS.Collections.IsBlueprint and NS.Collections.IsBlueprint(name)
+            if not stillBlueprint then
+                if w.check then w.check:Hide() end
+                if w.label then w.label:Hide() end
+                reg[key] = nil
+            end
+        end
+    end
+end
+
 function NS.UI.RefreshCollectionsDropdown()
+    PruneBlueprintRegistry()
     local panel = dropdownPanels and dropdownPanels["favorites"]
     if not panel or not panel._favoritesSecContent then return end
     rebuildFavoritesUserCollections(panel._favoritesSecContent)
@@ -1506,6 +1599,114 @@ function NS.UI.RefreshCollectionsDropdown()
     if NS.UI.CatalogGrid_ApplyFilters then
         NS.UI.CatalogGrid_ApplyFilters()
     end
+end
+
+-------------------------------------------------------------------------------
+-- Blueprints filter dropdown: mirrors the Alert Filters custom-button
+-- pattern (not FILTER_SECTIONS-driven). One checkbox per blueprint
+-- collection (NS.Collections.IsBlueprint) — kept separate from the regular
+-- Collections dropdown, which excludes them (see rebuildFavoritesUserCollections
+-- above). Rebuilt on every OnShow so create/rename/delete/import via the
+-- Collections Manager are always reflected without needing an explicit
+-- refresh hook.
+-------------------------------------------------------------------------------
+local function PopulateBlueprintsDropdown(panel)
+    local sc = panel._scrollChild
+    if not sc then return end
+
+    -- Clear stale registry entries first (deleted/renamed/demoted
+    -- blueprints); surviving keys are re-registered below with fresh
+    -- widget references, which the consumers (RefreshFooterBar pills,
+    -- ResetAllFilters, UpdateFilterCounts) pick up automatically since
+    -- they read the registry at run time.
+    PruneBlueprintRegistry()
+
+    panel._bpWidgets = panel._bpWidgets or {}
+    for _, w in ipairs(panel._bpWidgets) do
+        w.check:Hide()
+        if w.label then w.label:Hide() end
+    end
+    panel._bpWidgets = {}
+
+    local blueprints = {}
+    if NS.Collections and NS.Collections.List then
+        for _, name in ipairs(NS.Collections.List()) do
+            if NS.Collections.IsBlueprint and NS.Collections.IsBlueprint(name) then
+                blueprints[#blueprints + 1] = name
+            end
+        end
+    end
+
+    local fs = NS.UI.CatalogGrid_GetFilterState and NS.UI.CatalogGrid_GetFilterState() or {}
+    local y = -6
+
+    if not panel._bpEmptyText then
+        local t = sc:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+        t:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, 0)
+        t:SetWidth(200)
+        t:SetJustifyH("LEFT")
+        t:SetWordWrap(true)
+        t:SetTextColor(0.55, 0.55, 0.55, 1)
+        t:SetText("No blueprints yet — use Import Blueprint in Manage Blueprints.")
+        panel._bpEmptyText = t
+    end
+
+    if #blueprints == 0 then
+        panel._bpEmptyText:ClearAllPoints()
+        panel._bpEmptyText:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+        panel._bpEmptyText:Show()
+        y = y - (panel._bpEmptyText:GetStringHeight() or 28) - 10
+    else
+        panel._bpEmptyText:Hide()
+        for _, name in ipairs(blueprints) do
+            local key = "userCol_" .. name
+            local count = NS.Collections.Count(name)
+            local labelText = name .. "  |cff888888(" .. count .. ")|r"
+            local r, g, b = NS.Collections.GetColor(name)
+            local check, newY = CreateFilterCheckbox(sc, labelText, y, { r, g, b },
+                function(checked)
+                    local fn = NS.UI.CatalogGrid_ToggleCollections
+                    if fn then fn(key, checked) end
+                end)
+            -- Checked state: live filterState wins once the key exists
+            -- there; before that (init-time populate, filters not yet
+            -- restored) fall back to savedFilters like the regular
+            -- userCol_ checkboxes in rebuildFavoritesUserCollections do.
+            if fs[key] ~= nil then
+                check:SetChecked(fs[key] == true)
+            else
+                local saved = NS.db and NS.db.savedFilters
+                check:SetChecked((saved and saved[key]) == true)
+            end
+            -- Register in the shared favorites registry with the exact
+            -- shape rebuildFavoritesUserCollections uses for regular
+            -- userCol_ widgets, so the footer pills (RefreshFooterBar),
+            -- Reset All Filters, and dynamic counts (UpdateFilterCounts)
+            -- treat blueprint filters identically. _isBlueprint marks
+            -- ownership: exempt from the regular rebuild's cleanup,
+            -- pruned by PruneBlueprintRegistry instead. Re-registering
+            -- on each populate replaces any previous widget reference.
+            filterWidgets.favorites = filterWidgets.favorites or {}
+            filterWidgets.favorites[key] = {
+                check        = check,
+                label        = check._label,
+                namePrefix   = name,
+                countKey     = key,
+                countColor   = "888888",
+                _isBlueprint = true,
+            }
+            panel._bpWidgets[#panel._bpWidgets + 1] = { check = check, label = check._label }
+            y = newY
+        end
+    end
+
+    -- The "Manage Blueprints" footer is NOT part of this scrollable
+    -- content — it's a pinned strip on the panel itself, attached once at
+    -- button-creation time (see CreateBlueprintsFilterButton), so it stays
+    -- visible however far the checkbox list scrolls.
+    sc:SetHeight(math.abs(y))
+    FitDropdownToContent(panel, sc)
+    if panel._updateScrollThumb then panel._updateScrollThumb() end
 end
 
 -------------------------------------------------------------------------------
@@ -1576,6 +1777,70 @@ local function InitFilterBar(parentFrame)
     barSep:SetPoint("BOTTOMLEFT", filterBar, "BOTTOMLEFT", 0, 0)
     barSep:SetPoint("BOTTOMRIGHT", filterBar, "BOTTOMRIGHT", 0, 0)
     barSep:SetColorTexture(0.25, 0.25, 0.28, 1)
+
+    -- Blueprints button (custom dropdown, mirrors Alert Filters below;
+    -- not FILTER_SECTIONS-driven). Created via this helper INSIDE the
+    -- button loop so it sits IMMEDIATELY AFTER the Collections
+    -- ("favorites") button in the anchor chain; it returns the button so
+    -- the loop can thread prevBtn through it, keeping the chain intact
+    -- for every button that follows. Blueprint-imported collections get
+    -- their own filter-bar entry, separate from the regular Collections
+    -- dropdown (which excludes them — see rebuildFavoritesUserCollections).
+    local function CreateBlueprintsFilterButton(anchorBtn)
+        local btn = CreateFrame("Button", nil, filterBar)
+        btn:SetSize(92, CatSizing.FilterBarHeight - 8)
+        if anchorBtn then
+            btn:SetPoint("LEFT", anchorBtn, "RIGHT", 3, 0)
+        else
+            btn:SetPoint("LEFT", filterBar, "LEFT", 6, 0)
+        end
+        local btnBg = btn:CreateTexture(nil, "BACKGROUND")
+        btnBg:SetAllPoints()
+        btnBg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
+        btn._bg = btnBg
+        local btnLabel = btn:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
+        btnLabel:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        btnLabel:SetText("Blueprints")
+        btnLabel:SetTextColor(1, 0.82, 0, 1)
+        btn._label = btnLabel
+        btn._isDropdownOpen = false
+        btn._btnDef = { key = "blueprints" }
+        btn:SetScript("OnEnter", function(self)
+            if not self._isDropdownOpen and not self._isActive then
+                self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonActive")
+            end
+            self._label:SetTextColor(1, 0.95, 0.4, 1)
+        end)
+        btn:SetScript("OnLeave", function(self)
+            if not self._isDropdownOpen and not self._isActive then
+                self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
+            end
+            self._label:SetTextColor(1, 0.82, 0, 1)
+        end)
+
+        local panel = CreateDropdownPanel(parentFrame, btn, 220)
+        AddDropdownScroll(panel, 220)
+        -- Footer pinned to the panel bottom, outside the scroll clip —
+        -- always visible regardless of list scroll position.
+        AttachPinnedFooter(panel, "Manage Blueprints", function()
+            CloseActiveDropdown()
+            if NS.UI.OpenBlueprintsManager then
+                NS.UI.OpenBlueprintsManager()
+            end
+        end)
+        panel:SetScript("OnShow", function() PopulateBlueprintsDropdown(panel) end)
+        -- Populate once now (panel still hidden) so blueprint checkboxes
+        -- are registered in filterWidgets.favorites from the start —
+        -- matching regular collections, whose widgets are built during
+        -- InitFilterBar. Without this, a blueprint filter restored from
+        -- savedFilters wouldn't get its footer pill until the dropdown
+        -- was opened once.
+        PopulateBlueprintsDropdown(panel)
+        btn._panel = panel
+        btn:SetScript("OnClick", function(self) OpenDropdown(panel, self) end)
+        filterBarButtons[#filterBarButtons + 1] = btn
+        return btn
+    end
 
     -- Create each filter bar button
     local prevBtn = nil
@@ -1664,50 +1929,38 @@ local function InitFilterBar(parentFrame)
             end
 
             -- Collections dropdown footer: separator + "Manage Collections"
-            -- button. Anchored RELATIVE to the favorites secContent so it
-            -- follows automatically as user-collection checkboxes are
-            -- added/removed. Only the favorites button gets this footer.
-            local footerHeight = 0
+            -- button, pinned to the PANEL bottom outside the scroll clip
+            -- (AttachPinnedFooter) so it stays visible however far the
+            -- checkbox list scrolls. Its height is reserved via
+            -- panel._pinnedFooterHeight, which FitDropdownToContent adds
+            -- on top of the scrollable content height — it is NOT part of
+            -- contentYOff / scrollChild height. Only the favorites button
+            -- gets this footer.
             if btnDef.key == "favorites" and favoritesSecContent then
-                local sep = scrollChild:CreateTexture(nil, "ARTWORK")
-                sep:SetHeight(1)
-                sep:SetPoint("TOPLEFT", favoritesSecContent, "BOTTOMLEFT", 8, -6)
-                sep:SetPoint("TOPRIGHT", favoritesSecContent, "BOTTOMRIGHT", -8, -6)
-                sep:SetColorTexture(0.4, 0.35, 0.2, 0.8)
-
-                local manageBtn = CreateFrame("Button", nil, scrollChild,
-                    "UIPanelButtonTemplate")
-                manageBtn:SetHeight(22)
-                manageBtn:SetPoint("TOPLEFT", favoritesSecContent, "BOTTOMLEFT", 6, -15)
-                manageBtn:SetPoint("TOPRIGHT", favoritesSecContent, "BOTTOMRIGHT", -6, -15)
-                manageBtn:SetText("Manage Collections")
-                manageBtn:SetScript("OnClick", function()
-                    CloseActiveDropdown()
-                    if NS.UI.OpenCollectionsManager then
-                        NS.UI.OpenCollectionsManager()
-                    end
-                end)
-                footerHeight = 6 + 1 + 8 + 22 + 4   -- gap+sep+gap+button+pad
-                contentYOff = contentYOff - footerHeight
-                panel._manageCollectionsBtn = manageBtn
-                panel._collectionsFooterHeight = footerHeight
+                panel._manageCollectionsBtn = AttachPinnedFooter(panel,
+                    "Manage Collections", function()
+                        CloseActiveDropdown()
+                        if NS.UI.OpenCollectionsManager then
+                            NS.UI.OpenCollectionsManager()
+                        end
+                    end)
                 panel._favoritesSecContent = favoritesSecContent
             end
 
             scrollChild:SetHeight(math.abs(contentYOff))
             FitDropdownToContent(panel, scrollChild)
 
-            -- Recalc helper: updates scrollChild height + panel size after group expand/collapse
+            -- Recalc helper: updates scrollChild height + panel size after
+            -- group expand/collapse. The pinned footer lives outside the
+            -- scrollable content, so it's deliberately absent here —
+            -- FitDropdownToContent folds its reserved strip into the panel
+            -- height on its own.
             panel._recalcScrollHeight = function()
                 local sc = panel._scrollChild
                 local total = (sc._headerOverhead or 0)
                 for _, sec in ipairs(sc._secContents or {}) do
                     total = total + sec:GetHeight()
                 end
-                -- Account for the favorites footer (separator + Manage button)
-                -- when present; it's anchored relative to the section but
-                -- _secContents only sums section heights, not the footer.
-                total = total + (panel._collectionsFooterHeight or 0)
                 sc:SetHeight(total)
                 FitDropdownToContent(panel, sc)
                 -- Clamp scroll offset if content shrunk
@@ -1761,6 +2014,13 @@ local function InitFilterBar(parentFrame)
 
         filterBarButtons[#filterBarButtons + 1] = btn
         prevBtn = btn
+
+        -- The Blueprints button lives right after Collections in the bar
+        -- order. Threading prevBtn through it keeps the anchor chain
+        -- intact for every FILTER_BAR_BUTTONS entry that follows.
+        if btnDef.key == "favorites" then
+            prevBtn = CreateBlueprintsFilterButton(prevBtn)
+        end
     end
 
     -- Alert Filters button (custom dropdown, not FILTER_SECTIONS-driven).
@@ -1803,6 +2063,7 @@ local function InitFilterBar(parentFrame)
         btn._panel = panel
         btn:SetScript("OnClick", function(self) OpenDropdown(panel, self) end)
         filterBarButtons[#filterBarButtons + 1] = btn
+        -- (last button in the bar — prevBtn isn't needed past this point)
     end
 
     -- Close dropdowns when main frame hides

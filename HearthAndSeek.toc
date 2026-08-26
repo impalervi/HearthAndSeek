@@ -23,6 +23,7 @@ Core\ItemFilter.lua
 Core\ModelSceneUtils.lua
 Core\Collections.lua
 Core\CollectionShare.lua
+Core\BlueprintImport.lua
 Core\Alerts.lua
 Core\AlertsEngine.lua
 Core\Init.lua
