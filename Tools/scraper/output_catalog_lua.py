@@ -329,6 +329,8 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     # Battle for Azeroth
     "Zuldazar": "Battle for Azeroth",
     "Dazar'alor": "Battle for Azeroth",
+    "Kings' Rest": "Battle for Azeroth",  # Zuldazar dungeon
+    "Upper Blackrock Spire": "Warlords of Draenor",  # Zaela-era UBRS
     "Nazmir": "Battle for Azeroth",
     "Stormsong Valley": "Battle for Azeroth",
     "Tiragarde Sound": "Battle for Azeroth",
@@ -386,6 +388,15 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "Masters' Perch": "Midnight",
     "Nexus-Point Xenas": "Midnight",
     "Midnight Delves": "Midnight",  # catch-all for delve / world drops
+    # Midnight 12.0.7 / 12.1
+    "The Coiled Isle": "Midnight",
+    "Vaults of Atal'Utek": "Midnight",
+    "The Venomous Abyss": "Midnight",
+    "The Tidebound Grotto": "Midnight",
+    "Altar of Fangs": "Midnight",
+    "Naigtal": "Midnight",
+    "Val": "Midnight",
+    "Sporefall": "Midnight",  # Rotmire drop (12.0.7)
 
     # The War Within (patch content released during TWW)
     "K'aresh": "The War Within",
@@ -536,6 +547,10 @@ ZONE_TO_MAPID: dict[str, int] = {
     # Midnight other
     "Chamber of Heart": 1021,
     "Amirdrassil": 2239,          # Bel'ameth (outdoor tree)
+    "Naigtal": 2600,              # Zuronar sells here (and in Val)
+    "Val": 2599,                  # Zuronar sells here (and in Naigtal)
+    "The Coiled Isle": 2512,      # Midnight 12.1 outdoor zone (Tortollan)
+    "Vaults of Atal'Utek": 2509,  # Midnight 12.1 dungeon
     "Midnight Delves": 2537,       # Quel'Thalas continent map
     # Neighborhoods (player housing)
     "Founder's Point": 2352,
@@ -545,6 +560,13 @@ ZONE_TO_MAPID: dict[str, int] = {
     "Court of Stars": 761,
     "Darkheart Thicket": 733,
     "Deadmines": 55,
+    "Kings' Rest": 1004,   # BfA Zuldazar dungeon (King Dazar boss drop)
+    "Upper Blackrock Spire": 617,  # WoD UBRS (Warlord Zaela boss drop)
+    # Midnight 12.1 instances (base floor; per-boss floors via BossFloorMaps)
+    "The Venomous Abyss": 2606,
+    "Altar of Fangs": 2588,
+    "The Tidebound Grotto": 2632,
+    "Sporefall": 2427,
     "Deadwind Pass": 42,
     "Freehold": 936,
     "Iron Docks": 595,
@@ -579,6 +601,10 @@ TRUSTED_ZONE_IDS: dict[int, bool] = {
     2424: True,  # Isle of Quel'Danas
     2437: True,  # Zul'Aman
     2444: True,  # Masters' Perch (sub-zone of Voidstorm)
+    2509: True,  # Vaults of Atal'Utek (Midnight 12.1)
+    2512: True,  # The Coiled Isle (Midnight 12.1)
+    2599: True,  # Val (Midnight 12.0.7)
+    2600: True,  # Naigtal (Midnight 12.0.7)
 }
 
 # ---------------------------------------------------------------------------
@@ -938,6 +964,79 @@ def compute_recently_added_ids(
     return selected
 
 
+# Wowhead's plain-NPC item listings are ambiguous: a dungeon boss's loot is
+# shaped exactly like a vendor entry (type 1 = "NPC (vendor or drop)"), so the
+# fallback promotion below would mislabel boss drops as "Purchase from <boss>".
+# Curated by npcID (verified via the item page's Sold-by vs Dropped-by
+# listviews); value = the EJ boss name, so BossFloorMaps navigation resolves.
+PROMOTED_NPC_DROPS: dict[int, str] = {
+    136160: "Dazar, The First King",  # "King Dazar" — Kings' Rest; dropped-by only (confirmed in-game)
+    77120:  "Warlord Zaela",          # Upper Blackrock Spire; dropped-by only
+}
+
+# Curated per-item field overrides, applied to the merged catalog just before
+# faction-vendor auto-generation / serialization. Use for items whose true
+# acquisition can't be derived from any scraped source (secrets, event
+# oddities). Keys are decorIDs; values are item-dict fields set verbatim
+# (including `sources`, `factionVendors`, and the free-text `sourceNote`
+# rendered in the detail panel).
+MANUAL_ITEM_FIXUPS: dict[int, dict[str, Any]] = {
+    25546: {  # Pepe — secret find, then buy the copy from a faction vendor
+        # (Wowhead item=276230 comments, patch 12.1.0). NB: primary
+        # vendor/npcID/coords are NOT set here — the factionVendors-clearing
+        # pass nulls them for dual-vendor items; the UI re-derives them from
+        # factionVendors per faction at runtime.
+        "zone": "Founder's Point",
+        "sources": [{"type": "Vendor", "value": "Perry Winkles"}],
+        "factionVendors": {
+            "Alliance": {"name": "Perry Winkles", "npcID": 267795,
+                         "zone": "Founder's Point", "x": 53.8, "y": 41.6},
+            "Horde":    {"name": "Agratha", "npcID": 267794,
+                         "zone": "Razorwind Shores", "x": 53.6, "y": 54.4},
+        },
+        "sourceNote": "First find Pepe sitting on a board near the Steward in "
+                      "Founder's Point (53.1, 40.0). Once found, buy the "
+                      "Mechanically Indistinguishable Pepe from Perry Winkles "
+                      "(Alliance) or Agratha (Horde) for 10 Community Coupons.",
+    },
+}
+
+_BOSS_WORDS: set | None = None
+_BOSS_INSTANCES: dict | None = None
+
+
+def _load_boss_data() -> tuple[set, dict]:
+    """Lazily load boss_dump: distinctive boss-name words + boss→instance map."""
+    global _BOSS_WORDS, _BOSS_INSTANCES
+    if _BOSS_WORDS is None:
+        words: set = set()
+        instances: dict = {}
+        try:
+            with open(BOSS_DUMP_JSON, encoding="utf-8") as fh:
+                for b in json.load(fh):
+                    name = b.get("bossName", "")
+                    for w in re.split(r"[^A-Za-z']+", name):
+                        if len(w) > 4:
+                            words.add(w.lower())
+                    if name and b.get("instanceName"):
+                        instances[name.lower()] = b["instanceName"]
+        except (OSError, ValueError) as exc:
+            logger.warning("boss_dump.json unavailable (%s) — boss-drop zone "
+                           "derivation and boss-name warnings disabled", exc)
+        _BOSS_WORDS = words
+        _BOSS_INSTANCES = instances
+    return _BOSS_WORDS, _BOSS_INSTANCES
+
+
+def _boss_name_words() -> set:
+    return _load_boss_data()[0]
+
+
+def _boss_instance_names() -> dict:
+    """Lowercased EJ boss name -> instance name (e.g. 'warlord zaela' -> 'Upper Blackrock Spire')."""
+    return _load_boss_data()[1]
+
+
 def promote_wowhead_npc_fallback(
     item: dict,
     extra: dict,
@@ -981,7 +1080,10 @@ def promote_wowhead_npc_fallback(
         return False
 
     primary = npc_sources[0]
-    item["vendor"] = primary["sourceDetail"]
+    # Boss NPC? Promote as a Drop (EJ boss name) instead of a Vendor.
+    drop_boss = PROMOTED_NPC_DROPS.get(primary.get("sourceID"))
+    if drop_boss is None:
+        item["vendor"] = primary["sourceDetail"]
     if primary.get("sourceID"):
         item["npcID"] = primary.get("sourceID")
 
@@ -1006,9 +1108,32 @@ def promote_wowhead_npc_fallback(
     if map_id and not item.get("mapID"):
         item["mapID"] = map_id
 
+    # Boss drops: default the zone to the boss's EJ instance so navigation
+    # behaves like native dungeon-drop items (entrance + boss-floor lookup).
+    if drop_boss and not item.get("zone"):
+        inst = _boss_instance_names().get(drop_boss.lower())
+        if inst:
+            item["zone"] = inst
+            inst_map = zone_to_mapid.get(inst)
+            if inst_map and not item.get("mapID"):
+                item["mapID"] = inst_map
+
     srcs = item.setdefault("sources", [])
-    if not any(s.get("type") == "Vendor" for s in srcs):
-        srcs.insert(0, {"type": "Vendor", "value": primary["sourceDetail"]})
+    src_type = "Drop" if drop_boss else "Vendor"
+    src_value = drop_boss or primary["sourceDetail"]
+    if not any(s.get("type") == src_type for s in srcs):
+        srcs.insert(0, {"type": src_type, "value": src_value})
+
+    # Future-scan guard: a promoted "vendor" with no Wowhead vendor costs and a
+    # boss-like name is probably a mislabeled drop — surface it for review.
+    if drop_boss is None and logger_ is not None and not extra.get("wowheadVendorCosts"):
+        nwords = {w.lower() for w in re.split(r"[^A-Za-z']+", primary["sourceDetail"]) if len(w) > 4}
+        if nwords & _boss_name_words():
+            logger_.warning(
+                "  decorID=%s '%s': promoted NPC '%s' has no vendor costs and a "
+                "boss-like name — verify Sold-by vs Dropped-by on Wowhead; if a "
+                "drop, add its npcID to PROMOTED_NPC_DROPS",
+                item.get("decorID"), item.get("name"), primary["sourceDetail"])
 
     if logger_ is not None:
         coord_blurb = ""
@@ -1017,9 +1142,10 @@ def promote_wowhead_npc_fallback(
         elif item.get("npcX") is not None:
             coord_blurb = f" @ ({item['npcX']:.1f},{item['npcY']:.1f})"
         logger_.info(
-            "  decorID=%s '%s': promoted Wowhead NPC '%s' (id=%s) to primary vendor%s",
+            "  decorID=%s '%s': promoted Wowhead NPC '%s' (id=%s) to primary %s%s",
             item.get("decorID"), item.get("name"),
             primary["sourceDetail"], primary.get("sourceID"),
+            "drop (boss)" if drop_boss else "vendor",
             coord_blurb,
         )
     return True
@@ -1363,6 +1489,7 @@ DUNGEON_ENTRANCES: dict[str, tuple[str, float, float] | tuple[str, float, float,
     "Deadmines":                    ("Westfall",              42.5,  71.8),
     "Shadowfang Keep":              ("Silverpine Forest",     44.8,  67.8),
     "Blackrock Depths":             ("Searing Gorge",         35.4,  84.7),
+    "Upper Blackrock Spire":        ("Burning Steppes",       29.7,  37.7),  # Blackrock Mountain
     # TBC
     "Karazhan":                     ("Deadwind Pass",         46.9,  74.7),
     # WotLK
@@ -1543,6 +1670,8 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     # Zandalar
     "Zuldazar": "Zandalar",
     "Dazar'alor": "Zandalar",
+    "Kings' Rest": "Zandalar",
+    "Upper Blackrock Spire": "Eastern Kingdoms",
     "Nazmir": "Zandalar",
     # Kul Tiras
     "Stormsong Valley": "Kul Tiras",
@@ -1600,6 +1729,15 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     "Nexus-Point Xenas": "Quel'Thalas",
     "Midnight Delves": "Quel'Thalas",
     "Isle of Quel'Danas": "Quel'Thalas",
+    # Midnight 12.0.7 / 12.1
+    "The Coiled Isle": "Quel'Thalas",
+    "Vaults of Atal'Utek": "Quel'Thalas",
+    "The Venomous Abyss": "Quel'Thalas",
+    "The Tidebound Grotto": "Quel'Thalas",
+    "Altar of Fangs": "Quel'Thalas",
+    "Naigtal": "Quel'Thalas",
+    "Val": "Quel'Thalas",
+    "Sporefall": "Quel'Thalas",
     # Neighborhoods (player housing)
     "Founder's Point": "Neighborhoods",
     "Razorwind Shores": "Neighborhoods",
@@ -1946,6 +2084,7 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
     # Runtime Lua code checks these for nil before use.
     optional_fields = [
         ("itemID", lua_number(item.get("itemID"))),
+        ("sourceNote", lua_string(item.get("sourceNote"))),
         ("quality", lua_number(item.get("quality"))),
         ("iconTexture", lua_number(item.get("iconTexture"))),
         ("asset", lua_number(item.get("asset"))),
@@ -2742,6 +2881,17 @@ def main() -> None:
                 fixup_count += 1
     if fixup_count:
         logger.info("Applied zone fixups to %d items", fixup_count)
+
+    # Curated per-item overrides (secrets / unscrapeable acquisitions) —
+    # applied before faction-vendor auto-generation so fixed items are final.
+    manual_fix_count = 0
+    for _mf_item in catalog:
+        _mf = MANUAL_ITEM_FIXUPS.get(_mf_item.get("decorID"))
+        if _mf:
+            _mf_item.update(_mf)
+            manual_fix_count += 1
+    if manual_fix_count:
+        logger.info("Applied MANUAL_ITEM_FIXUPS to %d items", manual_fix_count)
 
     # Auto-generate factionVendors for neighborhood items missing them
     auto_fv_count = _auto_generate_faction_vendors(catalog)

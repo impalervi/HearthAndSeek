@@ -2925,6 +2925,19 @@ function NS.UI.InitCatalogDetail(parent)
     parent._containerLines = containerLines
 
     ---------------------------------------------------------------------------
+    -- Source note: optional free-text acquisition instructions (item.sourceNote),
+    -- e.g. "First find Pepe sitting on a board near the Steward...". Rendered
+    -- directly below the item's source line(s), anchored dynamically in
+    -- ShowItem() since the element it follows varies by source type.
+    ---------------------------------------------------------------------------
+    parent._sourceNote = middleChild:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    parent._sourceNote:SetJustifyH("LEFT")
+    parent._sourceNote:SetWordWrap(true)
+    parent._sourceNote:SetSpacing(2)
+    parent._sourceNote:SetTextColor(0.75, 0.78, 0.85, 1)
+    parent._sourceNote:Hide()
+
+    ---------------------------------------------------------------------------
     -- Quest Chain scroll frame (shown only for Quest items with chain data)
     ---------------------------------------------------------------------------
     local CHAIN_LINE_HEIGHT = 16
@@ -4528,6 +4541,24 @@ function NS.UI.CatalogDetail_ShowItem(item)
         end
     end
 
+    -- Source note: optional free-text acquisition instructions (e.g. Pepe's
+    -- "find the NPC, then buy from the vendor" description). Shown directly
+    -- below the item's source line(s) — whatever chainAnchor currently is —
+    -- and becomes the new chainAnchor so the separator/chain area (and
+    -- anything else that follows) stacks below it instead of overlapping.
+    if item.sourceNote and item.sourceNote ~= "" then
+        detailPanel._sourceNote:SetText(item.sourceNote)
+        detailPanel._sourceNote:ClearAllPoints()
+        detailPanel._sourceNote:SetPoint("TOP", chainAnchor, "BOTTOM", 0, -6)
+        detailPanel._sourceNote:SetPoint("LEFT", detailPanel._middleChild, "LEFT", 4, 0)
+        detailPanel._sourceNote:SetPoint("RIGHT", detailPanel._middleChild, "RIGHT", -4, 0)
+        detailPanel._sourceNote:Show()
+        chainAnchor = detailPanel._sourceNote
+    else
+        detailPanel._sourceNote:SetText("")
+        detailPanel._sourceNote:Hide()
+    end
+
     -- Re-anchor pre-chain separator
     detailPanel._sepBeforeChain:ClearAllPoints()
     detailPanel._sepBeforeChain:SetPoint("TOP", chainAnchor, "BOTTOM", 0, -6)
@@ -5943,6 +5974,9 @@ function NS.UI.CatalogDetail_ShowItem(item)
             if detailPanel._containerLines[i].text:IsShown() then
                 sourceH = sourceH + 2 + (detailPanel._containerLines[i].text:GetStringHeight() or 12)
             end
+        end
+        if detailPanel._sourceNote:IsShown() then
+            sourceH = sourceH + 6 + (detailPanel._sourceNote:GetStringHeight() or 14)
         end
         if detailPanel._sepBeforeChain:IsShown() then
             sourceH = sourceH + 6 + 1 -- gap + sepBeforeChain height

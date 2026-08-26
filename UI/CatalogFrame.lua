@@ -410,12 +410,59 @@ local function AddDropdownScroll(panel, panelWidth)
 end
 
 --- Compute actual content height inside a dropdown scrollChild and resize panel
---- (capped at DropdownMaxHeight).
+--- (capped at DropdownMaxHeight). Panels with a pinned footer strip (see
+--- AttachPinnedFooter) reserve its height OUTSIDE the scrollable content:
+--- when content fits, the panel is sized to content + footer exactly so
+--- the footer sits right below the content with no dead gap; when capped
+--- at max height, only the content region scrolls and the footer stays put.
 local function FitDropdownToContent(panel, scrollChild)
     local contentH = scrollChild:GetHeight()
     local maxH = (CatSizing and CatSizing.DropdownMaxHeight) or 400
-    local panelH = math.min(contentH + 8, maxH)
+    local footerH = panel._pinnedFooterHeight or 0
+    local panelH = math.min(contentH + 8 + footerH, maxH)
     panel:SetHeight(panelH)
+end
+
+--- Attach a footer strip (separator + one full-width button) pinned to the
+--- BOTTOM of a dropdown panel, outside the scroll clip: the clip frame's
+--- bottom edge is raised above the strip, so wheel-scrolling moves only the
+--- list content and the button never scrolls out of view. Records the
+--- reserved height in panel._pinnedFooterHeight, which
+--- FitDropdownToContent folds into the panel-height calculation.
+--- Returns the footer button.
+local PINNED_FOOTER_H = 41   -- 6 gap + 1 sep + 8 gap + 22 button + 4 pad
+local function AttachPinnedFooter(panel, buttonText, onClick)
+    local footer = CreateFrame("Frame", nil, panel)
+    footer:SetHeight(PINNED_FOOTER_H)
+    footer:SetPoint("BOTTOMLEFT",  panel, "BOTTOMLEFT",  4, 4)
+    footer:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -4, 4)
+    -- Swallow wheel events so hovering the footer doesn't scroll the list
+    -- (the panel itself is the wheel handler — see AddDropdownScroll).
+    footer:EnableMouseWheel(true)
+    footer:SetScript("OnMouseWheel", function() end)
+
+    local sep = footer:CreateTexture(nil, "ARTWORK")
+    sep:SetHeight(1)
+    sep:SetPoint("TOPLEFT",  footer, "TOPLEFT",  4, -6)
+    sep:SetPoint("TOPRIGHT", footer, "TOPRIGHT", -4, -6)
+    sep:SetColorTexture(0.4, 0.35, 0.2, 0.8)
+
+    local btn = CreateFrame("Button", nil, footer, "UIPanelButtonTemplate")
+    btn:SetHeight(22)
+    btn:SetPoint("TOPLEFT",  footer, "TOPLEFT",  2, -15)
+    btn:SetPoint("TOPRIGHT", footer, "TOPRIGHT", -2, -15)
+    btn:SetText(buttonText)
+    btn:SetScript("OnClick", onClick)
+
+    -- Raise the scroll clip's bottom above the footer so scrolled content
+    -- clips at the separator instead of sliding underneath the button.
+    if panel._scroll then
+        panel._scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT",
+            -4, 4 + PINNED_FOOTER_H)
+    end
+    panel._pinnedFooterHeight = PINNED_FOOTER_H
+    panel._pinnedFooter = footer
+    return btn
 end
 
 local function CreateFilterCheckbox(parent, labelText, yOffset, color, onClick)
@@ -445,6 +492,209 @@ local function CreateFilterCheckbox(parent, labelText, yOffset, color, onClick)
     end)
 
     return check, yOffset - 22
+end
+
+-------------------------------------------------------------------------------
+-- Alert Filters dropdown: a list of saved alerts. Picking one clears the current
+-- filters and loads that alert's saved filter-set as the active filters (shown
+-- as normal Active Filters pills; cleared via Reset) — see ApplyAlertFilterSet.
+-- Rebuilt on each open so create/rename/delete are always reflected.
+-------------------------------------------------------------------------------
+local function PopulateAlertDropdown(panel)
+    local sc = panel._scrollChild
+    if not sc then return end
+    panel._alertRows = panel._alertRows or {}
+
+    local ROW_H = 22
+    local allNames = (NS.Alerts and NS.Alerts.List) and NS.Alerts.List() or {}
+    -- Only alerts that actually have filters can be applied here (a filter-less
+    -- alert would just load an empty set); hide them from the list.
+    local names, anyAlerts = {}, #allNames > 0
+    for _, n in ipairs(allNames) do
+        if not (NS.Alerts.HasFilters) or NS.Alerts.HasFilters(n) then
+            names[#names + 1] = n
+        end
+    end
+
+    local active = NS.UI._activeAlertFilter
+
+    local y = -6
+
+    -- Header option: "Show current zone only". When on, picking an alert also
+    -- restricts the view to the player's current zone (same set the chat
+    -- notification counts), so the numbers match. Persisted in settings.
+    if not panel._zoneCheck then
+        local cb = CreateFrame("CheckButton", nil, sc, "UICheckButtonTemplate")
+        cb:SetSize(20, 20)
+        cb:SetHitRectInsets(0, -190, 0, 0)
+        local lbl = sc:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+        lbl:SetPoint("LEFT", cb, "RIGHT", 2, 0)
+        lbl:SetText("Show current zone only")
+        lbl:SetTextColor(0.85, 0.88, 0.95, 1)
+        cb._label = lbl
+        cb:SetScript("OnClick", function(self)
+            local on = self:GetChecked() and true or false
+            if NS.db and NS.db.settings then
+                NS.db.settings.alertFilterZoneOnly = on
+            end
+            -- Reflect the toggle immediately on the current view: checking adds
+            -- the current-zone pill to whatever filters are active; unchecking
+            -- removes it. (Selecting an alert row also honours this setting.)
+            if not NS.UI.CatalogGrid_SetZoneRestriction then return end
+            if on then
+                local set, zoneName
+                if NS.AlertsNotifier and NS.AlertsNotifier.GetCurrentZoneItemSet then
+                    set, zoneName = NS.AlertsNotifier.GetCurrentZoneItemSet()
+                end
+                if not set and NS.Utils and NS.Utils.PrintMessage then
+                    NS.Utils.PrintMessage(
+                        "|cffffd200Zone Alerts|r - couldn't determine your current zone; showing no items.")
+                end
+                NS.UI.CatalogGrid_SetZoneRestriction(set or {}, zoneName)
+            else
+                NS.UI.CatalogGrid_SetZoneRestriction(nil, nil)
+            end
+        end)
+        cb:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText("Show current zone only", 1, 1, 1)
+            GameTooltip:AddLine(
+                "Also restrict the alert's items to your current zone, matching the chat notification's count.",
+                0.8, 0.8, 0.8, true)
+            GameTooltip:Show()
+        end)
+        cb:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        panel._zoneCheck = cb
+
+        local sep = sc:CreateTexture(nil, "ARTWORK")
+        sep:SetHeight(1)
+        sep:SetColorTexture(0.35, 0.30, 0.18, 0.8)
+        panel._zoneSep = sep
+    end
+    panel._zoneCheck:ClearAllPoints()
+    panel._zoneCheck:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+    panel._zoneCheck:SetChecked(
+        NS.db and NS.db.settings and NS.db.settings.alertFilterZoneOnly and true or false)
+    panel._zoneCheck:Show()
+    panel._zoneCheck._label:Show()
+    y = y - 24
+    panel._zoneSep:ClearAllPoints()
+    panel._zoneSep:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+    panel._zoneSep:SetPoint("TOPRIGHT", sc, "TOPRIGHT", -6, y)
+    panel._zoneSep:Show()
+    y = y - 6
+
+    local idx = 0
+    local function nextRow()
+        idx = idx + 1
+        local row = panel._alertRows[idx]
+        if not row then
+            row = CreateFrame("Button", nil, sc)
+            row:SetHeight(ROW_H)
+            local hl = row:CreateTexture(nil, "HIGHLIGHT")
+            hl:SetAllPoints()
+            hl:SetColorTexture(1, 0.82, 0, 0.15)
+            -- Radio button (single-select: only one alert loads at a time). It's
+            -- display-only — mouse disabled so the whole row handles the click.
+            row._radio = CreateFrame("CheckButton", nil, row, "UIRadioButtonTemplate")
+            row._radio:SetSize(16, 16)
+            row._radio:SetPoint("LEFT", row, "LEFT", 8, 0)
+            row._radio:EnableMouse(false)
+            row._label = row:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+            row._label:SetPoint("LEFT", row._radio, "RIGHT", 4, 0)
+            row._label:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+            row._label:SetJustifyH("LEFT")
+            row._label:SetWordWrap(false)
+            panel._alertRows[idx] = row
+        end
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", sc, "TOPLEFT", 0, y)
+        row:SetPoint("TOPRIGHT", sc, "TOPRIGHT", 0, y)
+        row:EnableMouse(true)
+        row:Show()
+        y = y - ROW_H
+        return row
+    end
+
+    -- One row per alert: picking it loads the alert's saved filters as the
+    -- active catalog filters (see NS.UI.ApplyAlertFilterSet). The radio reflects
+    -- which alert (if any) is currently loaded; Reset clears it.
+    for _, name in ipairs(names) do
+        local thisName = name
+        local row = nextRow()
+        row._radio:Show()
+        row._radio:SetChecked(active == thisName)
+        row._label:SetText(thisName)
+        row._label:SetTextColor(1, 0.95, 0.85, 1)
+        row:SetScript("OnClick", function()
+            CloseActiveDropdown()
+            local f = NS.Alerts and NS.Alerts.GetFilters and NS.Alerts.GetFilters(thisName)
+            if not (f and NS.UI.ApplyAlertFilterSet) then return end
+            -- "Current zone only": restrict to the same item set the chat
+            -- notification counts. If the zone can't be resolved, restrict to
+            -- nothing (an empty set) — matching "no notification here".
+            local zoneSet, zoneLabel
+            local zoneOnly = NS.db and NS.db.settings and NS.db.settings.alertFilterZoneOnly
+            if zoneOnly and NS.AlertsNotifier and NS.AlertsNotifier.GetCurrentZoneItemSet then
+                local set, zoneName = NS.AlertsNotifier.GetCurrentZoneItemSet()
+                zoneSet = set or {}
+                zoneLabel = zoneName   -- nil if the zone couldn't be resolved
+                if not set and NS.Utils and NS.Utils.PrintMessage then
+                    NS.Utils.PrintMessage(
+                        "|cffffd200Zone Alerts|r - couldn't determine your current zone; showing no items.")
+                end
+            end
+            NS.UI.ApplyAlertFilterSet(f, thisName, zoneSet, zoneLabel)
+        end)
+    end
+
+    if #names == 0 then
+        local row = nextRow()
+        row._radio:Hide()
+        if anyAlerts then
+            row._label:SetText("No alerts with filters yet \226\128\148 add filters with the bell.")
+        else
+            row._label:SetText("No alerts yet \226\128\148 create some with the bell.")
+        end
+        row._label:SetTextColor(0.55, 0.55, 0.60, 1)
+        row:SetScript("OnClick", nil)
+        row:EnableMouse(false)
+    end
+
+    -- Hide any leftover pooled rows from a previous (longer) open.
+    for i = idx + 1, #panel._alertRows do
+        panel._alertRows[i]:Hide()
+    end
+
+    -- Footer: separator + "Manage Alerts" (mirrors the Collections dropdown).
+    y = y - 6
+    if not panel._manageAlertsBtn then
+        local sep = sc:CreateTexture(nil, "ARTWORK")
+        sep:SetHeight(1)
+        sep:SetColorTexture(0.4, 0.35, 0.2, 0.8)
+        panel._alertSep = sep
+        local mb = CreateFrame("Button", nil, sc, "UIPanelButtonTemplate")
+        mb:SetHeight(22)
+        mb:SetText("Manage Alerts")
+        mb:SetScript("OnClick", function()
+            CloseActiveDropdown()
+            if NS.UI.OpenAlertsManager then NS.UI.OpenAlertsManager() end
+        end)
+        panel._manageAlertsBtn = mb
+    end
+    panel._alertSep:ClearAllPoints()
+    panel._alertSep:SetPoint("TOPLEFT", sc, "TOPLEFT", 8, y)
+    panel._alertSep:SetPoint("TOPRIGHT", sc, "TOPRIGHT", -8, y)
+    panel._alertSep:Show()
+    y = y - 9
+    panel._manageAlertsBtn:ClearAllPoints()
+    panel._manageAlertsBtn:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+    panel._manageAlertsBtn:SetPoint("TOPRIGHT", sc, "TOPRIGHT", -6, y)
+    panel._manageAlertsBtn:Show()
+    y = y - 22 - 4
+
+    sc:SetHeight(math.max(1, -y + 4))
+    FitDropdownToContent(panel, sc)
 end
 
 local function CreateFilterGroup(contentFrame, groupName, anchorFrame, color, childList, dropdownPanel, groupsListRef, childWidgetTbl, groupWidgetTbl, toggleGroupFn, toggleKey)
@@ -1208,11 +1458,21 @@ end
 local function rebuildFavoritesUserCollections(secContent)
     secContent._userCollWidgets = secContent._userCollWidgets or {}
     -- Hide previously-built widgets and unregister them from filterWidgets.
+    -- Ownership note: this cleanup only touches keys from OUR OWN previous
+    -- build (regular collections). The Blueprints dropdown registers its
+    -- checkboxes under the same filterWidgets.favorites table (tagged
+    -- _isBlueprint = true; see PopulateBlueprintsDropdown) — never wipe an
+    -- entry the blueprints panel currently owns, even if a stale record of
+    -- ours shares the key (e.g. a collection converted to a blueprint
+    -- between rebuilds).
     for _, w in ipairs(secContent._userCollWidgets) do
         w.check:Hide()
         if w.label then w.label:Hide() end
         if w.key and filterWidgets.favorites then
-            filterWidgets.favorites[w.key] = nil
+            local cur = filterWidgets.favorites[w.key]
+            if cur and not cur._isBlueprint then
+                filterWidgets.favorites[w.key] = nil
+            end
         end
     end
     secContent._userCollWidgets = {}
@@ -1222,7 +1482,17 @@ local function rebuildFavoritesUserCollections(secContent)
     local staticHeight = secContent._staticHeight or 0
     local yOff = -staticHeight
 
-    local userColls = (NS.Collections and NS.Collections.List) and NS.Collections.List() or {}
+    -- Blueprint-imported collections get their own "Blueprints" filter-bar
+    -- dropdown (see PopulateBlueprintsDropdown below) and are excluded
+    -- here so they don't show up twice.
+    local userColls = {}
+    if NS.Collections and NS.Collections.List then
+        for _, name in ipairs(NS.Collections.List()) do
+            if not (NS.Collections.IsBlueprint and NS.Collections.IsBlueprint(name)) then
+                userColls[#userColls + 1] = name
+            end
+        end
+    end
 
     -- Visual separator between the static items and the user-defined
     -- collection block. Only shown when at least one user collection
@@ -1295,7 +1565,33 @@ NS.UI.RebuildFavoritesUserCollections = rebuildFavoritesUserCollections
 -- filter dropdown. Rebuilds checkboxes, recomputes heights, and
 -- re-applies grid filters so the count badges reflect the new state.
 -------------------------------------------------------------------------------
+-- Drop blueprint-owned entries (tagged _isBlueprint by
+-- PopulateBlueprintsDropdown) from the shared favorites registry when
+-- their collection was deleted, renamed (old key orphaned), or is no
+-- longer a blueprint. Called on every blueprints-dropdown populate AND
+-- from RefreshCollectionsDropdown, so manager-side delete/rename cleans
+-- the registry immediately — without this, a checked-then-deleted
+-- blueprint would keep its footer pill alive via the stale entry.
+local function PruneBlueprintRegistry()
+    local reg = filterWidgets.favorites
+    if not reg then return end
+    for key, w in pairs(reg) do
+        if w._isBlueprint then
+            local name = key:sub(9)  -- strip "userCol_" prefix
+            local stillBlueprint = NS.Collections
+                and NS.Collections.Exists and NS.Collections.Exists(name)
+                and NS.Collections.IsBlueprint and NS.Collections.IsBlueprint(name)
+            if not stillBlueprint then
+                if w.check then w.check:Hide() end
+                if w.label then w.label:Hide() end
+                reg[key] = nil
+            end
+        end
+    end
+end
+
 function NS.UI.RefreshCollectionsDropdown()
+    PruneBlueprintRegistry()
     local panel = dropdownPanels and dropdownPanels["favorites"]
     if not panel or not panel._favoritesSecContent then return end
     rebuildFavoritesUserCollections(panel._favoritesSecContent)
@@ -1303,6 +1599,114 @@ function NS.UI.RefreshCollectionsDropdown()
     if NS.UI.CatalogGrid_ApplyFilters then
         NS.UI.CatalogGrid_ApplyFilters()
     end
+end
+
+-------------------------------------------------------------------------------
+-- Blueprints filter dropdown: mirrors the Alert Filters custom-button
+-- pattern (not FILTER_SECTIONS-driven). One checkbox per blueprint
+-- collection (NS.Collections.IsBlueprint) — kept separate from the regular
+-- Collections dropdown, which excludes them (see rebuildFavoritesUserCollections
+-- above). Rebuilt on every OnShow so create/rename/delete/import via the
+-- Collections Manager are always reflected without needing an explicit
+-- refresh hook.
+-------------------------------------------------------------------------------
+local function PopulateBlueprintsDropdown(panel)
+    local sc = panel._scrollChild
+    if not sc then return end
+
+    -- Clear stale registry entries first (deleted/renamed/demoted
+    -- blueprints); surviving keys are re-registered below with fresh
+    -- widget references, which the consumers (RefreshFooterBar pills,
+    -- ResetAllFilters, UpdateFilterCounts) pick up automatically since
+    -- they read the registry at run time.
+    PruneBlueprintRegistry()
+
+    panel._bpWidgets = panel._bpWidgets or {}
+    for _, w in ipairs(panel._bpWidgets) do
+        w.check:Hide()
+        if w.label then w.label:Hide() end
+    end
+    panel._bpWidgets = {}
+
+    local blueprints = {}
+    if NS.Collections and NS.Collections.List then
+        for _, name in ipairs(NS.Collections.List()) do
+            if NS.Collections.IsBlueprint and NS.Collections.IsBlueprint(name) then
+                blueprints[#blueprints + 1] = name
+            end
+        end
+    end
+
+    local fs = NS.UI.CatalogGrid_GetFilterState and NS.UI.CatalogGrid_GetFilterState() or {}
+    local y = -6
+
+    if not panel._bpEmptyText then
+        local t = sc:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+        t:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, 0)
+        t:SetWidth(200)
+        t:SetJustifyH("LEFT")
+        t:SetWordWrap(true)
+        t:SetTextColor(0.55, 0.55, 0.55, 1)
+        t:SetText("No blueprints yet — use Import Blueprint in Manage Blueprints.")
+        panel._bpEmptyText = t
+    end
+
+    if #blueprints == 0 then
+        panel._bpEmptyText:ClearAllPoints()
+        panel._bpEmptyText:SetPoint("TOPLEFT", sc, "TOPLEFT", 6, y)
+        panel._bpEmptyText:Show()
+        y = y - (panel._bpEmptyText:GetStringHeight() or 28) - 10
+    else
+        panel._bpEmptyText:Hide()
+        for _, name in ipairs(blueprints) do
+            local key = "userCol_" .. name
+            local count = NS.Collections.Count(name)
+            local labelText = name .. "  |cff888888(" .. count .. ")|r"
+            local r, g, b = NS.Collections.GetColor(name)
+            local check, newY = CreateFilterCheckbox(sc, labelText, y, { r, g, b },
+                function(checked)
+                    local fn = NS.UI.CatalogGrid_ToggleCollections
+                    if fn then fn(key, checked) end
+                end)
+            -- Checked state: live filterState wins once the key exists
+            -- there; before that (init-time populate, filters not yet
+            -- restored) fall back to savedFilters like the regular
+            -- userCol_ checkboxes in rebuildFavoritesUserCollections do.
+            if fs[key] ~= nil then
+                check:SetChecked(fs[key] == true)
+            else
+                local saved = NS.db and NS.db.savedFilters
+                check:SetChecked((saved and saved[key]) == true)
+            end
+            -- Register in the shared favorites registry with the exact
+            -- shape rebuildFavoritesUserCollections uses for regular
+            -- userCol_ widgets, so the footer pills (RefreshFooterBar),
+            -- Reset All Filters, and dynamic counts (UpdateFilterCounts)
+            -- treat blueprint filters identically. _isBlueprint marks
+            -- ownership: exempt from the regular rebuild's cleanup,
+            -- pruned by PruneBlueprintRegistry instead. Re-registering
+            -- on each populate replaces any previous widget reference.
+            filterWidgets.favorites = filterWidgets.favorites or {}
+            filterWidgets.favorites[key] = {
+                check        = check,
+                label        = check._label,
+                namePrefix   = name,
+                countKey     = key,
+                countColor   = "888888",
+                _isBlueprint = true,
+            }
+            panel._bpWidgets[#panel._bpWidgets + 1] = { check = check, label = check._label }
+            y = newY
+        end
+    end
+
+    -- The "Manage Blueprints" footer is NOT part of this scrollable
+    -- content — it's a pinned strip on the panel itself, attached once at
+    -- button-creation time (see CreateBlueprintsFilterButton), so it stays
+    -- visible however far the checkbox list scrolls.
+    sc:SetHeight(math.abs(y))
+    FitDropdownToContent(panel, sc)
+    if panel._updateScrollThumb then panel._updateScrollThumb() end
 end
 
 -------------------------------------------------------------------------------
@@ -1373,6 +1777,71 @@ local function InitFilterBar(parentFrame)
     barSep:SetPoint("BOTTOMLEFT", filterBar, "BOTTOMLEFT", 0, 0)
     barSep:SetPoint("BOTTOMRIGHT", filterBar, "BOTTOMRIGHT", 0, 0)
     barSep:SetColorTexture(0.25, 0.25, 0.28, 1)
+
+    -- Blueprints button (custom dropdown, mirrors Alert Filters below;
+    -- not FILTER_SECTIONS-driven). Created via this helper INSIDE the
+    -- button loop so it sits IMMEDIATELY AFTER the Collections
+    -- ("favorites") button in the anchor chain; it returns the button so
+    -- the loop can thread prevBtn through it, keeping the chain intact
+    -- for every button that follows. Blueprint-imported collections get
+    -- their own filter-bar entry, separate from the regular Collections
+    -- dropdown (which excludes them — see rebuildFavoritesUserCollections).
+    local function CreateBlueprintsFilterButton(anchorBtn)
+        local btn = CreateFrame("Button", nil, filterBar)
+        btn:SetSize(92, CatSizing.FilterBarHeight - 8)
+        if anchorBtn then
+            btn:SetPoint("LEFT", anchorBtn, "RIGHT", 3, 0)
+        else
+            btn:SetPoint("LEFT", filterBar, "LEFT", 6, 0)
+        end
+        NS.UI.RegisterWhatsNewAnchor("blueprintsBtn", btn)
+        local btnBg = btn:CreateTexture(nil, "BACKGROUND")
+        btnBg:SetAllPoints()
+        btnBg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
+        btn._bg = btnBg
+        local btnLabel = btn:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
+        btnLabel:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        btnLabel:SetText("Blueprints")
+        btnLabel:SetTextColor(1, 0.82, 0, 1)
+        btn._label = btnLabel
+        btn._isDropdownOpen = false
+        btn._btnDef = { key = "blueprints" }
+        btn:SetScript("OnEnter", function(self)
+            if not self._isDropdownOpen and not self._isActive then
+                self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonActive")
+            end
+            self._label:SetTextColor(1, 0.95, 0.4, 1)
+        end)
+        btn:SetScript("OnLeave", function(self)
+            if not self._isDropdownOpen and not self._isActive then
+                self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
+            end
+            self._label:SetTextColor(1, 0.82, 0, 1)
+        end)
+
+        local panel = CreateDropdownPanel(parentFrame, btn, 220)
+        AddDropdownScroll(panel, 220)
+        -- Footer pinned to the panel bottom, outside the scroll clip —
+        -- always visible regardless of list scroll position.
+        AttachPinnedFooter(panel, "Manage Blueprints", function()
+            CloseActiveDropdown()
+            if NS.UI.OpenBlueprintsManager then
+                NS.UI.OpenBlueprintsManager()
+            end
+        end)
+        panel:SetScript("OnShow", function() PopulateBlueprintsDropdown(panel) end)
+        -- Populate once now (panel still hidden) so blueprint checkboxes
+        -- are registered in filterWidgets.favorites from the start —
+        -- matching regular collections, whose widgets are built during
+        -- InitFilterBar. Without this, a blueprint filter restored from
+        -- savedFilters wouldn't get its footer pill until the dropdown
+        -- was opened once.
+        PopulateBlueprintsDropdown(panel)
+        btn._panel = panel
+        btn:SetScript("OnClick", function(self) OpenDropdown(panel, self) end)
+        filterBarButtons[#filterBarButtons + 1] = btn
+        return btn
+    end
 
     -- Create each filter bar button
     local prevBtn = nil
@@ -1461,50 +1930,38 @@ local function InitFilterBar(parentFrame)
             end
 
             -- Collections dropdown footer: separator + "Manage Collections"
-            -- button. Anchored RELATIVE to the favorites secContent so it
-            -- follows automatically as user-collection checkboxes are
-            -- added/removed. Only the favorites button gets this footer.
-            local footerHeight = 0
+            -- button, pinned to the PANEL bottom outside the scroll clip
+            -- (AttachPinnedFooter) so it stays visible however far the
+            -- checkbox list scrolls. Its height is reserved via
+            -- panel._pinnedFooterHeight, which FitDropdownToContent adds
+            -- on top of the scrollable content height — it is NOT part of
+            -- contentYOff / scrollChild height. Only the favorites button
+            -- gets this footer.
             if btnDef.key == "favorites" and favoritesSecContent then
-                local sep = scrollChild:CreateTexture(nil, "ARTWORK")
-                sep:SetHeight(1)
-                sep:SetPoint("TOPLEFT", favoritesSecContent, "BOTTOMLEFT", 8, -6)
-                sep:SetPoint("TOPRIGHT", favoritesSecContent, "BOTTOMRIGHT", -8, -6)
-                sep:SetColorTexture(0.4, 0.35, 0.2, 0.8)
-
-                local manageBtn = CreateFrame("Button", nil, scrollChild,
-                    "UIPanelButtonTemplate")
-                manageBtn:SetHeight(22)
-                manageBtn:SetPoint("TOPLEFT", favoritesSecContent, "BOTTOMLEFT", 6, -15)
-                manageBtn:SetPoint("TOPRIGHT", favoritesSecContent, "BOTTOMRIGHT", -6, -15)
-                manageBtn:SetText("Manage Collections")
-                manageBtn:SetScript("OnClick", function()
-                    CloseActiveDropdown()
-                    if NS.UI.OpenCollectionsManager then
-                        NS.UI.OpenCollectionsManager()
-                    end
-                end)
-                footerHeight = 6 + 1 + 8 + 22 + 4   -- gap+sep+gap+button+pad
-                contentYOff = contentYOff - footerHeight
-                panel._manageCollectionsBtn = manageBtn
-                panel._collectionsFooterHeight = footerHeight
+                panel._manageCollectionsBtn = AttachPinnedFooter(panel,
+                    "Manage Collections", function()
+                        CloseActiveDropdown()
+                        if NS.UI.OpenCollectionsManager then
+                            NS.UI.OpenCollectionsManager()
+                        end
+                    end)
                 panel._favoritesSecContent = favoritesSecContent
             end
 
             scrollChild:SetHeight(math.abs(contentYOff))
             FitDropdownToContent(panel, scrollChild)
 
-            -- Recalc helper: updates scrollChild height + panel size after group expand/collapse
+            -- Recalc helper: updates scrollChild height + panel size after
+            -- group expand/collapse. The pinned footer lives outside the
+            -- scrollable content, so it's deliberately absent here —
+            -- FitDropdownToContent folds its reserved strip into the panel
+            -- height on its own.
             panel._recalcScrollHeight = function()
                 local sc = panel._scrollChild
                 local total = (sc._headerOverhead or 0)
                 for _, sec in ipairs(sc._secContents or {}) do
                     total = total + sec:GetHeight()
                 end
-                -- Account for the favorites footer (separator + Manage button)
-                -- when present; it's anchored relative to the section but
-                -- _secContents only sums section heights, not the footer.
-                total = total + (panel._collectionsFooterHeight or 0)
                 sc:SetHeight(total)
                 FitDropdownToContent(panel, sc)
                 -- Clamp scroll offset if content shrunk
@@ -1558,6 +2015,57 @@ local function InitFilterBar(parentFrame)
 
         filterBarButtons[#filterBarButtons + 1] = btn
         prevBtn = btn
+
+        -- The Blueprints button lives right after Collections in the bar
+        -- order. Threading prevBtn through it keeps the anchor chain
+        -- intact for every FILTER_BAR_BUTTONS entry that follows.
+        if btnDef.key == "favorites" then
+            prevBtn = CreateBlueprintsFilterButton(prevBtn)
+        end
+    end
+
+    -- Alert Filters button (custom dropdown, not FILTER_SECTIONS-driven).
+    do
+        local btn = CreateFrame("Button", nil, filterBar)
+        btn:SetSize(100, CatSizing.FilterBarHeight - 8)
+        if prevBtn then
+            btn:SetPoint("LEFT", prevBtn, "RIGHT", 3, 0)
+        else
+            btn:SetPoint("LEFT", filterBar, "LEFT", 6, 0)
+        end
+        local btnBg = btn:CreateTexture(nil, "BACKGROUND")
+        btnBg:SetAllPoints()
+        btnBg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
+        btn._bg = btnBg
+        local btnLabel = btn:CreateFontString(nil, "OVERLAY", "HearthAndSeek_Normal")
+        btnLabel:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        btnLabel:SetText("Alert Filters")
+        btnLabel:SetTextColor(1, 0.82, 0, 1)
+        btn._label = btnLabel
+        btn._isDropdownOpen = false
+        btn._isAlertButton = true
+        btn._btnDef = { key = "alertfilters" }
+        NS.UI.RegisterWhatsNewAnchor("alertFiltersBtn", btn)
+        btn:SetScript("OnEnter", function(self)
+            if not self._isDropdownOpen and not self._isActive then
+                self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonActive")
+            end
+            self._label:SetTextColor(1, 0.95, 0.4, 1)
+        end)
+        btn:SetScript("OnLeave", function(self)
+            if not self._isDropdownOpen and not self._isActive then
+                self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
+            end
+            self._label:SetTextColor(1, 0.82, 0, 1)
+        end)
+
+        local panel = CreateDropdownPanel(parentFrame, btn, 220)
+        AddDropdownScroll(panel, 220)
+        panel:SetScript("OnShow", function() PopulateAlertDropdown(panel) end)
+        btn._panel = panel
+        btn:SetScript("OnClick", function(self) OpenDropdown(panel, self) end)
+        filterBarButtons[#filterBarButtons + 1] = btn
+        -- (last button in the bar — prevBtn isn't needed past this point)
     end
 
     -- Close dropdowns when main frame hides
@@ -1585,7 +2093,7 @@ local function UpdateFilterBarButtonStates()
         local btnDef = btn._btnDef
         local hasActive = false
 
-        for _, secID in ipairs(btnDef.sectionIDs) do
+        for _, secID in ipairs(btnDef.sectionIDs or {}) do
             local secDef = FindSectionDef(secID)
             if not secDef then
                 -- skip
@@ -1933,6 +2441,33 @@ local function RefreshFooterBar()
 
     end  -- for FILTER_SECTIONS
 
+    -- Top-level category filters (from the Alert Filters preset). These have no
+    -- sidebar widget, so they live only in filterState.categories and get their
+    -- own pills here; the X removes the category and re-applies.
+    local fsCat = NS.UI.CatalogGrid_GetFilterState and NS.UI.CatalogGrid_GetFilterState()
+    if fsCat and fsCat.categories then
+        local catNames = (NS.CatalogData and NS.CatalogData.CategoryNames) or {}
+        for catID in pairs(fsCat.categories) do
+            local capturedCat = catID
+            AddTag(catNames[catID] or ("Category " .. catID), nil, function()
+                fsCat.categories[capturedCat] = nil
+                if NS.UI.CatalogGrid_ApplyFilters then NS.UI.CatalogGrid_ApplyFilters() end
+            end)
+        end
+    end
+
+    -- "Current zone only" restriction (from the Alert Filters dropdown). Has no
+    -- sidebar widget; lives in filterState._zoneItemSet with a display label.
+    -- Coloured teal to match the zone name in the chat notification. The X clears
+    -- just the zone restriction, leaving the rest of the filters intact.
+    if fsCat and fsCat._zoneItemSet then
+        AddTag(fsCat._zoneItemLabel or "Current zone", { 0.25, 0.80, 0.80 }, function()
+            fsCat._zoneItemSet = nil
+            fsCat._zoneItemLabel = nil
+            if NS.UI.CatalogGrid_ApplyFilters then NS.UI.CatalogGrid_ApplyFilters() end
+        end)
+    end
+
     -- Update footer height: grow downward, capped at MAX_ROWS with scroll
     local numRows = tagIdx > 0 and (yRow + 1) or 1  -- always at least 1 row for label
 
@@ -2025,6 +2560,9 @@ function NS.UI.ResetAllFilters()
         NS.UI._catalogSearchBox:SetText("")
         NS.UI._catalogSearchBox:ClearFocus()
     end
+
+    -- No alert is "loaded" anymore (clears the Alert Filters dropdown radio).
+    NS.UI._activeAlertFilter = nil
 
     -- Reset grid filter state and reapply
     if NS.UI.CatalogGrid_ResetFilters then
@@ -2177,6 +2715,34 @@ local function RestoreFiltersFromSaved()
         end
 
     end
+end
+
+-------------------------------------------------------------------------------
+-- Load an alert's saved filter-set as the active catalog filters: clear
+-- everything, copy the set into filter state, sync the sidebar widgets, then
+-- apply. It then shows as normal Active Filters pills (cleared via Reset).
+-------------------------------------------------------------------------------
+-- `zoneItemSet` (optional): when the "current zone only" option is on, the set
+-- of decorIDs obtainable in the player's current zone (from AlertsNotifier), so
+-- the view mirrors the chat notification. `zoneItemLabel` names the footer pill.
+-- Alert filters always hide collected.
+function NS.UI.ApplyAlertFilterSet(fs, name, zoneItemSet, zoneItemLabel)
+    if type(fs) ~= "table" then return end
+    NS.UI.ResetAllFilters()                    -- clean slate (also clears the marker)
+    if NS.UI.CatalogGrid_ApplyFilterSet then
+        NS.UI.CatalogGrid_ApplyFilterSet(fs, {  -- copy set into filter state (no apply)
+            hideCollected = true,
+            zoneItemSet   = zoneItemSet,
+            zoneItemLabel = zoneItemLabel,
+        })
+    end
+    RestoreFiltersFromSaved()                  -- sync sidebar checkboxes to it
+    if NS.UI.CatalogGrid_ApplyFilters then
+        NS.UI.CatalogGrid_ApplyFilters()       -- grid + counts + footer pills
+    end
+    -- Mark which alert is loaded so the dropdown radio reflects it. Set AFTER the
+    -- reset above (which nils it); cleared again by any manual Reset.
+    NS.UI._activeAlertFilter = name
 end
 
 -------------------------------------------------------------------------------
@@ -2464,15 +3030,24 @@ function NS.UI.InitCatalog()
     settingsHL:SetBlendMode("ADD")
     settingsBtn:SetScript("OnEnter", function()
         settingsIcon:SetVertexColor(1, 0.85, 0.2, 1)
+        GameTooltip:SetOwner(settingsBtn, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:SetText("Settings")
+        GameTooltip:AddLine("Display, filters, vendor overlays, collections, and more.",
+            0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
     end)
     settingsBtn:SetScript("OnLeave", function()
         if not catalogFrame._settingsPanel:IsShown() then
             settingsIcon:SetVertexColor(1, 0.9, 0.45, 1)
         end
+        GameTooltip:Hide()
     end)
     catalogFrame._settingsBtn = settingsBtn
     catalogFrame._settingsIcon = settingsIcon
     NS.UI.RegisterWhatsNewAnchor("settingsBtn", settingsBtn)
+
+    -- (No title-bar Alerts bell: zone alerts are managed via the filter bar's
+    -- Alert Filters dropdown → Manage Alerts.)
 
     -- Settings panel (opens to the right of the main window)
     local settingsPanel = CreateFrame("Frame", nil, catalogFrame, "BackdropTemplate")
@@ -3110,7 +3685,10 @@ function NS.UI.InitCatalog()
     local FOOTER_MAX_ROWS = 4
     local FOOTER_ROW_H = 20
     local FOOTER_TOP_PAD = 6
-    local FOOTER_BOTTOM_PAD = 12  -- space for metallic border strip
+    -- Reserved band below the filter chips: holds the right-aligned credits
+    -- line (~+10 to ~+24 above the footer bottom) plus the 8px metallic border
+    -- strip. Sized so a full row of chips clears the credits text.
+    local FOOTER_BOTTOM_PAD = 20
 
     local filterScroll = CreateFrame("ScrollFrame", nil, footer)
     filterScroll:SetPoint("TOPLEFT", footer, "TOPLEFT", 0, -FOOTER_TOP_PAD)
@@ -3304,6 +3882,19 @@ function NS.UI.InitCatalog()
         resizeTimer = C_Timer.NewTimer(0.1, function()
             resizeTimer = nil
             DoReflow()
+        end)
+    end)
+
+    -- Recompute the grid layout once the frame is actually shown. At build time
+    -- the grid is hidden and its anchor-derived width can resolve as 0, which
+    -- collapses the column count to 1; showing the frame doesn't change its size,
+    -- so OnSizeChanged never fires to fix it. Defer one frame so the layout is
+    -- resolved, then reflow (a no-op if the column count is already correct).
+    catalogFrame:HookScript("OnShow", function()
+        C_Timer.After(0, function()
+            if catalogFrame:IsShown() and NS.UI.CatalogGrid_Reflow then
+                NS.UI.CatalogGrid_Reflow()
+            end
         end)
     end)
 

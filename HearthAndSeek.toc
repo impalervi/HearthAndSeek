@@ -1,8 +1,8 @@
-## Interface: 120007
+## Interface: 120100
 ## Title: |cffffd200Hearth & Seek|r |cffaaaaaaDecor Catalog|r
 ## Notes: Discover and navigate to every Player Housing decoration source — vendors, quests, treasures, and more
 ## Author: ImpalerV
-## Version: 2.1.1
+## Version: 2.2.0
 ## SavedVariables: HearthAndSeekDB
 ## IconTexture: Interface\AddOns\HearthAndSeek\Media\Icons\HearthAndSeek
 ## X-Category: Housing
@@ -19,12 +19,18 @@ Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 Core\Constants.lua
 Core\Fonts.lua
 Core\Utils.lua
+Core\ItemFilter.lua
 Core\ModelSceneUtils.lua
 Core\Collections.lua
+Core\CollectionShare.lua
+Core\BlueprintImport.lua
+Core\Alerts.lua
+Core\AlertsEngine.lua
 Core\Init.lua
 
 # Data
 Data\CatalogData.lua
+Data\CatalogFixups.lua
 Data\QuestChains.lua
 
 # Modules
@@ -33,6 +39,8 @@ Modules\VendorOverlay.lua
 Modules\CraftingOrderOverlay.lua
 Modules\TooltipModelPreview.lua
 Modules\CatalogDumper.lua
+Modules\AlertsNotifier.lua
+Modules\HousingDashboardLink.lua
 
 # UI (XML templates must load before Lua files that reference them)
 UI\CatalogTemplates.xml
@@ -41,5 +49,7 @@ UI\CatalogFrame.lua
 UI\CatalogGrid.lua
 UI\CatalogDetail.lua
 UI\CollectionsManager.lua
+UI\CollectionShareDialog.lua
+UI\AlertsManager.lua
 UI\CollectionsSubmenu.lua
 UI\WhatsNew.lua

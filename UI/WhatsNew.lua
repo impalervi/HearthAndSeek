@@ -43,6 +43,31 @@ NS.UI = NS.UI or {}
 local WHATS_NEW = {
     -- Newest version first. Each block = one addon release.
     {
+        version = "2.2.0",
+        entries = {
+            -- NOTE: plain ASCII only in callout text — WoW's default fonts
+            -- don't render U+2192 "→" / U+2014 "—" (they show as boxes).
+            {
+                text = "|cffffd200What's New|r\n\n|cffffd200Zone Alerts|r\nGet a chat notification when you enter a zone with uncollected decor matching your filters. Set them up under |cffffd200Alert Filters -> Manage Alerts|r - every notification has a |cff71d5ff[View]|r link straight into the catalog.",
+                anchorTo = "alertFiltersBtn",
+                targetPoint = "BottomEdgeCenter",
+                alignment = "Left",
+            },
+            {
+                text = "|cffffd200What's New|r\n\n|cffffd200Blueprint Collections|r\nImport a housing Blueprint share code and get a collection with all of the blueprint's decor - then track what you're still missing. Find it under |cffffd200Blueprints -> Manage Blueprints|r.",
+                anchorTo = "blueprintsBtn",
+                targetPoint = "BottomEdgeCenter",
+                alignment = "Left",
+            },
+            {
+                text = "|cffffd200What's New|r\n\n|cffffd200Patch 12.1 Decor + Dashboard Shortcut|r\n278 new decor items added (see Collections -> Recently Added). Bonus: CTRL+Left Click a decor entry in Blizzard's Housing Dashboard to open it here.",
+                anchorTo = "searchBox",
+                targetPoint = "BottomEdgeCenter",
+                alignment = "Left",
+            },
+        },
+    },
+    {
         version = "2.0.2",
         entries = {
             {

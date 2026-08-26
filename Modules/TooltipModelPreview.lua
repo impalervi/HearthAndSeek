@@ -234,7 +234,12 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
                 -- `_customTooltipHints = true`. We still set up the
                 -- model preview + click handler below.
                 if not (owner and owner._customTooltipHints) then
-                    tooltip:AddLine("|cff55aaeeALT+Left Click|r for full screen preview", 0.5, 0.5, 0.5)
+                    -- Branded hint: logo icon + gold [H&S] tag (mirrors HDG's
+                    -- icon-in-tooltip pattern).
+                    tooltip:AddLine("|T" .. (NS.LOGO_TEXTURE or "") .. ":14|t "
+                        .. "|cffffd700[H&S]|r "
+                        .. "|cff55aaeeALT+Left Click|r for full screen preview",
+                        0.85, 0.87, 0.92)
                 end
 
                 -- Keep currentItem in sync immediately so ALT+click works

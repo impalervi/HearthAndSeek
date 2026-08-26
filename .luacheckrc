@@ -10,9 +10,12 @@ ignore = {
     "212/self",       -- unused argument 'self' (WoW callback signatures)
 }
 
--- Exclude generated/vendored files
+-- Exclude generated/vendored files. NB: only the *generated* Data files are
+-- excluded, not all of Data/ — hand-written data modules (e.g. CatalogFixups.lua)
+-- must still be linted.
 exclude_files = {
-    "Data/",
+    "Data/CatalogData.lua",
+    "Data/QuestChains.lua",
     "Libs/",
 }
 
@@ -21,12 +24,17 @@ read_globals = {
     -- C_* namespace APIs
     "C_AddOns",
     "C_EncounterJournal",
+    "C_HousingBlueprint",
     "C_HousingCatalog",
     "C_Item",
     "C_Map",
     "C_QuestLog",
     "C_SuperTrack",
+    "C_Texture",
     "C_Timer",
+    "EventRegistry",
+    "HousingCatalogDecorEntryMixin",
+    "ITEM_QUALITY_COLORS",
     "UiMapPoint",
 
     -- Encounter Journal

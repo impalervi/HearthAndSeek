@@ -1,0 +1,88 @@
+"""Integrity guardrails for the shipped catalog (Data/CatalogData.lua) plus its
+runtime corrections (Data/CatalogFixups.lua).
+
+These exist to catch NAVIGATION-breaking data *before it ships* — the exact class
+of bug where a vendor item names a zone the pipeline never mapped to a uiMapID
+(so the CTRL+Right-Click waypoint silently can't resolve), which is how the
+Naigtal/Zuronar items shipped broken. When a future item update trips one of
+these, the fix is to add an entry to Data/CatalogFixups.lua (a new zone in
+ZONE_MAPIDS and/or the vendor's npcID in NPC_LOCATION) — the failure message says
+so — or to fix it upstream in the scraper.
+
+Run:  pytest Tests/test_catalog_integrity.py -q
+Requires:  pip install lupa
+"""
+import os
+import pytest
+
+lupa = pytest.importorskip("lupa")
+from lupa import LuaRuntime
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Housing neighborhoods navigate via a capital portal room, so their vendor items
+# intentionally omit coords (the in-neighborhood vendor positions rotate and are
+# meaningless as world-map pins). Excluded from the coords check only.
+NEIGHBORHOODS = {"Founder's Point", "Razorwind Shores"}
+
+
+@pytest.fixture(scope="module")
+def catalog():
+    lua = LuaRuntime(unpack_returned_tuples=True)
+    ns = lua.table()
+    loader = lua.eval("function(s,n) return assert((loadstring or load)(s,n)) end")
+    # CatalogFixups.lua self-applies on load, patching Items + ZoneToMapID.
+    for rel in ("Data/CatalogData.lua", "Data/CatalogFixups.lua"):
+        with open(os.path.join(REPO, rel), encoding="utf-8") as fh:
+            loader(fh.read(), "@" + rel)("HearthAndSeek", ns)
+    return ns.CatalogData
+
+
+def _resolvable_map(it, z2m):
+    if it.mapID is not None:
+        return True
+    return bool(it.zone and z2m[it.zone] is not None)
+
+
+def test_every_vendor_item_zone_resolves_to_a_mapid(catalog):
+    """A vendor item with a zone MUST resolve to a uiMapID (item.mapID or
+    ZoneToMapID[zone]); otherwise its waypoint can't open. This is the Naigtal
+    regression guard."""
+    z2m = catalog.ZoneToMapID
+    broken = []
+    for did, it in catalog.Items.items():
+        if it.sourceType == "Vendor" and it.zone and not _resolvable_map(it, z2m):
+            broken.append((int(did), str(it.name), str(it.zone)))
+    assert not broken, (
+        "%d vendor item(s) whose zone has no uiMapID (navigation dead). Add the "
+        "zone to ZONE_MAPIDS and/or the vendor npcID to NPC_LOCATION in "
+        "Data/CatalogFixups.lua:\n" % len(broken)
+        + "\n".join("  decorID=%d %r zone=%r" % r for r in sorted(broken)[:30]))
+
+
+def test_non_neighborhood_vendor_items_have_coords(catalog):
+    """A non-neighborhood vendor item that resolves to a map should also carry
+    coords, else the map opens with no waypoint pin (Naigtal also had no coords)."""
+    z2m = catalog.ZoneToMapID
+    broken = []
+    for did, it in catalog.Items.items():
+        if (it.sourceType == "Vendor" and it.zone
+                and str(it.zone) not in NEIGHBORHOODS
+                and _resolvable_map(it, z2m)
+                and (it.npcX is None or it.npcY is None)):
+            broken.append((int(did), str(it.name), str(it.zone)))
+    assert not broken, (
+        "%d non-neighborhood vendor item(s) with no coords (map opens, no pin). "
+        "Add npcX/npcY via NPC_LOCATION in Data/CatalogFixups.lua:\n" % len(broken)
+        + "\n".join("  decorID=%d %r zone=%r" % r for r in sorted(broken)[:30]))
+
+
+def test_zuronar_items_are_navigable(catalog):
+    """Explicit lock-in for the reported fix: every Zuronar (npcID 198166) item
+    resolves to Naigtal with coords."""
+    z2m = catalog.ZoneToMapID
+    zuronar = [it for _, it in catalog.Items.items() if it.npcID == 198166]
+    assert zuronar, "expected Zuronar items in the catalog"
+    for it in zuronar:
+        assert it.mapID == 2600 or z2m[str(it.zone)] == 2600
+        assert it.npcX is not None and it.npcY is not None
