@@ -264,3 +264,102 @@ class TestExportImport:
             assert env.collections.Contains(stored, i)
         r, g, b = env.collections.GetColor(stored)
         assert abs(r - 0.3) < 1 / 255 and abs(g - 0.6) < 1 / 255 and abs(b - 0.9) < 1 / 255
+
+
+# ---------------------------------------------------------------------------
+# Blueprint metadata (parallel _bpcodes table on Collections)
+# ---------------------------------------------------------------------------
+class TestBlueprintMetadata:
+    def test_set_get_isblueprint(self, env):
+        env.collections.Create("BP")
+        assert env.collections.IsBlueprint("BP") is False
+        assert env.collections.SetBlueprintCode("BP", "ABC-123") is True
+        assert env.collections.GetBlueprintCode("BP") == "ABC-123"
+        assert env.collections.IsBlueprint("BP") is True
+
+    def test_regular_collection_untouched(self, env):
+        env.collections.Create("Reg")
+        assert env.collections.GetBlueprintCode("Reg") is None
+        assert env.collections.IsBlueprint("Reg") is False
+
+    def test_rename_carries_code(self, env):
+        env.collections.Create("BP")
+        env.collections.SetBlueprintCode("BP", "CODE-9")
+        assert env.collections.Rename("BP", "Palace") is True
+        assert env.collections.GetBlueprintCode("Palace") == "CODE-9"
+        assert env.collections.GetBlueprintCode("BP") is None
+
+    def test_delete_clears_code(self, env):
+        env.collections.Create("BP")
+        env.collections.SetBlueprintCode("BP", "CODE-9")
+        env.collections.Delete("BP")
+        env.collections.Create("BP")          # same name, fresh collection
+        assert env.collections.IsBlueprint("BP") is False
+
+    def test_set_rejects_missing_or_empty(self, env):
+        assert env.collections.SetBlueprintCode("nope", "X")[0] is False \
+            or env.collections.SetBlueprintCode("nope", "X") is False
+        env.collections.Create("BP")
+        ok = env.collections.SetBlueprintCode("BP", "")
+        assert ok is False or ok[0] is False
+
+    def test_init_prunes_orphan_codes(self, env):
+        env.collections.Create("BP")
+        env.collections.SetBlueprintCode("BP", "CODE-9")
+        # simulate hand-deleted collection with leftover code, then re-Init
+        env.lua.execute("HS_saved = ...")  # placeholder no-op guard
+        saved = env.saved
+        saved.collections["BP"] = None
+        env.collections.Init(saved)
+        assert env.collections.GetBlueprintCode("BP") is None
+
+
+# ---------------------------------------------------------------------------
+# Independent caps: regular collections vs blueprint collections (40 each)
+# ---------------------------------------------------------------------------
+def _reason(ret):
+    return ret if isinstance(ret, tuple) else (ret, None)
+
+
+class TestIndependentCaps:
+    def test_caps_are_40_each(self, env):
+        assert int(env.collections.MAX_COUNT) == 40
+        assert int(env.collections.MAX_BLUEPRINTS) == 40
+
+    def test_create_blueprint_atomic(self, env):
+        ok = env.collections.CreateBlueprint("BP", "CODE-1")
+        assert ok is True
+        assert env.collections.IsBlueprint("BP") is True
+        assert int(env.collections.CountBlueprints()) == 1
+        assert int(env.collections.CountRegular()) == 0
+
+    def test_regular_cap_ignores_blueprints(self, env):
+        for i in range(5):
+            env.collections.CreateBlueprint("BP%d" % i, "C%d" % i)
+        cap = int(env.collections.MAX_COUNT)
+        for i in range(cap):
+            assert env.collections.Create("Reg%02d" % i) is True
+        ok, why = _reason(env.collections.Create("Overflow"))
+        assert ok is False and why == env.collections.ERR_AT_CAP
+        # blueprints still importable at regular cap
+        assert env.collections.CreateBlueprint("BPx", "CX") is True
+
+    def test_blueprint_cap_ignores_regulars(self, env):
+        env.collections.Create("Reg")
+        cap = int(env.collections.MAX_BLUEPRINTS)
+        for i in range(cap):
+            assert env.collections.CreateBlueprint("BP%02d" % i, "C%d" % i) is True
+        ok, why = _reason(env.collections.CreateBlueprint("BPover", "CO"))
+        assert ok is False and why == env.collections.ERR_AT_CAP
+        # regulars still creatable at blueprint cap
+        assert env.collections.Create("Reg2") is True
+
+    def test_conversion_respects_blueprint_cap(self, env):
+        cap = int(env.collections.MAX_BLUEPRINTS)
+        for i in range(cap):
+            env.collections.CreateBlueprint("BP%02d" % i, "C%d" % i)
+        env.collections.Create("Reg")
+        ok = env.collections.SetBlueprintCode("Reg", "CONV")
+        assert ok is False or ok[0] is False
+        # updating an existing blueprint's code is still allowed at cap
+        assert env.collections.SetBlueprintCode("BP00", "NEW") is True

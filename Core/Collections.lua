@@ -11,12 +11,13 @@
 --     {
 --       _order  = { "My Bedroom", "Beach House", ... },     -- creation order
 --       _colors = { ["My Bedroom"] = { r, g, b }, ... },    -- per-collection display color (parallel to membership)
+--       _bpcodes = { ["Blueprint 1"] = "<share code>" },    -- origin code for blueprint-imported collections
 --       ["My Bedroom"] = { [decorID]=true, [decorID]=true, ... },
 --       ["Beach House"] = { ... },
 --     }
 --
 -- Names starting with "_" are reserved for sentinels (`_order`,
--- `_colors`). Public callers should never see them.
+-- `_colors`, `_bpcodes`). Public callers should never see them.
 -------------------------------------------------------------------------------
 local _, NS = ...
 
@@ -26,8 +27,9 @@ local Collections = NS.Collections
 -------------------------------------------------------------------------------
 -- Configuration
 -------------------------------------------------------------------------------
-Collections.MAX_COUNT     = 20    -- soft cap; Create() refuses past this
-Collections.MAX_NAME_LEN  = 20    -- fits the manager row's name column without truncation
+Collections.MAX_COUNT      = 40   -- cap for REGULAR collections (Create refuses past this)
+Collections.MAX_BLUEPRINTS = 40   -- separate cap for blueprint-imported collections
+Collections.MAX_NAME_LEN   = 20   -- fits the manager row's name column without truncation
 
 -- Default display color for a collection that has never been recolored.
 -- Soft cyan, matching the original hardcoded shade so existing collections
@@ -85,8 +87,9 @@ end
 function Collections.Init(saved)
     if type(saved) ~= "table" then return end
     saved.collections = saved.collections or {}
-    saved.collections._order  = saved.collections._order  or {}
-    saved.collections._colors = saved.collections._colors or {}
+    saved.collections._order   = saved.collections._order   or {}
+    saved.collections._colors  = saved.collections._colors  or {}
+    saved.collections._bpcodes = saved.collections._bpcodes or {}
     Collections._db = saved.collections
 
     -- Reconcile _order vs actual keys: drop missing names, append any
@@ -118,6 +121,12 @@ function Collections.Init(saved)
     for name in pairs(Collections._db._colors) do
         if type(Collections._db[name]) ~= "table" then
             Collections._db._colors[name] = nil
+        end
+    end
+    -- Same for orphaned blueprint codes.
+    for name in pairs(Collections._db._bpcodes) do
+        if type(Collections._db[name]) ~= "table" then
+            Collections._db._bpcodes[name] = nil
         end
     end
 end
@@ -171,16 +180,58 @@ end
 
 --- Create a new collection. Returns (true) on success, or (false, reason)
 --- where reason is one of the ERR_* constants.
+--- Number of regular (non-blueprint) collections.
+function Collections.CountRegular()
+    local db = Collections._db
+    if not db then return 0 end
+    local n = 0
+    for _, name in ipairs(db._order) do
+        if not (db._bpcodes and db._bpcodes[name]) then n = n + 1 end
+    end
+    return n
+end
+
+--- Number of blueprint-imported collections.
+function Collections.CountBlueprints()
+    local db = Collections._db
+    if not db then return 0 end
+    local n = 0
+    for _, name in ipairs(db._order) do
+        if db._bpcodes and db._bpcodes[name] then n = n + 1 end
+    end
+    return n
+end
+
 function Collections.Create(name)
     if not Collections._db then return false, Collections.ERR_NO_DB end
     name = trim(name)
     local err = validateName(name)
     if err then return false, err end
-    if #Collections._db._order >= Collections.MAX_COUNT then
+    -- Regular-collection cap only; blueprints have their own (see below).
+    if Collections.CountRegular() >= Collections.MAX_COUNT then
         return false, Collections.ERR_AT_CAP
     end
     Collections._db[name] = {}
     table.insert(Collections._db._order, name)
+    return true
+end
+
+--- Atomically create a blueprint-imported collection (create + tag). Uses the
+--- BLUEPRINT cap, not the regular one — a plain Create() would count the new
+--- collection against the regular cap during the moment before tagging.
+function Collections.CreateBlueprint(name, code)
+    if not Collections._db then return false, Collections.ERR_NO_DB end
+    if type(code) ~= "string" or code == "" then return false, Collections.ERR_NOT_FOUND end
+    name = trim(name)
+    local err = validateName(name)
+    if err then return false, err end
+    if Collections.CountBlueprints() >= Collections.MAX_BLUEPRINTS then
+        return false, Collections.ERR_AT_CAP
+    end
+    Collections._db[name] = {}
+    table.insert(Collections._db._order, name)
+    Collections._db._bpcodes = Collections._db._bpcodes or {}
+    Collections._db._bpcodes[name] = code
     return true
 end
 
@@ -200,6 +251,11 @@ function Collections.Rename(oldName, newName)
         colours[newName] = colours[oldName]
         colours[oldName] = nil
     end
+    local codes = Collections._db._bpcodes
+    if codes and codes[oldName] then
+        codes[newName] = codes[oldName]
+        codes[oldName] = nil
+    end
     local idx = indexOf(oldName)
     if idx then Collections._db._order[idx] = newName end
     return true
@@ -212,6 +268,7 @@ function Collections.Delete(name)
     if not Collections.Exists(name) then return false, Collections.ERR_NOT_FOUND end
     Collections._db[name] = nil
     if Collections._db._colors then Collections._db._colors[name] = nil end
+    if Collections._db._bpcodes then Collections._db._bpcodes[name] = nil end
     local idx = indexOf(name)
     if idx then table.remove(Collections._db._order, idx) end
     return true
@@ -290,4 +347,39 @@ function Collections.ResetColor(name)
         Collections._db._colors[name] = nil
     end
     return true
+end
+
+-------------------------------------------------------------------------------
+-- Blueprint metadata: a collection imported from a WoW housing Blueprint
+-- keeps its origin share code (parallel `_bpcodes` table), so the user can
+-- re-share either the blueprint code or the H&S collection code. Having a
+-- stored code is what makes a collection a "Blueprint collection" (it then
+-- lives in the Blueprints manager section / dropdown instead of Collections).
+-------------------------------------------------------------------------------
+
+--- Attach the origin blueprint share code to an existing collection.
+--- Converting a regular collection into a blueprint respects the blueprint
+--- cap (updating the code on an existing blueprint is always allowed).
+function Collections.SetBlueprintCode(name, code)
+    if not Collections._db then return false, Collections.ERR_NO_DB end
+    if not Collections.Exists(name) then return false, Collections.ERR_NOT_FOUND end
+    if type(code) ~= "string" or code == "" then return false, Collections.ERR_NOT_FOUND end
+    if not Collections.IsBlueprint(name)
+        and Collections.CountBlueprints() >= Collections.MAX_BLUEPRINTS then
+        return false, Collections.ERR_AT_CAP
+    end
+    Collections._db._bpcodes = Collections._db._bpcodes or {}
+    Collections._db._bpcodes[name] = code
+    return true
+end
+
+--- The origin blueprint share code, or nil for regular collections.
+function Collections.GetBlueprintCode(name)
+    local db = Collections._db
+    return db and db._bpcodes and db._bpcodes[name] or nil
+end
+
+--- Whether this collection was imported from a housing Blueprint.
+function Collections.IsBlueprint(name)
+    return Collections.GetBlueprintCode(name) ~= nil
 end

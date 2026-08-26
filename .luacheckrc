@@ -24,6 +24,7 @@ read_globals = {
     -- C_* namespace APIs
     "C_AddOns",
     "C_EncounterJournal",
+    "C_HousingBlueprint",
     "C_HousingCatalog",
     "C_Item",
     "C_Map",

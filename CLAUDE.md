@@ -25,7 +25,10 @@ that collaborates with the user directly:
 - **Never merge feature → release/main, tag, or push** until the user has
   tested in-game and explicitly confirmed.
 - **Always deploy (mirror repo → WoW install) after edits** — the user
-  `/reload`s the install copy, not the dev repo.
+  `/reload`s the install copy, not the dev repo. Deploy with a FULL sweep
+  (`bash scripts/deploy.sh` or a parity loop over all .lua/.toc), never
+  selective per-file copies — a partially-deployed feature nil-guards into
+  silent wrong behavior (this exact bug shipped once).
 - **Data safety:** back up SavedVariables before DB-schema/dump work; back up
   the scraper caches before pipeline changes (`bash scripts/backup_cache.sh`);
   never overwrite the catalog DB (use `--merge`); never bulk-delete
