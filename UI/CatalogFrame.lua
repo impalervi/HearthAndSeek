@@ -1794,6 +1794,7 @@ local function InitFilterBar(parentFrame)
         else
             btn:SetPoint("LEFT", filterBar, "LEFT", 6, 0)
         end
+        NS.UI.RegisterWhatsNewAnchor("blueprintsBtn", btn)
         local btnBg = btn:CreateTexture(nil, "BACKGROUND")
         btnBg:SetAllPoints()
         btnBg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonNormal")
@@ -2044,6 +2045,7 @@ local function InitFilterBar(parentFrame)
         btn._isDropdownOpen = false
         btn._isAlertButton = true
         btn._btnDef = { key = "alertfilters" }
+        NS.UI.RegisterWhatsNewAnchor("alertFiltersBtn", btn)
         btn:SetScript("OnEnter", function(self)
             if not self._isDropdownOpen and not self._isActive then
                 self._bg:SetTexture("Interface\\AddOns\\HearthAndSeek\\Media\\Textures\\FilterButtonActive")
@@ -3044,36 +3046,8 @@ function NS.UI.InitCatalog()
     catalogFrame._settingsIcon = settingsIcon
     NS.UI.RegisterWhatsNewAnchor("settingsBtn", settingsBtn)
 
-    -- Alerts button (bell), left of the gear. Opens the zone-alerts manager.
-    local alertsBtn = CreateFrame("Button", nil, titleBar)
-    alertsBtn:SetSize(32, 32)
-    alertsBtn:SetPoint("RIGHT", settingsBtn, "LEFT", 6, 0)
-    -- Broadcast/speech glyph — fitting, since alerts arrive in the chat window.
-    local alertsIcon = alertsBtn:CreateTexture(nil, "ARTWORK")
-    alertsIcon:SetSize(18, 18)
-    alertsIcon:SetPoint("CENTER", 0, 0)
-    alertsIcon:SetTexture("Interface\\FriendsFrame\\UI-Toast-BroadcastIcon")
-    alertsIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    local alertsHL = alertsBtn:CreateTexture(nil, "HIGHLIGHT")
-    alertsHL:SetAllPoints()
-    alertsHL:SetTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
-    alertsHL:SetBlendMode("ADD")
-    alertsBtn:SetScript("OnEnter", function()
-        GameTooltip:SetOwner(alertsBtn, "ANCHOR_BOTTOMLEFT")
-        GameTooltip:SetText("Zone Alerts")
-        GameTooltip:AddLine("Get chat notifications about uncollected decor in the zone you enter.",
-            0.8, 0.8, 0.8, true)
-        GameTooltip:Show()
-    end)
-    alertsBtn:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-    -- Toggle: clicking the bell while the Alerts page is open closes it.
-    alertsBtn:SetScript("OnClick", function()
-        if NS.UI.ToggleAlertsManager then NS.UI.ToggleAlertsManager() end
-    end)
-    catalogFrame._alertsBtn = alertsBtn
-    NS.UI.RegisterWhatsNewAnchor("alertsBtn", alertsBtn)
+    -- (No title-bar Alerts bell: zone alerts are managed via the filter bar's
+    -- Alert Filters dropdown → Manage Alerts.)
 
     -- Settings panel (opens to the right of the main window)
     local settingsPanel = CreateFrame("Frame", nil, catalogFrame, "BackdropTemplate")
@@ -3542,7 +3516,7 @@ function NS.UI.InitCatalog()
     local searchBox = CreateFrame("EditBox", "HearthAndSeekCatalogSearch", titleBar,
                                    "SearchBoxTemplate")
     searchBox:SetSize(CatSizing.SearchBoxWidth, 26)
-    searchBox:SetPoint("RIGHT", alertsBtn, "LEFT", -8, 0)
+    searchBox:SetPoint("RIGHT", settingsBtn, "LEFT", -8, 0)
     searchBox:SetAutoFocus(false)
     searchBox:SetScript("OnTextChanged", function(self)
         SearchBoxTemplate_OnTextChanged(self)
