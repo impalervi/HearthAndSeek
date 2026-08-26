@@ -48,7 +48,7 @@ local WHATS_NEW = {
             -- NOTE: plain ASCII only in callout text — WoW's default fonts
             -- don't render U+2192 "→" / U+2014 "—" (they show as boxes).
             {
-                text = "|cffffd200What's New|r\n\n|cffffd200Zone Alerts|r\nGet a chat notification when you enter a zone with uncollected decor matching your filters. Set them up under |cffffd200Alert Filters -> Manage Alerts|r - every notification has a [View] link straight into the catalog.",
+                text = "|cffffd200What's New|r\n\n|cffffd200Zone Alerts|r\nGet a chat notification when you enter a zone with uncollected decor matching your filters. Set them up under |cffffd200Alert Filters -> Manage Alerts|r - every notification has a |cff71d5ff[View]|r link straight into the catalog.",
                 anchorTo = "alertFiltersBtn",
                 targetPoint = "BottomEdgeCenter",
                 alignment = "Left",
