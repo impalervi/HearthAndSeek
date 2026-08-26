@@ -2,16 +2,13 @@ v2.2.0
 
 New Features
 - Zone Alerts — subscribe to a filter combination (source, category, rarity, themes...) and get a chat notification when you enter a zone with uncollected decor matching it. Set up alerts under Alert Filters -> Manage Alerts; every notification ends with a [View] link that opens the catalog showing exactly those items.
-- Alert Filters dropdown — load any alert's saved filters into the catalog with one click, optionally restricted to your current zone so the view matches the chat count.
 - Blueprint Collections — import a WoW housing Blueprint share code and get a collection with all of the blueprint's decor items. Blueprints have their own manage page and filter dropdown, and their Export offers both the Blueprint code and the H&S collection code. Separate limits: 40 collections + 40 blueprints.
-- Collection sharing — export any collection as a compact code (including its color) and import codes shared by other players.
 - Housing Dashboard shortcut — CTRL+Left-Click a decor entry in Blizzard's Housing Dashboard to open it in Hearth & Seek, pre-searched to that item.
 - Patch 12.1 catalog update — 278 new decor items (2,129 total) with sources, waypoints, and themes; the new 12.1 zones (The Coiled Isle, Vaults of Atal'Utek, The Venomous Abyss, and more) are fully wired for navigation.
 
 Improvements
 - Collections & Blueprints pages show how many items of each collection you're still missing, with clearer expand indicators on every row.
 - Chat messages and item tooltips now carry the addon logo and gold [Hearth & Seek] / [H&S] tags.
-- The Manage buttons in the Collections and Blueprints dropdowns stay visible while the list scrolls.
 
 Fixes
 - Items wrongly listed as "purchased" from a dungeon boss (e.g. Royal Attendant's Coffin) are now proper drops with boss navigation.
