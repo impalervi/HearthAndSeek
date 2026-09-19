@@ -14,7 +14,7 @@ NS.DEV_MODE = false
 -- Addon metadata
 -------------------------------------------------------------------------------
 NS.ADDON_NAME    = "HearthAndSeek"
-NS.ADDON_VERSION = "2.2.0"
+NS.ADDON_VERSION = "2.2.1"
 -- Addon logo (128x128 RGBA TGA/PNG) — usable in |T...|t texture escapes.
 NS.LOGO_TEXTURE  = "Interface\\AddOns\\HearthAndSeek\\Media\\Icons\\HearthAndSeek"
 NS.ADDON_PREFIX  = "|T" .. NS.LOGO_TEXTURE .. ":16|t |cffffd700[Hearth & Seek]|r "
