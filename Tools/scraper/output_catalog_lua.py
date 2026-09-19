@@ -1987,7 +1987,11 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
         # Stormwind, Dornogal), only apply coords when the VENDOR_COORDS
         # zone matches this specific vendor entry's zone.
         enriched_vendors = []
-        seen_zones: set[str] = set()  # deduplicate after VENDOR_COORDS overrides
+        # Deduplicate by (npcID, zone) — NOT by zone alone. A capital can have
+        # several distinct vendors selling the same item; trimming to one
+        # vendor per zone silently dropped the rest (the biggest cause of our
+        # vendor-coverage gap vs hand-curated vendor maps).
+        seen_pairs: set = set()  # deduplicate after VENDOR_COORDS overrides
         for mv in all_vendors:
             mv_name = mv.get("name", "")
             mv_zone = mv.get("zone", "")
@@ -2019,9 +2023,10 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
                 mv_map_id = ZONE_TO_MAPID.get(mv_zone)
 
             # Deduplicate: same zone after overrides
-            if mv_zone in seen_zones:
+            local_key = (mv_npc_id or mv_name, mv_zone)
+            if local_key in seen_pairs:
                 continue
-            seen_zones.add(mv_zone)
+            seen_pairs.add(local_key)
 
             # Compute expansion priority from the vendor's zone
             mv_expansion = ZONE_TO_EXPANSION.get(mv_zone, "Unknown")
@@ -2040,7 +2045,13 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
 
         if len(enriched_vendors) >= 2:
             # Sort: highest expansion index first, then neutral before faction-specific
-            enriched_vendors.sort(key=lambda v: (v["exp_idx"], 1 if v["faction"] is None else 0), reverse=True)
+            # Coord-bearing vendors first: never promote a coordinate-less
+            # entry (e.g. a rotating garrison vendor) to primary when a
+            # pinnable vendor exists; then newest expansion, then neutral.
+            enriched_vendors.sort(key=lambda v: (
+                1 if v["x"] is not None else 0,
+                v["exp_idx"],
+                1 if v["faction"] is None else 0), reverse=True)
 
             # First = primary vendor (override current item fields)
             primary = enriched_vendors[0]

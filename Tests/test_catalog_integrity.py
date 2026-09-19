@@ -20,10 +20,15 @@ from lupa import LuaRuntime
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Housing neighborhoods navigate via a capital portal room, so their vendor items
-# intentionally omit coords (the in-neighborhood vendor positions rotate and are
-# meaningless as world-map pins). Excluded from the coords check only.
+# Zones whose vendors legitimately have no fixed world-map coords, so their
+# vendor items are exempt from the coords check (the map still names the place,
+# but there's no meaningful world pin):
+#   - Housing neighborhoods navigate via a capital portal room; in-neighborhood
+#     vendor positions rotate.
+#   - WoD garrisons (Frostwall/Lunarfall) are per-player instanced hubs.
 NEIGHBORHOODS = {"Founder's Point", "Razorwind Shores"}
+INSTANCED_HUBS = {"Frostwall", "Lunarfall"}
+COORDLESS_ZONES = NEIGHBORHOODS | INSTANCED_HUBS
 
 
 @pytest.fixture(scope="module")
@@ -67,7 +72,7 @@ def test_non_neighborhood_vendor_items_have_coords(catalog):
     broken = []
     for did, it in catalog.Items.items():
         if (it.sourceType == "Vendor" and it.zone
-                and str(it.zone) not in NEIGHBORHOODS
+                and str(it.zone) not in COORDLESS_ZONES
                 and _resolvable_map(it, z2m)
                 and (it.npcX is None or it.npcY is None)):
             broken.append((int(did), str(it.name), str(it.zone)))
