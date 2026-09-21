@@ -46,7 +46,12 @@ local NPC_LOCATION = {
     -- neither mapID nor coords, so his 6 items couldn't navigate. Make Naigtal the
     -- primary (navigation target) and list Val as an additional vendor so both
     -- zones' alerts still count these items. /way #2600 48.0 83.0 (Naigtal).
+    -- Zuronar has TWO NPC IDs on Wowhead (198166 and 265581) for the same
+    -- vendor; a rescrape can land the items on either. 198166 is the
+    -- in-game-verified ID, so both keys normalize to it (npcID field) with the
+    -- same Naigtal-primary + Val-secondary location data.
     [198166] = {
+        npcID = 198166,
         zone = "Naigtal", mapID = 2600, npcX = 48.0, npcY = 83.0,
         addVendors = {
             { name = "Zuronar", npcID = 198166, zone = "Val",
@@ -54,6 +59,9 @@ local NPC_LOCATION = {
         },
     },
 }
+-- Alias the alternate scrape ID to the same correction (defined after the
+-- table literal so it can reference the canonical entry).
+NPC_LOCATION[265581] = NPC_LOCATION[198166]
 
 -- Zone name -> uiMapID for zones the scraper never emitted (navigation +
 -- zone-alert resolution both key off these).
@@ -105,6 +113,10 @@ function CatalogFixups.Apply(items)
                     if fix.mapID then item.mapID = fix.mapID end
                     if fix.npcX  then item.npcX  = fix.npcX  end
                     if fix.npcY  then item.npcY  = fix.npcY  end
+                    -- Normalize the npcID (a vendor with duplicate NPC IDs can
+                    -- be re-keyed by a rescrape; pin it to the in-game-verified
+                    -- ID so the vendor overlay matches the real NPC).
+                    if fix.npcID then item.npcID = fix.npcID end
 
                     -- Drop stale additional-vendor pins (by mapID).
                     local avs = item.additionalVendors

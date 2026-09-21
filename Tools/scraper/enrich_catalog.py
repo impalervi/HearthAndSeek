@@ -120,6 +120,19 @@ WOWHEAD_ZONE_CORRECTIONS: dict[int, str] = {
 # zone (sub-zones, phases, revisions).  For IDs that appear with multiple zone
 # names, the majority-vote winner is used.
 WH_ZONE_ID_TO_NAME: dict[int, str] = {
+    # Recovered from unmapped sold-by locations (verified via wowhead.com/zone=<id>);
+    # a missing entry silently DROPS that vendor location during Phase 7.
+    139:   "Eastern Plaguelands",
+    141:   "Teldrassil",
+    4706:  "Ruins of Gilneas",
+    7543:  "Broken Shore",
+    7695:  "Icecrown Citadel",
+    8022:  "Mardum, the Shattered Abyss",
+    8499:  "Zuldazar",
+    15105: "Amirdrassil",
+    16365: "The Coiled Isle",
+    16535: "Vaults of Atal'Utek",
+    16943: "Naigtal",
     # Eastern Kingdoms
     4: "Blasted Lands",
     10: "Duskwood",
