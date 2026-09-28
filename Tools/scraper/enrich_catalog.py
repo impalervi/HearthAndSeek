@@ -174,7 +174,7 @@ WH_ZONE_ID_TO_NAME: dict[int, str] = {
     7004: "Frostwall",
     7078: "Lunarfall",
     7332: "Stormshield",
-    7333: "Stormshield",
+    7333: "Warspear",  # was "Stormshield" (majority-vote collision with 7332); verified wowhead.com/zone=7333
     # Legion
     7334: "Mardum, the Shattered Abyss",
     7502: "Dalaran Sewers",
@@ -194,7 +194,7 @@ WH_ZONE_ID_TO_NAME: dict[int, str] = {
     # Battle for Azeroth
     8500: "Nazmir",
     8567: "Tiragarde Sound",
-    8568: "Tiragarde Sound",
+    8568: "Boralus",  # was "Tiragarde Sound" (collision with 8567); verified wowhead.com/zone=8568
     8670: "Dazar'alor",
     9042: "Stormsong Valley",
     9598: "Dazar'alor",
@@ -204,7 +204,7 @@ WH_ZONE_ID_TO_NAME: dict[int, str] = {
     # Amirdrassil / misc
     1657: "Amirdrassil",
     # Dragonflight
-    1537: "Dun Morogh",
+    1537: "Ironforge",  # was "Dun Morogh" (city inside zone); verified wowhead.com/zone=1537
     4755: "Thaldraszus",
     13644: "The Waking Shores",
     13645: "Silvermoon City",
@@ -229,7 +229,9 @@ WH_ZONE_ID_TO_NAME: dict[int, str] = {
     16105: "Founder's Point",
     16215: "Silvermoon City",
     # Housing
-    10290: "Founder's Point",
+    10290: "Founder's Point",  # NOT Mechagon despite wowhead.com/zone=10290's title: Wowhead tags
+    #   housing-neighborhood vendor locations with this ID (17 items). Relabeling it broke
+    #   roaming FP/RS faction pairs; the lone real Mechagon vendor is covered by VENDOR_COORDS.
     14022: "Founder's Point",
     15524: "Razorwind Shores",
 }
@@ -1023,6 +1025,114 @@ def fetch_npc_coords_from_page(npc_id: int) -> Optional[dict]:
 
     cache_put("npc_page_coords", str(npc_id), {"coords": None, "whZoneID": None})
     return None
+
+
+# Neighbourhood radius (map-percent) for picking an NPC's densest sighting.
+MAPPER_DENSITY_RADIUS = 3.0
+
+# Wowhead zone IDs whose vendor locations are STALE: the zone was destroyed /
+# the NPCs relocated, but Wowhead still lists the old location. A vendor entry
+# here must be dropped entirely — kept without coords it would still inflate
+# that zone's alert counts (the Lord Candren bug class).
+STALE_VENDOR_WH_ZONES = {
+    1657,  # Darnassus — burned (BfA); relocated vendors keep an old pin here
+}
+
+
+def _densest_sighting(xs: list, ys: list) -> tuple:
+    """Return the actual sighting point with the most other sightings within
+    MAPPER_DENSITY_RADIUS. Always a REAL location the NPC was seen at, and
+    always in its densest cluster — unlike a per-axis median, which for a
+    two-cluster NPC (two spawn points / merged floors) lands in the empty gap
+    between them. Ties go to the earliest sighting (stable)."""
+    r2 = MAPPER_DENSITY_RADIUS * MAPPER_DENSITY_RADIUS
+    best_i, best_n = 0, -1
+    for i in range(len(xs)):
+        xi, yi = xs[i], ys[i]
+        n = 0
+        for j in range(len(xs)):
+            dx = xs[j] - xi
+            dy = ys[j] - yi
+            if dx * dx + dy * dy <= r2:
+                n += 1
+        if n > best_n:
+            best_i, best_n = i, n
+    return xs[best_i], ys[best_i]
+
+
+def parse_mapper_zone_coords(html: str) -> dict:
+    """
+    Parse the `g_mapperData = {...};` block of a Wowhead NPC page into
+    {whZoneID(int): {"x": float, "y": float}} — ONE representative point per
+    zone: the NPC's densest real sighting (see _densest_sighting). Roaming
+    vendors get a spot inside their patrol blob rather than its fringe, and
+    multi-cluster NPCs get their dominant cluster, never the gap between.
+
+    g_mapperData shape: {"<whZoneID>": [{"count": N, "coords": [[x, y], ...]},
+    ...]} — one entry per floor/layer. Pure (no I/O) so it's unit-testable.
+    """
+    result: dict = {}
+    if not html:
+        return result
+    m = re.search(r"g_mapperData\s*=\s*(\{.*?\});", html, re.DOTALL)
+    if not m:
+        return result
+    try:
+        mapper = json.loads(m.group(1))
+    except (json.JSONDecodeError, TypeError):
+        return result
+    if not isinstance(mapper, dict):
+        return result
+    for zone_key, layers in mapper.items():
+        xs: list = []
+        ys: list = []
+        for layer in layers if isinstance(layers, list) else []:
+            if not isinstance(layer, dict):
+                continue
+            for pair in layer.get("coords") or []:
+                if isinstance(pair, list) and len(pair) >= 2:
+                    try:
+                        xs.append(float(pair[0]))
+                        ys.append(float(pair[1]))
+                    except (TypeError, ValueError):
+                        continue
+        if not xs:
+            continue
+        try:
+            zid = int(zone_key)
+        except (TypeError, ValueError):
+            continue
+        x, y = _densest_sighting(xs, ys)
+        result[zid] = {"x": x, "y": y}
+    return result
+
+
+def fetch_npc_zone_coords(npc_id: int) -> dict:
+    """
+    Per-zone coordinates for an NPC: {whZoneID: {"x", "y"}} covering EVERY
+    zone the NPC appears in (unlike fetch_npc_coords, which returns a single
+    zone + first point). Lets multi-city vendors get correct coords in each
+    city. Cached per NPC under its own prefix (additive cache only).
+
+    A network failure (no HTML) is NOT cached, so a later run can retry; a
+    page with no mapper data IS cached as {} (genuine no-location NPC).
+    """
+    cached = cache_get("npc_zone_coords", str(npc_id))
+    if cached is not None:
+        out: dict = {}
+        for k, v in cached.items():
+            try:
+                out[int(k)] = v
+            except (TypeError, ValueError):
+                continue
+        return out
+
+    html = _rate_limited_get(f"https://www.wowhead.com/npc={npc_id}", expect_json=False)
+    if not html:
+        return {}
+    result = parse_mapper_zone_coords(html)
+    cache_put("npc_zone_coords", str(npc_id), {str(k): v for k, v in result.items()})
+    return result
 
 
 def _extract_coords_from_mapper(mapper: dict) -> Optional[dict]:
@@ -2318,8 +2428,16 @@ def main() -> None:
                 elif react == [-1, 1]:
                     faction = "Horde"
 
+                # Per-zone coordinates from the NPC's page (one fetch per NPC,
+                # cached). Without these, additional vendors carried no x/y and
+                # could never be pinned unless the same NPC was also a primary
+                # vendor elsewhere.
+                zone_coords = fetch_npc_zone_coords(npc_id) if npc_id else {}
+
                 # Expand each location into a separate vendor entry
                 for wh_id in locations:
+                    if wh_id in STALE_VENDOR_WH_ZONES:
+                        continue  # destroyed/relocated zone: vendor isn't there
                     zone_name = WH_ZONE_ID_TO_NAME.get(wh_id)
                     if not zone_name:
                         continue
@@ -2329,13 +2447,22 @@ def main() -> None:
                         continue
                     seen_zones.add(dedup_key)
 
-                    all_vendors.append({
+                    entry = {
                         "npcID": npc_id,
                         "name": npc_name,
                         "zone": zone_name,
                         "whZoneID": wh_id,
                         "faction": faction,
-                    })
+                    }
+                    # Exact zone-key match only. (A zone-NAME fallback was tried
+                    # and removed: it contributed zero coords, and since several
+                    # IDs share a name — including relocation remaps — it could
+                    # pull coordinates from a different map's frame.)
+                    pt = zone_coords.get(wh_id)
+                    if pt:
+                        entry["x"] = pt["x"]
+                        entry["y"] = pt["y"]
+                    all_vendors.append(entry)
 
             if len(all_vendors) >= 2:
                 item["_allVendors"] = all_vendors

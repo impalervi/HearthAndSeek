@@ -2019,6 +2019,15 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
                     mv_y = mv_vc["y"]
                     mv_zone = vc_zone or mv_zone
                     mv_map_id = vc_mapid
+            # No curated override: use the per-zone coords scraped from the
+            # NPC's page (enrich Phase 7). Precedence stays curated > scraped.
+            # Housing neighborhoods are excluded — Wowhead's neighborhood
+            # locations are misleading and those vendors rotate, so they stay
+            # intentionally coordless.
+            if (mv_x is None and mv_zone not in HOUSING_ZONES
+                    and mv.get("x") is not None and mv.get("y") is not None):
+                mv_x = mv["x"]
+                mv_y = mv["y"]
             if not mv_map_id:
                 mv_map_id = ZONE_TO_MAPID.get(mv_zone)
 
@@ -2045,10 +2054,17 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
 
         if len(enriched_vendors) >= 2:
             # Sort: highest expansion index first, then neutral before faction-specific
-            # Coord-bearing vendors first: never promote a coordinate-less
-            # entry (e.g. a rotating garrison vendor) to primary when a
-            # pinnable vendor exists; then newest expansion, then neutral.
+            # The in-game catalog dump's vendor (vendor_name, still untouched
+            # here) outranks any Wowhead-derived ordering: it's what the client
+            # itself reports. Without this, gaining scraped coords re-sorted
+            # primaries — e.g. Lord Candren lost to a tied Ripley Kiefer, which
+            # also silently disabled his npcID-keyed CatalogFixups correction.
+            # Then: coord-bearing vendors first (never promote a coordinate-less
+            # entry such as a rotating garrison vendor when a pinnable one
+            # exists), then newest expansion, then neutral.
+            dump_vendor = vendor_name
             enriched_vendors.sort(key=lambda v: (
+                1 if (dump_vendor and v["name"] == dump_vendor) else 0,
                 1 if v["x"] is not None else 0,
                 v["exp_idx"],
                 1 if v["faction"] is None else 0), reverse=True)

@@ -1,7 +1,82 @@
 # Feature Plan: Housing Vendors on the World Map
 
 Branch: `feature/map-vendor-pins` (off `release/v2.2.1`).
-Status: investigation complete, implementation not started.
+Status: Phase 1 (pure index) done; data-completeness workstream in progress.
+
+## Locked decisions (2026-09-28)
+1. **Vendor coverage = ALL decor sellers, built ourselves.** Every NPC that
+   sells a decor item, including every seller of the same item. Sourced
+   independently from Wowhead (item sold-by pages + NPC-page coordinates).
+   The comparable addon's table is used ONLY as a validation yardstick after
+   we build (gap-finding / count parity) — never read as a data source or
+   shipped. Clean-room holds.
+2. **Detail panel for multi-vendor items: dropdown + smart default.** A vendor
+   dropdown appears only for items with >1 non-faction vendor (~10% of vendor
+   items; faction pairs keep auto-resolving to the player's faction). Default
+   selection = a vendor in the player's CURRENT zone if one exists (the only
+   "nearest" the API can prove — cross-zone distance is not computable),
+   else the primary. "Set Waypoint" targets the current selection.
+
+## Multi-vendor analysis (drives decision 2)
+- 1,085 vendor items. 504 (46%) have ≥2 vendors shipped; 532 (53%) in the
+  full sold-by cache. Max sellers on one item: 5.
+- Of the 504: **397 (79%) are Alliance/Horde pairs** — already solved by
+  factionVendors. Only **~107 (~10% of vendor items)** are genuinely
+  ambiguous; most are 2 NPCs, often in the same zone. 14 span 3–4 zones.
+- Map pins have NO "which vendor" conflict: each seller is its own pin.
+
+## Data-completeness root cause + fix
+- Phase 7 (enrich_catalog multi-vendor discovery) builds additional-vendor
+  entries as {npcID, name, zone, whZoneID, faction} with **no coordinates**.
+  They only gained x/y if that NPC was also a PRIMARY vendor somewhere or had
+  a curated VENDOR_COORDS override. Result: of 261 decor-seller NPCs in the
+  sold-by cache, 199 had coords and 62 never did.
+- The existing NPC coord fetchers take ONE location (first pair / one zone)
+  and the page parser misses the `g_mapperData = {...}` structure live pages
+  use. Fix: parse `g_mapperData` (keys = Wowhead zone IDs → per-zone coord
+  lists) so every seller gets correct coords in EVERY zone it sells in
+  (multi-city NPCs included). Cached per NPC; additive cache only.
+- Validation: after regenerating, compare our pinnable vendor set against the
+  comparable addon's vendor list as a yardstick; investigate remaining gaps
+  individually and source any real ones independently.
+
+## Learnings from the coordinate work (2026-09-28)
+- **Representative point = densest real sighting**, not first/median. Roaming
+  vendors (Morta Gage) span a blob; first-sighting sat on its fringe. Median
+  breaks on two-cluster NPCs (lands in the gap).
+- **The WH zone-ID table is majority-vote and encodes how Wowhead actually
+  TAGS locations — validate a relabel by who USES the ID, not the zone page
+  title.** Verified + kept: 1537→Ironforge, 7333→Warspear, 8568→Boralus (the
+  yardstick agrees on each). Reverted: 10290 — its page says Mechagon, but
+  Wowhead tags neighborhood vendors with it; relabeling broke 17 roaming
+  Founder's Point/Razorwind Shores faction pairs.
+- **Stale locations must be DROPPED, not just de-coordinated**: a coordless
+  entry still inflates that zone's alert counts. STALE_VENDOR_WH_ZONES = {1657
+  Darnassus}.
+- **In-game dump vendor outranks Wowhead ordering for the primary.** Gaining
+  coords re-sorted primaries (Lord Candren lost to a tie, silently disabling
+  his npcID-keyed fixup). With dump-vendor-first, 30 items' primaries changed —
+  all 30 now match what the game client reports (the old sort had overridden
+  it, e.g. traveling Second Chair Pawdo shown for Thalyssra's items).
+- **The yardstick isn't ground truth**: it has Lord Candren at stale Darnassus;
+  ours is in-game-verified Ruins of Gilneas.
+- **Coordinates were NOT the main coverage gap**: +13 pinnable locations, but
+  still 184 of 330 reference vendors uncovered. Main cause: Phase 7 sold-by
+  discovery skips every item that has factionVendors, so their extra sellers
+  are never found.
+
+## Open items
+- ZONE_TO_MAPID contradicts ZONE_TO_EXPANSION/CONTINENT for "Shadowmoon
+  Valley" (104=Outland, should be Draenor), "The Maelstrom" (276=Cataclysm,
+  should be Legion shaman hall), "Nagrand" (107=Outland). Confirm correct
+  uiMapIDs in-game before changing (no guessing — Kings' Rest lesson).
+- Ashran faction towns (Shadow-Sage Brakoss / Ravenspeaker Skeega) should be
+  a factionVendors pair, not a single primary.
+- Ripley Kiefer (npc 252520): new Midnight NPC, 1 sighting in Teldrassil —
+  verify in-game before pinning.
+- ~15 floor/sub-map variant disagreements with the yardstick (Dazar'alor
+  floors, Cleft of Shadow, garrison tiers, class-hall variants).
+- Next coverage step: run sold-by discovery for factionVendors items too.
 
 ## User request
 Pins for every housing decor vendor on the currently viewed world map, with a
