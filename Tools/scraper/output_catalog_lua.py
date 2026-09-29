@@ -443,8 +443,8 @@ ZONE_TO_MAPID: dict[str, int] = {
     "Winterspring": 83,
     # Outland / TBC
     "Ghostlands": 95,         # stays TBC (Zidormi timeline for Provisioner Vredigar)
-    "Nagrand": 107,
-    "Shadowmoon Valley": 104,
+    "Nagrand": 550,  # Draenor (parent 572); was 107 = Outland, contradicting ZONE_TO_CONTINENT. Verified in-game 2026-09-29
+    "Shadowmoon Valley": 539,  # Draenor (parent 572); was 104 = Outland. Only users: Draenor garrison vendors. Verified in-game 2026-09-29
     # Northrend
     "Borean Tundra": 114,
     "Crystalsong Forest": 127,
@@ -488,7 +488,7 @@ ZONE_TO_MAPID: dict[str, int] = {
     "Skyhold": 695,
     "Suramar": 680,
     "The Dreamgrove": 747,
-    "The Maelstrom": 276,
+    "The Maelstrom": 726,  # Legion shaman hall (parent 619 Broken Isles); was 276 = Cataclysm. Verified in-game 2026-09-29
     "Trueshot Lodge": 739,
     "Val'sharah": 641,
     # Battle for Azeroth
