@@ -60,10 +60,32 @@ Status: Phase 1 (pure index) done; data-completeness workstream in progress.
   it, e.g. traveling Second Chair Pawdo shown for Thalyssra's items).
 - **The yardstick isn't ground truth**: it has Lord Candren at stale Darnassus;
   ours is in-game-verified Ruins of Gilneas.
-- **Coordinates were NOT the main coverage gap**: +13 pinnable locations, but
-  still 184 of 330 reference vendors uncovered. Main cause: Phase 7 sold-by
-  discovery skips every item that has factionVendors, so their extra sellers
-  are never found.
+- ~~Coordinates were NOT the main coverage gap: 184 of 330 reference vendors
+  uncovered; cause = Phase 7 skips factionVendors items.~~ **WRONG — see the
+  corrected coverage section below.** (factionVendors items yield 0 extra
+  non-neighborhood sellers; the "330" was a mis-parse.)
+
+## Corrected coverage (2026-09-29)
+Two measurement errors inflated the gap all through 09-28:
+1. **The yardstick was mis-parsed.** A regex over the reference's whole data
+   file matched every `{id=, mapID=}` row — sweeping in rares/treasures/POIs
+   (e.g. Glimmerspine, Madfeather: BfA rare elites). Its real vendor table
+   (bracket-matched) is **234 NPCs**, not 330.
+2. **Our side filtered to sourceType "Vendor"**, excluding ~436 Quest /
+   Achievement / Prey items that already carry their unlock vendor with the
+   vendor's coords. Fixed in the map index (commit 1520a10).
+- **True coverage: 195 / 234 (83%).** Remaining 39: 23 recoverable from
+  Wowhead NPC "Sells" tabs (22 real — Zuronar 265581 is our 198166 dup),
+  10 neighborhood (coordless by design), 5 not backed by Wowhead as decor
+  sellers, 1 decor item not in our catalog (Axle's itemID 256554).
+- **We pin 35 vendors the reference lacks.**
+- Wowhead is internally inconsistent: for the 22, the NPC's Sells tab lists
+  the decor, but the item's Sold-By tab doesn't list the NPC — which is why
+  item-driven discovery never found them.
+- Sells-tab parsing: reuse `_extract_listview_data(html, "sells")`; rows tag
+  decor directly with `"namedesc": "Housing Decor"`. (A hand-written regex
+  here returned 0 even for known vendors — always validate a probe on a known
+  positive first.)
 
 ## Open items
 - ZONE_TO_MAPID contradicts ZONE_TO_EXPANSION/CONTINENT for "Shadowmoon
@@ -76,7 +98,11 @@ Status: Phase 1 (pure index) done; data-completeness workstream in progress.
   verify in-game before pinning.
 - ~15 floor/sub-map variant disagreements with the yardstick (Dazar'alor
   floors, Cleft of Shadow, garrison tiers, class-hall variants).
-- Next coverage step: run sold-by discovery for factionVendors items too.
+- ~~Next coverage step: run sold-by discovery for factionVendors items too.~~
+  Measured: yields 0. Real next step = recover the 22 via NPC Sells tabs
+  (needs user OK on using the reference's NPC IDs as the lookup checklist),
+  + map the 5 unmapped Wowhead zone IDs (Domelius, Quackenbush, Paul North,
+  Thanthaldis Snowgleam, Amwa'ana), + scan in Axle's missing decor item.
 
 ## User request
 Pins for every housing decor vendor on the currently viewed world map, with a
