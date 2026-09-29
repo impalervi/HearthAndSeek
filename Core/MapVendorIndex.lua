@@ -21,6 +21,11 @@
 --     skipped — they can't be placed on the map.
 --   * Every vendor face of an item is considered: the primary vendor, each
 --     factionVendors entry, and every additionalVendors entry.
+--   * The primary face counts for ANY item that names a seller — not just
+--     sourceType "Vendor". Quest / Achievement / Prey items whose purchase is
+--     unlocked by a quest or achievement carry that vendor (and its coords) in
+--     their primary fields. Drop items never count: their npcID is the boss.
+--     An item with only a quest giver (no vendorName) is not a seller.
 --   * Pins are deduped per map by rounded coordinate (a single NPC selling many
 --     items, or listed under duplicate NPC IDs, collapses to one pin whose
 --     decorIDs union every item sold there).
@@ -82,12 +87,25 @@ function MapVendorIndex.BuildVendorMapIndex(items, opts)
     if type(items) ~= "table" then return by_map end
 
     for decor_id, it in pairs(items) do
-        if type(it) == "table" and it.sourceType == "Vendor" then
-            -- Primary vendor face.
-            if keep_faction(it.faction, want_faction) then
+        if type(it) == "table" then
+            -- Primary vendor face. Not only sourceType "Vendor": Quest /
+            -- Achievement / Prey items that unlock a purchase carry their
+            -- VENDOR here too (vendorName + npcID + the vendor's own coords;
+            -- the quest / achievement lives in separate fields) — ~436 items.
+            -- Drop items are excluded: their npcID is the boss, not a seller.
+            -- A Vendor item without vendorName falls back to sourceDetail.
+            local vname = it.vendorName
+            if (vname == nil or vname == "") and it.sourceType == "Vendor" then
+                vname = it.sourceDetail
+            end
+            local has_name = vname ~= nil and vname ~= ""
+            local is_seller = it.sourceType ~= "Drop"
+                and (it.sourceType == "Vendor" or has_name)
+            if is_seller and keep_faction(it.faction, want_faction) then
                 local m, x, y = resolve(it.mapID, it.zone, it.npcX, it.npcY, zone_to_map)
                 if m then
-                    add_pin(by_map, m, x, y, it.vendorName, it.npcID, it.faction, decor_id)
+                    add_pin(by_map, m, x, y, has_name and vname or nil,
+                        it.npcID, it.faction, decor_id)
                 end
             end
 

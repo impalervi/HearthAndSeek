@@ -97,6 +97,50 @@ class TestBasics:
         assert idx[680] is None
 
 
+class TestUnlockVendors:
+    """Quest / Achievement / Prey items that unlock a vendor purchase carry the
+    vendor in their primary fields — they must pin; quest givers must not."""
+
+    def test_quest_item_with_vendor_pinned(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Quest", vendorName="Trader Caerel", npcID=85950,
+                    mapID=622, npcX=41.2, npcY=60.6, questID=34792 },
+        }""")
+        pins = pins_for(idx, 622)
+        assert len(pins) == 1 and pins[0]["name"] == "Trader Caerel"
+
+    def test_achievement_and_prey_items_with_vendor_pinned(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Achievement", vendorName="Silvrath", npcID=253067,
+                    mapID=2112, npcX=71.4, npcY=49.4 },
+            [2] = { sourceType="Prey", vendorName="Construct Ali'a", npcID=258181,
+                    mapID=2393, npcX=55.8, npcY=65.8 },
+        }""")
+        assert pins_for(idx, 2112)[0]["npcID"] == 253067
+        assert pins_for(idx, 2393)[0]["npcID"] == 258181
+
+    def test_quest_giver_without_vendor_not_pinned(self, env):
+        # A quest item with only its quest giver's location is NOT a seller.
+        idx = build(env, """{
+            [1] = { sourceType="Quest", npcID=1234, mapID=680, npcX=10, npcY=20, questID=9 },
+        }""")
+        assert idx[680] is None
+
+    def test_drop_with_vendor_name_still_not_pinned(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Drop", vendorName="Boss", npcID=77120,
+                    mapID=618, npcX=5, npcY=5 },
+        }""")
+        assert idx[618] is None
+
+    def test_vendor_item_without_name_falls_back_to_sourcedetail(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Vendor", sourceDetail="Morta Gage", npcID=252873,
+                    mapID=2395, npcX=42.8, npcY=52.8 },
+        }""")
+        assert pins_for(idx, 2395)[0]["name"] == "Morta Gage"
+
+
 class TestDedupe:
     def test_same_spot_unions_decorids(self, env):
         idx = build(env, """{
@@ -187,3 +231,12 @@ class TestRealCatalog:
         assert maps >= 40
         # Suramar (680) — the user's example — should carry vendor pins.
         assert idx[680] is not None and len(idx[680]) >= 1
+        # Unlock vendors from Quest / Achievement items are included: Silvrath
+        # (Valdrakken 2112) sells achievement-gated decor.
+        npcs = set()
+        for lst in idx.values():
+            for i in range(1, len(lst) + 1):
+                if lst[i].npcID is not None:
+                    npcs.add(int(lst[i].npcID))
+        assert 253067 in npcs
+        assert len(npcs) >= 230   # was ~180 when only sourceType "Vendor" counted
