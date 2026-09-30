@@ -39,7 +39,9 @@ local NPC_LOCATION = {
     -- Confirmed in-game: /way Ruins of Gilneas 56.94 55.91.
     [50307] = {
         zone = "Ruins of Gilneas", mapID = 217, npcX = 56.94, npcY = 55.91,
-        removeMapIDs = { [84] = true },   -- drop the bogus Stormwind City vendor
+        -- drop the bogus Stormwind City vendor, and old Darnassus (burned;
+        -- WoWDB and other sites still list it as his location)
+        removeMapIDs = { [84] = true, [89] = true },
     },
 
     -- Zuronar sells in BOTH Naigtal (#2600) and Val (#2599); the scrape captured
