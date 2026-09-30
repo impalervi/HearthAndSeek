@@ -240,3 +240,91 @@ class TestRealCatalog:
                     npcs.add(int(lst[i].npcID))
         assert 253067 in npcs
         assert len(npcs) >= 230   # was ~180 when only sourceType "Vendor" counted
+
+
+# ---------------------------------------------------------------------------
+# PinsForMap: own pins + DESCENDANT-map pins projected through world coords
+# (stubbed C_Map). 650 = zone; 750 = a city sub-map covering the zone's
+# center quarter (world = 0.25 + v * 0.5); 735 = instanced class hall that
+# does NOT project; 760 = a sub-map whose projection lands out of bounds.
+# ---------------------------------------------------------------------------
+MAP_STUB = r"""
+HS_vec2 = function(x, y)
+    return { x = x, y = y, GetXY = function(self) return self.x, self.y end }
+end
+HS_api = {
+    GetMapChildrenInfo = function(id)
+        if id == 650 then return { {mapID = 750}, {mapID = 735}, {mapID = 760} } end
+        return {}
+    end,
+    GetWorldPosFromMapPos = function(id, v)
+        if id == 750 then return 1, HS_vec2(0.25 + v.x * 0.5, 0.25 + v.y * 0.5) end
+        if id == 760 then return 1, HS_vec2(v.x + 5, v.y) end   -- off the parent
+        return nil                                               -- 735: no projection
+    end,
+    GetMapPosFromWorldPos = function(cont, w, target) return target, HS_vec2(w.x, w.y) end,
+}
+"""
+
+
+def pins_for_map(env, index, map_id):
+    env.lua.execute(MAP_STUB)
+    res = env.MVI.PinsForMap(index, map_id, env.L("HS_api"), env.L("HS_vec2"))
+    out = []
+    for i in range(1, len(res) + 1):
+        p = res[i]
+        out.append({"x": round(p.x, 3), "y": round(p.y, 3), "npcID": p.npcID,
+                    "decorIDs": sorted(p.decorIDs[j] for j in range(1, len(p.decorIDs) + 1)),
+                    "src": p.sourceMapID})
+    return sorted(out, key=lambda d: (d["x"], d["y"]))
+
+
+def idx(env, lua_tbl):
+    return env.L(lua_tbl)
+
+
+class TestPinsForMap:
+    INDEX = """{
+        [650] = { { x=10, y=10, name="Zone Vendor", npcID=1, decorIDs={101} } },
+        [750] = { { x=40, y=60, name="City Vendor", npcID=2, decorIDs={202} } },
+        [735] = { { x=44.8, y=57.9, name="Class Hall", npcID=3, decorIDs={303} } },
+        [760] = { { x=50, y=50, name="Off Map", npcID=4, decorIDs={404} } },
+    }"""
+
+    def test_own_pins_plus_projected_child(self, env):
+        pins = pins_for_map(env, idx(env, self.INDEX), 650)
+        assert [(p["npcID"], p["x"], p["y"], p["src"]) for p in pins] == [
+            (1, 10.0, 10.0, 650),          # direct
+            (2, 45.0, 55.0, 750),          # city (40,60) projected, not copied
+        ]
+
+    def test_instance_and_out_of_bounds_children_excluded(self, env):
+        npcs = [p["npcID"] for p in pins_for_map(env, idx(env, self.INDEX), 650)]
+        assert 3 not in npcs and 4 not in npcs
+
+    def test_child_map_viewed_directly_shows_only_its_own(self, env):
+        pins = pins_for_map(env, idx(env, self.INDEX), 750)
+        assert [(p["npcID"], p["x"], p["y"]) for p in pins] == [(2, 40, 60)]
+
+    def test_same_vendor_on_parent_and_child_appears_once_at_direct_spot(self, env):
+        index = idx(env, """{
+            [650] = { { x=12, y=34, name="V", npcID=9, decorIDs={1} } },
+            [750] = { { x=40, y=60, name="V", npcID=9, decorIDs={2} } },
+        }""")
+        pins = pins_for_map(env, index, 650)
+        assert len(pins) == 1
+        assert (pins[0]["x"], pins[0]["y"], pins[0]["decorIDs"]) == (12.0, 34.0, [1, 2])
+
+    def test_returns_copies_index_untouched(self, env):
+        index = idx(env, self.INDEX)
+        env.lua.execute(MAP_STUB)
+        res = env.MVI.PinsForMap(index, 650, env.L("HS_api"), env.L("HS_vec2"))
+        res[1].decorIDs[2] = 999
+        assert len(index[650][1].decorIDs) == 1
+
+    def test_no_api_means_direct_pins_only(self, env):
+        res = env.MVI.PinsForMap(idx(env, self.INDEX), 650, None, None)
+        assert len(res) == 1 and res[1].npcID == 1
+
+    def test_unknown_map_is_empty(self, env):
+        assert pins_for_map(env, idx(env, self.INDEX), 12345) == []

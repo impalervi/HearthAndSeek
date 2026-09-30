@@ -146,3 +146,101 @@ function MapVendorIndex.BuildVendorMapIndex(items, opts)
     end
     return by_map
 end
+
+-------------------------------------------------------------------------------
+-- PinsForMap(index, mapID, api, vec2) -> { pin, ... }
+--
+-- Pins to draw while viewing `mapID`: its own pins, plus the pins of its
+-- DESCENDANT maps (city sub-maps like Thunder Totem inside Highmountain,
+-- floors like Dazar'alor's) PROJECTED into `mapID`'s frame through world
+-- coordinates — never copied across (coords are only valid on their own
+-- map). Descendants whose points don't project (instanced class halls) keep
+-- their pins to themselves; points landing outside [0,1] are dropped.
+--
+--   index : BuildVendorMapIndex output ({ [mapID] = { pin, ... } })
+--   api   : C_Map, or a stub in tests, providing
+--             GetMapChildrenInfo(mapID, nil, true) -> { { mapID = n }, ... }
+--             GetWorldPosFromMapPos(mapID, vec)    -> continentID, worldVec
+--             GetMapPosFromWorldPos(continentID, worldVec, overrideMapID)
+--                                                  -> uiMapID, vec
+--   vec2  : function(x, y) -> vector with :GetXY() (CreateVector2D in-game)
+--
+-- Returns NEW pin tables { x, y, name, npcID, faction, decorIDs, sourceMapID }
+-- with x/y on the 0-100 scale of `mapID`. One vendor appears once: a vendor
+-- present both on this map and on a descendant keeps its DIRECT position,
+-- and different vendors landing on one spot (0.1% grid) merge; decorIDs
+-- are unioned either way.
+-------------------------------------------------------------------------------
+local function copy_ids(src)
+    local out = {}
+    for i, v in ipairs(src or {}) do out[i] = v end
+    return out
+end
+
+function MapVendorIndex.PinsForMap(index, mapID, api, vec2)
+    local out, by_npc, by_key = {}, {}, {}
+    if type(index) ~= "table" or mapID == nil then return out end
+
+    local function merge_into(p, ids)
+        local have = {}
+        for _, d in ipairs(p.decorIDs) do have[d] = true end
+        for _, d in ipairs(ids) do
+            if not have[d] then
+                p.decorIDs[#p.decorIDs + 1] = d
+                have[d] = true
+            end
+        end
+    end
+
+    local function add(src, x, y, source_map)
+        if src.npcID ~= nil and by_npc[src.npcID] then
+            merge_into(by_npc[src.npcID], src.decorIDs)
+            return
+        end
+        local key = math.floor(x * COORD_QUANTUM + 0.5) .. ":"
+            .. math.floor(y * COORD_QUANTUM + 0.5)
+        local hit = by_key[key]
+        if hit then
+            merge_into(hit, src.decorIDs)
+            if src.npcID ~= nil and hit.npcID == nil then hit.npcID = src.npcID end
+            return
+        end
+        local p = {
+            x = x, y = y, name = src.name, npcID = src.npcID,
+            faction = src.faction, decorIDs = copy_ids(src.decorIDs),
+            sourceMapID = source_map,
+        }
+        out[#out + 1] = p
+        by_key[key] = p
+        if p.npcID ~= nil then by_npc[p.npcID] = p end
+    end
+
+    -- Direct pins first, so a vendor listed on both keeps its own position.
+    for _, p in ipairs(index[mapID] or {}) do
+        add(p, p.x, p.y, mapID)
+    end
+
+    if not (api and api.GetMapChildrenInfo and api.GetWorldPosFromMapPos
+            and api.GetMapPosFromWorldPos and vec2) then
+        return out
+    end
+    for _, child in ipairs(api.GetMapChildrenInfo(mapID, nil, true) or {}) do
+        local cid = child and child.mapID
+        local list = cid and cid ~= mapID and index[cid]
+        if list then
+            for _, p in ipairs(list) do
+                local cont, world = api.GetWorldPosFromMapPos(cid, vec2(p.x / 100, p.y / 100))
+                if cont and world then
+                    local _, pos = api.GetMapPosFromWorldPos(cont, world, mapID)
+                    if pos then
+                        local px, py = pos:GetXY()
+                        if px and py and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
+                            add(p, px * 100, py * 100, cid)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
