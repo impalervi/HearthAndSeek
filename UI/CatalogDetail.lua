@@ -181,7 +181,10 @@ local function TrySetVendorWaypointByMap(hit)
     local where = hit._vendorZone or ""
     nav.SetWaypoint(wpMap, wx, wy, (hit._vendorName or "Vendor")
         .. (where ~= "" and (" (" .. where .. ")") or ""))
-    ForceOpenWorldMap(wpMap)
+    -- Open the VENDOR'S OWN map (Dalaran, the Guardian's Library...), not the
+    -- ancestor the waypoint had to be placed on: a user waypoint is a world
+    -- position, so the pin also renders on the child map.
+    ForceOpenWorldMap(hit._vendorMapID)
     if NS.Utils and NS.Utils.PrintMessage then
         NS.Utils.PrintMessage("Waypoint set: " .. (hit._vendorName or "Vendor")
             .. (where ~= "" and (" in " .. where) or ""))
