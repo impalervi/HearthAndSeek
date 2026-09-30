@@ -2005,14 +2005,15 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             item_zone = vc_zone
             item_map_id = vc_mapid   # the curated coords' own map
             coords_mismatch = False
-        elif item_npc_x is None or coords_mismatch:
-            # Different map, can't rezone — only fill if ours are missing.
-            # Pin on the curated coords' own map (not the item zone's), except
-            # for housing items, which navigate via the neighborhood itself.
+        elif (item_npc_x is None or coords_mismatch) and item_zone not in HOUSING_ZONES:
+            # Different map, can't rezone — only fill if ours are missing, and
+            # pin on the curated coords' OWN map (coords are only valid there).
+            # Never for housing items: they're coordless by design (they
+            # navigate via the neighborhood), and a curated vendor on another
+            # map would put foreign coords on the housing map.
             item_npc_x = vc["x"]
             item_npc_y = vc["y"]
-            if item_zone not in HOUSING_ZONES:
-                item_map_id = vc_mapid
+            item_map_id = vc_mapid
             coords_mismatch = False
 
     # --- Apply TREASURE_COORDS overrides ---
@@ -2172,12 +2173,18 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             primary = enriched_vendors[0]
             vendor_name = primary["name"]
             item_npc_id = primary["npcID"]
+            # Zone, map and coords move TOGETHER. The dump-vendor tier can pick
+            # an entry Phase 7 found no coords for; adopting its zone while
+            # keeping the old coords would split zone from coords. Only take a
+            # coordless primary's zone when the item has no coords to disagree.
             if primary["x"] is not None:
                 item_npc_x = primary["x"]
                 item_npc_y = primary["y"]
                 item_map_id = primary["mapID"] or item_map_id
                 coords_mismatch = False
-            if primary["zone"]:
+                if primary["zone"]:
+                    item_zone = primary["zone"]
+            elif item_npc_x is None and primary["zone"]:
                 item_zone = primary["zone"]
 
             # Rest = additional vendors (replace any comma-split / silvermoon ones)

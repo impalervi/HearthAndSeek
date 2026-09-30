@@ -3133,6 +3133,10 @@ local function ResolveFactionVendor(item)
     item.zone = fv.zone or ""
     -- Keep the map in step with the coords: the waypoint prefers an explicit
     -- mapID, and a stale one would pin these coords on another vendor's map.
+    -- Deliberately NO `or item.mapID` fallback: that would keep the OTHER
+    -- faction's map under this faction's coords. A nil map instead makes the
+    -- waypoint fall back to the zone name, which is safe. Shipped data always
+    -- carries fv.mapID (guarded by Tests/test_catalog_integrity.py).
     item.mapID = fv.mapID
 end
 

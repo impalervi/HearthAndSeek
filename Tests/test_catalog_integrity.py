@@ -91,3 +91,22 @@ def test_zuronar_items_are_navigable(catalog):
     for it in zuronar:
         assert it.mapID == 2600 or z2m[str(it.zone)] == 2600
         assert it.npcX is not None and it.npcY is not None
+
+
+def test_faction_vendors_with_coords_carry_a_mapid(catalog):
+    """ResolveFactionVendor copies fv.mapID onto the item alongside fv.x/fv.y
+    (no fallback, by design: a fallback would keep the other faction's map
+    under this faction's coords). So any faction vendor with coords MUST ship
+    its own mapID, or the pair's waypoint loses its map."""
+    broken = []
+    for did, it in catalog.Items.items():
+        fv = it.factionVendors
+        if not fv:
+            continue
+        for fac in ("Alliance", "Horde"):
+            e = fv[fac]
+            if e is not None and e.x is not None and e.mapID is None:
+                broken.append((int(did), str(it.name), fac, str(e.name)))
+    assert not broken, (
+        "%d faction vendor(s) with coords but no mapID:\n" % len(broken)
+        + "\n".join("  decorID=%d %r %s: %s" % r for r in broken[:30]))
