@@ -202,3 +202,22 @@ New module `Modules/MapVendorPins.lua` (~250–350 lines) + pure index builder.
   not user waypoints, so they CAN be drawn on instance maps (class halls,
   Dalaran). Sub-map vendors still need projecting onto the parent zone map
   when that parent is being viewed.
+
+## Phase 2 — refined design (2026-09-30, supersedes older notes above)
+Branch `feature/map-pins-phase2` (off release/v2.2.1 after the vendor-data merge).
+- **Which pins on a map:** `MapVendorIndex.PinsForMap(index, mapID, C_Map,
+  CreateVector2D)` = the map's own pins + DESCENDANT maps' pins (city sub-maps,
+  floors) projected through world coords. Instance maps that don't project
+  (class halls) keep their pins; our pins are drawn by the addon, so unlike
+  user waypoints they DO render inside class halls / Dalaran.
+- **Map types:** pins on Zone / Dungeon / Micro / Orphan maps; none on
+  Continent / World / Cosmic (continent aggregation stays a later idea).
+- **Left-click:** opens the catalog restricted to EXACTLY the pin's decorIDs
+  (the alerts [View] item-set restriction, labelled with the vendor name) —
+  NOT a vendor-name search: search only matches an item's primary vendor, so
+  additional / faction vendors would show incomplete lists.
+- **Ctrl+Left:** our own waypoint via Navigation.ResolveWaypoint (prints the
+  coordinates where WoW allows no pin). No SetPropagateMouseClicks: a plain
+  click reaching the canvas would navigate the map away.
+- **Settings (defaults only; UI in Phase 3):** showMapVendorPins = true,
+  mapVendorPinsMissingOnly = false.

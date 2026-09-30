@@ -17,4 +17,30 @@
         </Scripts>
     </Button>
 
+    <!--
+        HearthAndSeekVendorPinTemplate — world-map pin for a housing decor
+        vendor (Modules/MapVendorPins.lua). Mirrors how Blizzard's own map
+        pins inherit MapCanvasPinMixin: a plain virtual Frame with the mixin
+        set in XML and its script hooks wired to like-named mixin methods
+        (the mixin global is only resolved at first Acquire, well after this
+        file loads).
+    -->
+    <Frame name="HearthAndSeekVendorPinTemplate" mixin="HearthAndSeekVendorPinMixin" virtual="true">
+        <Size x="20" y="20"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture parentKey="Icon" atlas="housing-decor-vendor_32" setAllPoints="true"/>
+            </Layer>
+            <Layer level="HIGHLIGHT">
+                <Texture atlas="housing-decor-vendor_32" setAllPoints="true" alphaMode="ADD" alpha="0.4"/>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+            <OnEnter method="OnMouseEnter"/>
+            <OnLeave method="OnMouseLeave"/>
+            <OnMouseUp method="OnMouseUp"/>
+        </Scripts>
+    </Frame>
+
 </Ui>

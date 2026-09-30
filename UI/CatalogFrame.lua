@@ -2746,6 +2746,29 @@ function NS.UI.ApplyAlertFilterSet(fs, name, zoneItemSet, zoneItemLabel)
 end
 
 -------------------------------------------------------------------------------
+-- Load an explicit item-ID allowlist as the active catalog filters — the same
+-- clean-slate + item-set + footer-label plumbing as ApplyAlertFilterSet above,
+-- minus the alert-specific bits (it doesn't force "uncollected only", and it
+-- doesn't set the alert-dropdown radio marker). Used by the world-map vendor
+-- pins' left-click ("show these items in Hearth & Seek"), which wants to show
+-- a vendor's exact decor list — collected items included — labelled with the
+-- vendor's name rather than a zone.
+-------------------------------------------------------------------------------
+function NS.UI.ApplyItemSetFilter(itemSet, label)
+    NS.UI.ResetAllFilters()                    -- clean slate (also clears the alert marker)
+    if NS.UI.CatalogGrid_ApplyFilterSet then
+        NS.UI.CatalogGrid_ApplyFilterSet({}, {  -- no dimension filters, just the set
+            zoneItemSet   = itemSet,
+            zoneItemLabel = label,
+        })
+    end
+    RestoreFiltersFromSaved()                  -- sync sidebar checkboxes to it
+    if NS.UI.CatalogGrid_ApplyFilters then
+        NS.UI.CatalogGrid_ApplyFilters()       -- grid + counts + footer pills
+    end
+end
+
+-------------------------------------------------------------------------------
 -- UpdateFilterCounts: refresh all filter labels with dynamic counts
 -- Called from CatalogGrid after every filter application.
 -- counts = { sources={}, zones={}, qualities={}, professions={},

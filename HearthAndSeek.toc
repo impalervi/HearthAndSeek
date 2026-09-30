@@ -36,6 +36,7 @@ Data\QuestChains.lua
 
 # Modules
 Modules\Navigation.lua
+Modules\MapVendorPins.lua
 Modules\VendorOverlay.lua
 Modules\CraftingOrderOverlay.lua
 Modules\TooltipModelPreview.lua

@@ -32,6 +32,8 @@ local DEFAULTS = {
         showVendorBonus = true,    -- blue exclamation on uncollected decor with bonus
         showVendorUncollected = true, -- yellow exclamation on uncollected decor without bonus
         showTooltipModel = true,     -- 3D model preview beneath decor item tooltips
+        showMapVendorPins = true,        -- decor-vendor pins on the world map
+        mapVendorPinsMissingOnly = false, -- only pin vendors selling something uncollected
         font = nil,                  -- LSM font name for addon text; nil = Blizzard default
         alertsEnabled = true,        -- master switch for zone alerts (per-alert toggles still apply)
         alertFilterZoneOnly = false, -- "Alert Filters" dropdown: restrict to current zone
