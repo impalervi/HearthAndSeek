@@ -45,6 +45,48 @@ function Nav.SetWaypoint(mapID, x, y, title)
 end
 
 -------------------------------------------------------------------------------
+-- ResolveWaypoint: coordinates are only valid on the map they were measured
+-- on. Returns a map that accepts user waypoints plus the SAME world point
+-- expressed on it (0-100 scale): the given map itself when it allows
+-- waypoints, else the nearest ancestor that does, with the point PROJECTED
+-- through world coordinates — never copied across maps (a floor's (30, 40)
+-- is a different spot on its parent zone). Returns nil if no ancestor works.
+-------------------------------------------------------------------------------
+function Nav.ResolveWaypoint(mapID, x, y)
+    if not (mapID and x and y and C_Map and C_Map.CanSetUserWaypointOnMap) then
+        return nil
+    end
+    local nx = x > 1 and x / 100 or x
+    local ny = y > 1 and y / 100 or y
+    if C_Map.CanSetUserWaypointOnMap(mapID) then
+        return mapID, nx * 100, ny * 100
+    end
+    if not (C_Map.GetWorldPosFromMapPos and C_Map.GetMapPosFromWorldPos
+            and CreateVector2D) then
+        return nil
+    end
+    local continentID, worldPos = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(nx, ny))
+    if not (continentID and worldPos) then return nil end
+    local info = C_Map.GetMapInfo(mapID)
+    local parentID = info and info.parentMapID
+    for _ = 1, 6 do
+        if not parentID or parentID <= 0 then break end
+        if C_Map.CanSetUserWaypointOnMap(parentID) then
+            local _, pos = C_Map.GetMapPosFromWorldPos(continentID, worldPos, parentID)
+            if pos then
+                local px, py = pos:GetXY()
+                if px and py and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
+                    return parentID, px * 100, py * 100
+                end
+            end
+        end
+        local pinfo = C_Map.GetMapInfo(parentID)
+        parentID = pinfo and pinfo.parentMapID
+    end
+    return nil
+end
+
+-------------------------------------------------------------------------------
 -- ClearWaypoint: Removes the current active waypoint.
 -------------------------------------------------------------------------------
 function Nav.ClearWaypoint()
