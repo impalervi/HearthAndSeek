@@ -186,3 +186,19 @@ New module `Modules/MapVendorPins.lua` (~250–350 lines) + pure index builder.
 - Left-click opens H&S; Ctrl-click = Blizzard waypoint passthrough.
 - Default ON (differentiator: comparable addon defaults off, buried).
 - Fully-collected vendors: shown desaturated + hideable via sub-toggle.
+
+## Waypoint / map facts confirmed in-game (2026-09-29)
+- Coordinates are only valid on the map they were measured on. Vendor lines now
+  carry an explicit mapID; waypoints use Navigation.ResolveWaypoint, which sets
+  the pin on the map itself if allowed, else PROJECTS it through world coords
+  onto the nearest ancestor that accepts user waypoints.
+- Scanned: 627 Dalaran (mapType 4, no waypoints) -> 619 Broken Isles (yes);
+  735/734 Hall of the Guardian (type 4, no waypoints), whose parent chain is
+  735 -> 627 -> 619 but which does NOT project onto Broken Isles (separate
+  instance); 1163/1164 Dazar'alor (yes).
+- So instanced class halls can never hold a user waypoint: we open the
+  vendor's own map and print the coordinates instead.
+- **Phase 2 implication:** our vendor pins are MapCanvas data-provider pins,
+  not user waypoints, so they CAN be drawn on instance maps (class halls,
+  Dalaran). Sub-map vendors still need projecting onto the parent zone map
+  when that parent is being viewed.

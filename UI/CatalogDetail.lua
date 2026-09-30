@@ -176,19 +176,38 @@ local function TrySetVendorWaypointByMap(hit)
     end
     local nav = NS.Navigation
     if not (nav and nav.ResolveWaypoint and nav.SetWaypoint) then return false end
-    local wpMap, wx, wy = nav.ResolveWaypoint(hit._vendorMapID, hit._vendorX, hit._vendorY)
-    if not wpMap then return false end
+    local who = hit._vendorName or "Vendor"
     local where = hit._vendorZone or ""
-    nav.SetWaypoint(wpMap, wx, wy, (hit._vendorName or "Vendor")
-        .. (where ~= "" and (" (" .. where .. ")") or ""))
-    -- Open the VENDOR'S OWN map (Dalaran, the Guardian's Library...), not the
-    -- ancestor the waypoint had to be placed on: a user waypoint is a world
-    -- position, so the pin also renders on the child map.
-    ForceOpenWorldMap(hit._vendorMapID)
-    if NS.Utils and NS.Utils.PrintMessage then
-        NS.Utils.PrintMessage("Waypoint set: " .. (hit._vendorName or "Vendor")
-            .. (where ~= "" and (" in " .. where) or ""))
+    local inWhere = where ~= "" and (" in " .. where) or ""
+    local coordText = string.format("%.1f, %.1f", hit._vendorX, hit._vendorY)
+    local say = (NS.Utils and NS.Utils.PrintMessage) or function() end
+
+    local wpMap, wx, wy = nav.ResolveWaypoint(hit._vendorMapID, hit._vendorX, hit._vendorY)
+    if wpMap then
+        nav.SetWaypoint(wpMap, wx, wy, who .. (where ~= "" and (" (" .. where .. ")") or ""))
+        -- A pin placed on an ancestor normally renders on the vendor's own map
+        -- too (a user waypoint is a world position: Dalaran -> Broken Isles).
+        -- If WoW can't show it there, add the coordinates so the spot is
+        -- still findable.
+        local shown = wpMap == hit._vendorMapID
+            or not C_Map.GetUserWaypointPositionForMap
+            or C_Map.GetUserWaypointPositionForMap(hit._vendorMapID) ~= nil
+        say("Waypoint set: " .. who .. inWhere
+            .. (shown and "" or (" (" .. coordText .. " on this map)")))
+    else
+        -- WoW allows no user waypoint on this map or any ancestor that could
+        -- show it (e.g. instanced class halls: Hall of the Guardian -> Dalaran
+        -- are both instance maps, and the hall doesn't project onto Broken
+        -- Isles). Still open the right map, and give the coordinates. Plain
+        -- ASCII only: WoW's chat font lacks the em dash.
+        say(who .. " is at " .. coordText .. inWhere
+            .. " (WoW doesn't allow map pins there).")
     end
+    -- Open the VENDOR'S OWN map (Dalaran, the Guardian's Library...), never
+    -- the ancestor the pin had to be placed on.
+    ForceOpenWorldMap(hit._vendorMapID)
+    -- Handled either way: with a known map + coords, the zone-name fallback
+    -- can only do worse (it would resolve an ambiguous name).
     return true
 end
 
