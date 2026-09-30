@@ -164,6 +164,53 @@ local function GetOpenableMapID(zoneName)
     return GetZoneMapID(zoneName)
 end
 
+--- Vendor lines carry the explicit uiMapID their coordinates were measured on
+--- (the item's / additional vendor's mapID). Prefer it over resolving the zone
+--- NAME: names are ambiguous across expansions ("Dalaran" = Legion 627 vs the
+--- zone table's value), and coords are only valid on their own map. The point
+--- is projected onto a waypoint-capable ancestor when needed (floors, class
+--- halls). Returns true if a waypoint was set; false -> caller falls back.
+local function TrySetVendorWaypointByMap(hit)
+    if not (hit and hit._vendorMapID and hit._vendorX and hit._vendorY) then
+        return false
+    end
+    local nav = NS.Navigation
+    if not (nav and nav.ResolveWaypoint and nav.SetWaypoint) then return false end
+    local who = hit._vendorName or "Vendor"
+    local where = hit._vendorZone or ""
+    local inWhere = where ~= "" and (" in " .. where) or ""
+    local coordText = string.format("%.1f, %.1f", hit._vendorX, hit._vendorY)
+    local say = (NS.Utils and NS.Utils.PrintMessage) or function() end
+
+    local wpMap, wx, wy = nav.ResolveWaypoint(hit._vendorMapID, hit._vendorX, hit._vendorY)
+    if wpMap then
+        nav.SetWaypoint(wpMap, wx, wy, who .. (where ~= "" and (" (" .. where .. ")") or ""))
+        -- A pin placed on an ancestor normally renders on the vendor's own map
+        -- too (a user waypoint is a world position: Dalaran -> Broken Isles).
+        -- If WoW can't show it there, add the coordinates so the spot is
+        -- still findable.
+        local shown = wpMap == hit._vendorMapID
+            or not C_Map.GetUserWaypointPositionForMap
+            or C_Map.GetUserWaypointPositionForMap(hit._vendorMapID) ~= nil
+        say("Waypoint set: " .. who .. inWhere
+            .. (shown and "" or (" (" .. coordText .. " on this map)")))
+    else
+        -- WoW allows no user waypoint on this map or any ancestor that could
+        -- show it (e.g. instanced class halls: Hall of the Guardian -> Dalaran
+        -- are both instance maps, and the hall doesn't project onto Broken
+        -- Isles). Still open the right map, and give the coordinates. Plain
+        -- ASCII only: WoW's chat font lacks the em dash.
+        say(who .. " is at " .. coordText .. inWhere
+            .. " (WoW doesn't allow map pins there).")
+    end
+    -- Open the VENDOR'S OWN map (Dalaran, the Guardian's Library...), never
+    -- the ancestor the pin had to be placed on.
+    ForceOpenWorldMap(hit._vendorMapID)
+    -- Handled either way: with a known map + coords, the zone-name fallback
+    -- can only do worse (it would resolve an ambiguous name).
+    return true
+end
+
 -------------------------------------------------------------------------------
 -- Continent resolver: walk up the map parent chain to find the continent.
 -- Returns the continent-level uiMapID, or nil if unresolvable.
@@ -2486,6 +2533,7 @@ function NS.UI.InitCatalogDetail(parent)
                 ForceOpenWorldMap(mapID)
             end
         elseif button == "RightButton" and self._vendorZone and self._vendorZone ~= "Arcantina" then
+            if TrySetVendorWaypointByMap(self) then return end
             local mapID, coordsTrusted = ResolveNavigableMap(self._vendorZone)
             if mapID and coordsTrusted and self._vendorX and self._vendorY then
                 if NS.Navigation and NS.Navigation.SetWaypoint then
@@ -2590,7 +2638,7 @@ function NS.UI.InitCatalogDetail(parent)
     zoneHit:SetScript("OnMouseUp", function(self, button)
         if button ~= "RightButton" or not IsControlKeyDown() then return end
         if not self._zoneName then return end
-        local mapID = GetOpenableMapID(self._zoneName)
+        local mapID = self._zoneMapID or GetOpenableMapID(self._zoneName)
         ForceOpenWorldMap(mapID)
     end)
     zoneHit:Hide()
@@ -2657,6 +2705,7 @@ function NS.UI.InitCatalogDetail(parent)
             ShowCopyableURL("https://www.wowhead.com/npc=" .. self._npcID)
         elseif button == "RightButton" and self._vendorZone
                 and self._vendorZone ~= "Arcantina" then
+            if TrySetVendorWaypointByMap(self) then return end
             local mapID, coordsTrusted = ResolveNavigableMap(self._vendorZone)
             if mapID and coordsTrusted and self._vendorX and self._vendorY then
                 if NS.Navigation and NS.Navigation.SetWaypoint then
@@ -2708,7 +2757,7 @@ function NS.UI.InitCatalogDetail(parent)
     vendorZoneHit:SetScript("OnMouseUp", function(self, button)
         if button ~= "RightButton" or not IsControlKeyDown() then return end
         if not self._zoneName or self._zoneName == "Arcantina" then return end
-        local mapID = GetOpenableMapID(self._zoneName)
+        local mapID = self._zoneMapID or GetOpenableMapID(self._zoneName)
         ForceOpenWorldMap(mapID)
     end)
     vendorZoneHit:Hide()
@@ -2852,7 +2901,7 @@ function NS.UI.InitCatalogDetail(parent)
     treasureZoneHit:SetScript("OnMouseUp", function(self, button)
         if button ~= "RightButton" or not IsControlKeyDown() then return end
         if not self._zoneName then return end
-        local mapID = GetOpenableMapID(self._zoneName)
+        local mapID = self._zoneMapID or GetOpenableMapID(self._zoneName)
         ForceOpenWorldMap(mapID)
     end)
     treasureZoneHit:Hide()
@@ -3082,6 +3131,13 @@ local function ResolveFactionVendor(item)
     item.npcX = fv.x
     item.npcY = fv.y
     item.zone = fv.zone or ""
+    -- Keep the map in step with the coords: the waypoint prefers an explicit
+    -- mapID, and a stale one would pin these coords on another vendor's map.
+    -- Deliberately NO `or item.mapID` fallback: that would keep the OTHER
+    -- faction's map under this faction's coords. A nil map instead makes the
+    -- waypoint fall back to the zone name, which is safe. Shipped data always
+    -- carries fv.mapID (guarded by Tests/test_catalog_integrity.py).
+    item.mapID = fv.mapID
 end
 
 local function ResolveFactionQuestChain(item)
@@ -3223,8 +3279,9 @@ end
 --- @param y number|nil  Vendor Y coordinate
 --- @param zone string|nil  Raw zone name
 --- @param zoneDisplay string|nil  Formatted zone text for display (nil = hide zone)
+--- @param mapID number|nil  uiMapID the coords were measured on (preferred over the zone name)
 --- @return boolean zoneWrapped, Frame bottomAnchor
-local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName, npcID, x, y, zone, zoneDisplay, prefixText)
+local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName, npcID, x, y, zone, zoneDisplay, prefixText, mapID)
     -- Prefix: "Purchase from " (callers may override, e.g. with a "Recipe:" label)
     entry.prefix:SetText(prefixText or "|cff40b0ffPurchase from|r ")
     entry.prefix:SetWidth(entry.prefix:GetStringWidth() or 80)
@@ -3246,6 +3303,7 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
     entry.hit._vendorX = x
     entry.hit._vendorY = y
     entry.hit._vendorZone = zone
+    entry.hit._vendorMapID = mapID
     entry.hit:ClearAllPoints()
     entry.hit:SetPoint("TOPLEFT", entry.line, "TOPLEFT", 0, 0)
     entry.hit:SetPoint("BOTTOMRIGHT", entry.line, "BOTTOMRIGHT", 0, 0)
@@ -3289,6 +3347,7 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
         end
         entry.zonePart:Show()
         entry.zoneHit._zoneName = zone
+        entry.zoneHit._zoneMapID = mapID
         entry.zoneHit:ClearAllPoints()
         entry.zoneHit:SetPoint("TOPLEFT", entry.zonePart, "TOPLEFT", 0, 0)
         entry.zoneHit:SetPoint("BOTTOMRIGHT", entry.zonePart, "BOTTOMRIGHT", 0, 0)
@@ -3297,6 +3356,7 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
         entry.zoneIn:Hide()
         entry.zonePart:Hide()
         entry.zoneHit._zoneName = nil
+        entry.zoneHit._zoneMapID = nil
         entry.zoneHit:Hide()
     end
 
@@ -3357,6 +3417,7 @@ local function EnsureAdditionalVendorEntry(idx)
             ShowCopyableURL("https://www.wowhead.com/npc=" .. self._npcID)
         elseif button == "RightButton" and self._vendorZone
                 and self._vendorZone ~= "Arcantina" then
+            if TrySetVendorWaypointByMap(self) then return end
             local mapID, coordsTrusted = ResolveNavigableMap(self._vendorZone)
             if mapID and coordsTrusted and self._vendorX and self._vendorY then
                 if NS.Navigation and NS.Navigation.SetWaypoint then
@@ -3404,7 +3465,7 @@ local function EnsureAdditionalVendorEntry(idx)
     zoneHit:SetScript("OnMouseUp", function(self, button)
         if button ~= "RightButton" or not IsControlKeyDown() then return end
         if not self._zoneName or self._zoneName == "Arcantina" then return end
-        local mapID = GetOpenableMapID(self._zoneName)
+        local mapID = self._zoneMapID or GetOpenableMapID(self._zoneName)
         ForceOpenWorldMap(mapID)
     end)
     zoneHit:Hide()
@@ -3426,10 +3487,12 @@ local function HideAllAdditionalVendors()
             e.hit._vendorX = nil
             e.hit._vendorY = nil
             e.hit._vendorZone = nil
+            e.hit._vendorMapID = nil
             e.hit:Hide()
             e.zoneIn:Hide()
             e.zonePart:Hide()
             e.zoneHit._zoneName = nil
+            e.zoneHit._zoneMapID = nil
             e.zoneHit:Hide()
             e.zoneWrapped = false
         end
@@ -3819,6 +3882,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     ah._tipTitle = nil
     ah._vendorName = nil
     ah._vendorZone = nil
+    ah._vendorMapID = nil
     ah._vendorX = nil
     ah._vendorY = nil
     ah._achievementName = nil
@@ -3888,6 +3952,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     -- _vendorZonePart instead, and pure Vendor items also use _vendorZonePart)
     local zh = detailPanel._zoneHit
     zh._zoneName = nil
+    zh._zoneMapID = nil
     local hasVendor = item.vendorName and item.vendorName ~= ""
     local showZoneLine = item.zone and item.zone ~= ""
         and item.sourceType == "Quest" and not hasVendor
@@ -3895,6 +3960,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._zoneLine:SetText("|cff888888Zone:|r " .. item.zone)
         detailPanel._zoneLine:Show()
         zh._zoneName = item.zone
+        zh._zoneMapID = item.mapID
         zh:Show()
     else
         detailPanel._zoneLine:SetText("")
@@ -4052,7 +4118,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
             lastAcquireElem, -6,
             factionIcon .. vendorName,
             vendorName, item.npcID, item.npcX, item.npcY, item.zone,
-            zoneDisplay
+            zoneDisplay, nil, item.mapID
         )
         detailPanel._vendorHit._active = true
         detailPanel._vendorHit._isRotatingVendor = item.isRotatingVendor
@@ -4098,7 +4164,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
                     e, altAnchor, -1,
                     altIcon .. altFv.name,
                     altFv.name, altFv.npcID, altFv.x, altFv.y, altFv.zone,
-                    altZoneDisplay
+                    altZoneDisplay, nil, altFv.mapID
                 )
                 altAnchor = bottomAnchor
                 if altFv.npcID then
@@ -4128,7 +4194,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
                         e, altAnchor, -1,
                         factionIcon .. av.name,
                         av.name, av.npcID, av.x, av.y, av.zone,
-                        avZoneDisplay
+                        avZoneDisplay, nil, av.mapID
                     )
                     altAnchor = bottomAnchor
                     if av.npcID then
@@ -4363,6 +4429,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._vendorHit._vendorName = item.zone
         detailPanel._vendorHit._npcID = nil
         detailPanel._vendorHit._vendorZone = nil
+        detailPanel._vendorHit._vendorMapID = nil
         detailPanel._vendorHit._vendorX = nil
         detailPanel._vendorHit._vendorY = nil
         local entrance = NS.CatalogData and NS.CatalogData.DungeonEntrances
@@ -4395,6 +4462,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._vendorZoneIn:Hide()
         detailPanel._vendorZonePart:Hide()
         detailPanel._vendorZoneHit._zoneName = nil
+        detailPanel._vendorZoneHit._zoneMapID = nil
         detailPanel._vendorZoneHit:Hide()
         HideAllAdditionalVendors()
         detailPanel._vendorNote:Hide()
@@ -4490,7 +4558,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 local _, bottomAnchor = ShowPurchaseFromLine(
                     e, rAnchor, rYOff,
                     rv.name, rv.name, rv.npcID, rv.x, rv.y, rv.zone,
-                    zoneDisplay, prefixText
+                    zoneDisplay, prefixText, rv.mapID
                 )
                 rAnchor = bottomAnchor
                 rYOff = -1

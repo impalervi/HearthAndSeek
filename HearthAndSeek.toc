@@ -26,6 +26,7 @@ Core\CollectionShare.lua
 Core\BlueprintImport.lua
 Core\Alerts.lua
 Core\AlertsEngine.lua
+Core\MapVendorIndex.lua
 Core\Init.lua
 
 # Data

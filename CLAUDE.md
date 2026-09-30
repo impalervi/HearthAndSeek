@@ -41,6 +41,21 @@ that collaborates with the user directly:
 
 ## Pipeline notes
 
+- **Data-source roles (set by ImpalerV, 2026-09-29):** WoWDB
+  (housing.wowdb.com) is the **source of truth for item SOURCES** — vendors,
+  vendor maps/coords, costs, requirements. Wowhead is best at **quest data**
+  and for **cross-checking / validating against WoWDB**. Vendor-data trust
+  order: in-game-verified CatalogFixups > WoWDB > curated VENDOR_COORDS >
+  Wowhead-derived. Take WoWDB's (uiMapID, x, y) as a unit — coords are only
+  valid on the map they were measured on. WoWDB can be stale (it has Lord
+  Candren at old Darnassus); in-game verification always wins.
+- Other addons' data (e.g. Home Bound) may be used ONLY as a validation
+  checklist — never read as a data source or shipped.
+- **Fetch WoWDB with `scrape_wowdb.HEADERS`** (the honest, identified
+  `HearthAndSeek-DataPipeline/1.0` UA). A bare/generic browser UA gets a
+  Cloudflare "Just a moment…" 403; the identified UA is served normally.
+  WoWDB decor pages expose vendor `data-map-id` = a real uiMapID + coords.
+
 - Wowhead pages embed source data as JS `Listview`s (`id: 'sold-by'`,
   `'dropped-by'`); WebFetch's markdown conversion drops them — use local
   `requests` + regex instead (see `enrich_catalog.fetch_item_sold_by`).

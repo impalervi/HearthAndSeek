@@ -24,6 +24,7 @@ See also:
 
 import argparse
 import hashlib
+import html as html_module
 import json
 import logging
 import re
@@ -42,6 +43,11 @@ CATALOG_PATH = DATA_DIR / "enriched_catalog.json"
 
 SETS_OUTPUT = DATA_DIR / "wowdb_sets.json"
 ITEMS_OUTPUT = DATA_DIR / "wowdb_item_tags.json"
+# decorID -> {"vendors": [ {npcID, name, faction, zone, mapID, x, y} ],
+#             "kinds": ["Vendor", "Quest", ...]} parsed from each decor page's
+# own "Sources" block. WoWDB is the source of truth for item sources (see
+# CLAUDE.md); mapID is a real uiMapID paired with its coords.
+VENDORS_OUTPUT = DATA_DIR / "wowdb_vendors.json"
 
 BASE_URL = "https://housing.wowdb.com"
 RATE_LIMIT_SECONDS = 2.0
@@ -576,6 +582,119 @@ def scrape_items(new_only: bool = False) -> None:
                 output["metadata"]["items_without_tags"])
 
 
+# --- Vendor sources ----------------------------------------------------------
+_SOURCES_HDR = '<h5 class="text-primary">Sources</h5>'
+_VENDOR_RE = re.compile(
+    r'Vendor:\s*</span>\s*<a href="https://beta\.wowdb\.com/npcs/(\d+)"[^>]*>\s*(.*?)\s*<i',
+    re.S)
+# The faction badge's title attribute contains HTML (<strong>...), so anchor
+# on the attribute list's closing quote rather than scanning [^>]*.
+_FACTION_RE = re.compile(r'"\s*>\s*([HA])\s*</span>', re.S)
+_ZONE_RE = re.compile(r'<span class="text-light">\s*\(([^)]*)\)\s*</span>', re.S)
+_MAP_RE = re.compile(
+    r'vendor-map-wrapper"\s*data-map-id="(\d+)"\s*data-coord-x="([\d.]+)"\s*'
+    r'data-coord-y="([\d.]+)"', re.S)
+
+
+def _sources_block(html: str) -> str:
+    """Only this decor's OWN Sources section. The page also renders cards for
+    related decor, each with its own vendors (e.g. decor 1322's page shows a
+    'Horde Requisitions' card sold by Moz'def) — those must never be
+    attributed to this item."""
+    i = html.find(_SOURCES_HDR)
+    if i < 0:
+        return ""
+    # The Sources block is followed by "Item Information" (Category:, Culture:,
+    # Size: ... — labels that look like source kinds) and then related cards.
+    ends = [e for e in (html.find('<h5 class="text-primary">', i + len(_SOURCES_HDR)),
+                        html.find("Item Information", i),
+                        html.find("item-card-sources", i)) if e > 0]
+    return html[i:min(ends)] if ends else html[i:]
+
+
+# Every source kind WoWDB labels in a decor's Sources block (enumerated over
+# all cached pages, 2026-09-29).
+SOURCE_KINDS = {"Vendor", "Quest", "Achievement", "Profession", "Crafting",
+                "Shop", "Encounter", "Drop", "Treasure"}
+_KIND_RE = re.compile(r'<span class="text-light">\s*([A-Za-z][A-Za-z \'-]{1,30}):\s*</span>')
+
+
+def parse_item_source_kinds(html: str) -> list[str]:
+    """Sorted unique source kinds in a decor's own Sources block, e.g.
+    ["Vendor"] (vendor is the sole source) or ["Quest", "Vendor"]."""
+    block = _sources_block(html or "")
+    return sorted({m.group(1).strip() for m in _KIND_RE.finditer(block)} & SOURCE_KINDS)
+
+
+def parse_item_vendors(html: str) -> list[dict]:
+    """Vendor entries from a decor page: [{npcID, name, faction, zone, mapID,
+    x, y}]. mapID/x/y are None when WoWDB shows no location for that vendor.
+    Pure (no I/O) so it's unit-testable."""
+    block = _sources_block(html or "")
+    matches = list(_VENDOR_RE.finditer(block))
+    out = []
+    for k, m in enumerate(matches):
+        seg_end = matches[k + 1].start() if k + 1 < len(matches) else len(block)
+        seg = block[m.end():seg_end]
+        fac = _FACTION_RE.search(seg[:1500])
+        zone = _ZONE_RE.search(seg[:2500])
+        mp = _MAP_RE.search(seg)
+        out.append({
+            "npcID": int(m.group(1)),
+            "name": html_module.unescape(re.sub(r"\s+", " ", m.group(2))).strip(),
+            "faction": {"H": "Horde", "A": "Alliance"}.get(fac.group(1)) if fac else None,
+            "zone": html_module.unescape(zone.group(1)).strip() if zone else None,
+            "mapID": int(mp.group(1)) if mp else None,
+            "x": float(mp.group(2)) if mp else None,
+            "y": float(mp.group(3)) if mp else None,
+        })
+    return out
+
+
+def scrape_vendors(new_only: bool = False) -> None:
+    """Parse vendor sources for every catalog decor into VENDORS_OUTPUT.
+
+    Pages come through fetch_page, so already-cached decor costs no network;
+    only uncached pages are fetched (rate-limited, identified UA). A page whose
+    fetch FAILS (None, e.g. a transient 403) is left unrecorded so the next run
+    retries it — recording [] would strand it forever.
+    """
+    logger.info("=== Scraping WoWDB vendor sources ===")
+    with open(CATALOG_PATH, encoding="utf-8") as f:
+        catalog = json.load(f)
+    all_ids = sorted({item["decorID"] for item in catalog if "decorID" in item})
+
+    existing: dict = {}
+    if VENDORS_OUTPUT.exists():
+        with open(VENDORS_OUTPUT, encoding="utf-8") as f:
+            existing = json.load(f)
+    # Entries in the old list-only format predate "kinds" -> always re-parse.
+    todo = [d for d in all_ids
+            if not (new_only and isinstance(existing.get(str(d)), dict))]
+    logger.info("  %d catalog decorIDs, %d to parse%s", len(all_ids), len(todo),
+                " (incremental)" if new_only else "")
+
+    result = dict(existing) if new_only else {}
+    failed = 0
+    last_pct: list[int] = []   # progress_report appends reported thresholds
+    for idx, did in enumerate(todo):
+        page = fetch_page(f"{BASE_URL}/decor/{did}/")
+        if page is None:
+            failed += 1
+        else:
+            result[str(did)] = {"vendors": parse_item_vendors(page),
+                                "kinds": parse_item_source_kinds(page)}
+        progress_report(idx + 1, len(todo), "vendor pages", last_pct)
+
+    with open(VENDORS_OUTPUT, "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=1, sort_keys=True)
+    n_vendor = sum(1 for v in result.values() if v.get("vendors"))
+    n_entries = sum(len(v.get("vendors") or []) for v in result.values())
+    logger.info("  Wrote %s: %d decor, %d with vendors, %d vendor entries, "
+                "%d fetch failures (will retry next run)",
+                VENDORS_OUTPUT.name, len(result), n_vendor, n_entries, failed)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Scrape housing.wowdb.com for theme data"
@@ -584,6 +703,8 @@ def main():
                         help="Scrape community-curated sets")
     parser.add_argument("--items", action="store_true",
                         help="Scrape per-item culture/style tags")
+    parser.add_argument("--vendors", action="store_true",
+                        help="Parse per-item vendor sources into wowdb_vendors.json")
     parser.add_argument("--all", action="store_true",
                         help="Scrape both sets and items")
     parser.add_argument("--no-cache", action="store_true",
@@ -600,7 +721,7 @@ def main():
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
 
-    if not args.sets and not args.items and not args.all:
+    if not args.sets and not args.items and not args.vendors and not args.all:
         parser.print_help()
         sys.exit(1)
 
@@ -613,6 +734,11 @@ def main():
 
     if args.items or args.all:
         scrape_items(new_only=args.new_only)
+
+    # Same decor pages as --items (all cached), so the pipeline's `--all`
+    # produces vendor sources too.
+    if args.vendors or args.all:
+        scrape_vendors(new_only=args.new_only)
 
     # Stamp cache metadata (non-fatal if it fails)
     try:

@@ -443,8 +443,8 @@ ZONE_TO_MAPID: dict[str, int] = {
     "Winterspring": 83,
     # Outland / TBC
     "Ghostlands": 95,         # stays TBC (Zidormi timeline for Provisioner Vredigar)
-    "Nagrand": 107,
-    "Shadowmoon Valley": 104,
+    "Nagrand": 550,  # Draenor (parent 572); was 107 = Outland, contradicting ZONE_TO_CONTINENT. Verified in-game 2026-09-29
+    "Shadowmoon Valley": 539,  # Draenor (parent 572); was 104 = Outland. Only users: Draenor garrison vendors. Verified in-game 2026-09-29
     # Northrend
     "Borean Tundra": 114,
     "Crystalsong Forest": 127,
@@ -488,7 +488,7 @@ ZONE_TO_MAPID: dict[str, int] = {
     "Skyhold": 695,
     "Suramar": 680,
     "The Dreamgrove": 747,
-    "The Maelstrom": 276,
+    "The Maelstrom": 726,  # Legion shaman hall (parent 619 Broken Isles); was 276 = Cataclysm. Verified in-game 2026-09-29
     "Trueshot Lodge": 739,
     "Val'sharah": 641,
     # Battle for Azeroth
@@ -1000,6 +1000,93 @@ MANUAL_ITEM_FIXUPS: dict[int, dict[str, Any]] = {
                       "(Alliance) or Agratha (Horde) for 10 Community Coupons.",
     },
 }
+
+# ---------------------------------------------------------------------------
+# WoWDB vendor sources — the SOURCE OF TRUTH for item sources (CLAUDE.md).
+# Produced by `scrape_wowdb.py --vendors` (run by the pipeline's `--all`):
+#   decorID -> {"vendors": [{npcID, name, faction, zone, mapID, x, y}],
+#               "kinds":   ["Vendor", "Quest", ...]}
+# Trust order for vendor data: in-game-verified CatalogFixups (applied at
+# runtime, after this file) > WoWDB > curated VENDOR_COORDS > Wowhead.
+# WoWDB's (mapID, x, y) is always taken as a unit: coordinates are only valid
+# on the map they were measured on.
+# ---------------------------------------------------------------------------
+WOWDB_VENDORS_JSON = SCRIPT_DIR / "data" / "wowdb_vendors.json"
+
+# uiMapIDs whose vendor pins are STALE (zone destroyed / NPCs relocated) —
+# WoWDB and other sites still list them. Dropped entirely, never pinned.
+STALE_UIMAPS = {
+    89,  # Darnassus — burned (BfA); e.g. Lord Candren's old pin
+}
+# Housing neighborhoods: rotating vendors stay coordless by design.
+HOUSING_UIMAPS = {2351, 2352}
+
+_WOWDB: dict | None = None
+
+
+def wowdb_sources(decor_id) -> dict:
+    """WoWDB {vendors, kinds} for a decor (empty dict if unknown / no file)."""
+    global _WOWDB
+    if _WOWDB is None:
+        try:
+            with open(WOWDB_VENDORS_JSON, encoding="utf-8") as fh:
+                _WOWDB = json.load(fh)
+        except (OSError, ValueError) as exc:
+            logger.warning("wowdb_vendors.json unavailable (%s) — WoWDB vendor "
+                           "pass disabled", exc)
+            _WOWDB = {}
+    entry = _WOWDB.get(str(decor_id))
+    return entry if isinstance(entry, dict) else {}
+
+
+def wowdb_vendors(decor_id) -> list[dict]:
+    """WoWDB vendor entries for a decor, minus any on a stale map."""
+    return [v for v in (wowdb_sources(decor_id).get("vendors") or [])
+            if v.get("mapID") not in STALE_UIMAPS]
+
+
+def wowdb_located(v: dict) -> bool:
+    """A WoWDB vendor entry we can pin: has a map, and it isn't a (rotating)
+    housing neighborhood."""
+    return v.get("mapID") is not None and v["mapID"] not in HOUSING_UIMAPS
+
+
+def apply_wowdb_classification(catalog: list[dict]) -> tuple[int, int]:
+    """Pre-pass (before source types / indexes are derived) for items that
+    have NO vendor today but WoWDB lists one:
+      - sourceType would be "Other" and WoWDB's ONLY source kind is Vendor ->
+        add a Vendor source so the item becomes a Vendor item everywhere
+        (sourceType, by-source index, "Purchase from" line). User decision A.
+      - Quest / Achievement / Prey items missing their unlock vendor -> set the
+        vendor only (their sources are untouched, so they stay Quest etc.).
+    Neighborhood items and faction-paired items are never touched.
+    Returns (reclassified_to_vendor, vendor_filled).
+    """
+    reclassified = filled = 0
+    for item in catalog:
+        if item.get("factionVendors") or item.get("isRotatingVendor"):
+            continue
+        if (item.get("zone") or "") in HOUSING_ZONES:
+            continue
+        if get_vendor_name(item):
+            continue
+        vendors = wowdb_vendors(item.get("decorID"))
+        if not vendors:
+            continue
+        pick = next((v for v in vendors if wowdb_located(v)), vendors[0])
+        st = get_primary_source_type(item)
+        kinds = set(wowdb_sources(item.get("decorID")).get("kinds") or [])
+        if st == "Other" and kinds == {"Vendor"}:
+            item.setdefault("sources", []).insert(
+                0, {"type": "Vendor", "value": pick["name"]})
+            item["vendor"] = pick["name"]
+            item["npcID"] = pick["npcID"]
+            reclassified += 1
+        elif st in ("Quest", "Achievement", "Prey"):
+            item["vendor"] = pick["name"]
+            item["npcID"] = pick["npcID"]
+            filled += 1
+    return reclassified, filled
 
 _BOSS_WORDS: set | None = None
 _BOSS_INSTANCES: dict | None = None
@@ -1884,6 +1971,12 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
     item_npc_x = item.get("npcX")
     item_npc_y = item.get("npcY")
     coords_mismatch = item.get("coordsMismatch")
+    # Explicit uiMapID for the coordinates above, when the coordinate source
+    # names one (curated / WoWDB). Coordinates are only valid on the map they
+    # were measured on, so this beats ZONE_TO_MAPID[zone] — which is ambiguous
+    # for same-named zones (e.g. "Dalaran": Legion 627 coords were being
+    # pinned on the zone table's 41).
+    item_map_id = None
 
     if vc:
         item_zone_mapid = ZONE_TO_MAPID.get(item_zone)
@@ -1910,12 +2003,17 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             item_npc_x = vc["x"]
             item_npc_y = vc["y"]
             item_zone = vc_zone
+            item_map_id = vc_mapid   # the curated coords' own map
             coords_mismatch = False
-        elif item_npc_x is None or coords_mismatch:
-            # Different map, can't rezone — only fill if ours are missing
-            # (coords may be on wrong map but better than nothing)
+        elif (item_npc_x is None or coords_mismatch) and item_zone not in HOUSING_ZONES:
+            # Different map, can't rezone — only fill if ours are missing, and
+            # pin on the curated coords' OWN map (coords are only valid there).
+            # Never for housing items: they're coordless by design (they
+            # navigate via the neighborhood), and a curated vendor on another
+            # map would put foreign coords on the housing map.
             item_npc_x = vc["x"]
             item_npc_y = vc["y"]
+            item_map_id = vc_mapid
             coords_mismatch = False
 
     # --- Apply TREASURE_COORDS overrides ---
@@ -1944,6 +2042,7 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
         item_npc_y = tc[1]
         item_zone = tc[2]
         item_npc_id = None   # treasure objects, not NPCs
+        item_map_id = None   # treasure coords live on the treasure zone's map
         coords_mismatch = False
     elif tc:
         # Treasure is additional source — store as separate fields, keep main coords
@@ -1960,6 +2059,7 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             item_npc_x = treasure_fixup["npcX"]
             item_npc_y = treasure_fixup["npcY"]
             item_npc_id = None
+            item_map_id = None
             coords_mismatch = False
 
     # --- Silvermoon original vendor → additional vendor ---
@@ -2019,6 +2119,15 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
                     mv_y = mv_vc["y"]
                     mv_zone = vc_zone or mv_zone
                     mv_map_id = vc_mapid
+            # No curated override: use the per-zone coords scraped from the
+            # NPC's page (enrich Phase 7). Precedence stays curated > scraped.
+            # Housing neighborhoods are excluded — Wowhead's neighborhood
+            # locations are misleading and those vendors rotate, so they stay
+            # intentionally coordless.
+            if (mv_x is None and mv_zone not in HOUSING_ZONES
+                    and mv.get("x") is not None and mv.get("y") is not None):
+                mv_x = mv["x"]
+                mv_y = mv["y"]
             if not mv_map_id:
                 mv_map_id = ZONE_TO_MAPID.get(mv_zone)
 
@@ -2045,10 +2154,17 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
 
         if len(enriched_vendors) >= 2:
             # Sort: highest expansion index first, then neutral before faction-specific
-            # Coord-bearing vendors first: never promote a coordinate-less
-            # entry (e.g. a rotating garrison vendor) to primary when a
-            # pinnable vendor exists; then newest expansion, then neutral.
+            # The in-game catalog dump's vendor (vendor_name, still untouched
+            # here) outranks any Wowhead-derived ordering: it's what the client
+            # itself reports. Without this, gaining scraped coords re-sorted
+            # primaries — e.g. Lord Candren lost to a tied Ripley Kiefer, which
+            # also silently disabled his npcID-keyed CatalogFixups correction.
+            # Then: coord-bearing vendors first (never promote a coordinate-less
+            # entry such as a rotating garrison vendor when a pinnable one
+            # exists), then newest expansion, then neutral.
+            dump_vendor = vendor_name
             enriched_vendors.sort(key=lambda v: (
+                1 if (dump_vendor and v["name"] == dump_vendor) else 0,
                 1 if v["x"] is not None else 0,
                 v["exp_idx"],
                 1 if v["faction"] is None else 0), reverse=True)
@@ -2057,11 +2173,18 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             primary = enriched_vendors[0]
             vendor_name = primary["name"]
             item_npc_id = primary["npcID"]
+            # Zone, map and coords move TOGETHER. The dump-vendor tier can pick
+            # an entry Phase 7 found no coords for; adopting its zone while
+            # keeping the old coords would split zone from coords. Only take a
+            # coordless primary's zone when the item has no coords to disagree.
             if primary["x"] is not None:
                 item_npc_x = primary["x"]
                 item_npc_y = primary["y"]
+                item_map_id = primary["mapID"] or item_map_id
                 coords_mismatch = False
-            if primary["zone"]:
+                if primary["zone"]:
+                    item_zone = primary["zone"]
+            elif item_npc_x is None and primary["zone"]:
                 item_zone = primary["zone"]
 
             # Rest = additional vendors (replace any comma-split / silvermoon ones)
@@ -2080,6 +2203,52 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
                 if ev["faction"]:
                     av_entry["faction"] = ev["faction"]
                 additional_vendors.append(av_entry)
+
+    # --- WoWDB final pass: WoWDB is the source of truth for vendor sources ---
+    # Runs LAST, so it outranks curated VENDOR_COORDS and Wowhead-derived data;
+    # in-game-verified CatalogFixups still win at runtime (loaded after this
+    # file). WHO the primary is and the source type were settled earlier by
+    # apply_wowdb_classification — this pass only decides WHERE vendors are,
+    # and adds sellers WoWDB knows that we don't. For any vendor WoWDB knows,
+    # its locations come from WoWDB entirely (an NPC can sell in several
+    # cities); vendors WoWDB doesn't know keep our data. Neighborhood items
+    # are left alone (rotating vendors stay coordless by design), and
+    # factionVendors entries are never rewritten here.
+    wlist = [v for v in wowdb_vendors(decor_id) if wowdb_located(v)]
+    if wlist and not item.get("isRotatingVendor") and item_zone not in HOUSING_ZONES:
+        w_npcs = {v["npcID"] for v in wlist}
+        used = None   # (npcID, mapID) consumed by the primary
+        if vendor_name and item_npc_id in w_npcs:
+            cur_map = item_map_id or ZONE_TO_MAPID.get(item_zone)
+            cands = [v for v in wlist if v["npcID"] == item_npc_id]
+            pv = next((v for v in cands if v["mapID"] == cur_map), cands[0])
+            item_npc_x, item_npc_y = pv["x"], pv["y"]
+            item_map_id = pv["mapID"]
+            coords_mismatch = False
+            zname = MAPID_TO_ZONE.get(pv["mapID"])
+            if zname:
+                item_zone = zname
+            used = (pv["npcID"], pv["mapID"])
+        fv_npcs = {fv.get("npcID") for fv in (item.get("factionVendors") or {}).values()
+                   if isinstance(fv, dict)}
+        # Keep our entries only for vendors WoWDB doesn't know...
+        additional_vendors = [av for av in additional_vendors
+                              if av.get("npcID") not in w_npcs]
+        # ...and take WoWDB's (mapID, x, y) for the ones it does.
+        seen = {used} if used else set()
+        for v in wlist:
+            key = (v["npcID"], v["mapID"])
+            if key in seen or v["npcID"] in fv_npcs:
+                continue
+            seen.add(key)
+            av = {"name": v["name"], "npcID": v["npcID"],
+                  "x": v["x"], "y": v["y"], "mapID": v["mapID"]}
+            zname = MAPID_TO_ZONE.get(v["mapID"]) or v.get("zone")
+            if zname:
+                av["zone"] = zname
+            if v.get("faction"):
+                av["faction"] = v["faction"]
+            additional_vendors.append(av)
 
     # Required fields: always emitted (runtime code assumes these exist)
     required_fields = [
@@ -2101,7 +2270,10 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
         ("asset", lua_number(item.get("asset"))),
         ("uiModelSceneID", lua_number(item.get("uiModelSceneID"))),
         ("zone", lua_string(item_zone)),
-        ("mapID", lua_number(ZONE_TO_MAPID.get(item_zone))),
+        # The coordinates' own map when their source named one (curated /
+        # WoWDB); the zone table only as a fallback.
+        ("mapID", lua_number(item_map_id if item_map_id is not None
+                             else ZONE_TO_MAPID.get(item_zone))),
         ("sourceDetail", lua_string(source_detail)),
         ("achievementName", lua_string(achievement_name)),
         ("vendorName", lua_string(vendor_name)),
@@ -2903,6 +3075,13 @@ def main() -> None:
             manual_fix_count += 1
     if manual_fix_count:
         logger.info("Applied MANUAL_ITEM_FIXUPS to %d items", manual_fix_count)
+
+    # WoWDB is the source of truth for item sources: give vendor-less items the
+    # vendor WoWDB lists, BEFORE source types / indexes are derived below.
+    wdb_reclass, wdb_filled = apply_wowdb_classification(catalog)
+    logger.info("WoWDB sources: %d 'Other' items reclassified to Vendor, "
+                "%d quest/achievement items given their unlock vendor",
+                wdb_reclass, wdb_filled)
 
     # Auto-generate factionVendors for neighborhood items missing them
     auto_fv_count = _auto_generate_faction_vendors(catalog)
