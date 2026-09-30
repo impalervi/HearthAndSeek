@@ -1,12 +1,14 @@
 # Feature Plan: Housing Vendors on the World Map
 
 Branch: `feature/map-vendor-pins` (off `release/v2.2.1`).
-Status: Phase 1 (pure index) done; data-completeness workstream in progress.
+Status: Phase 1 (pure index) done; vendor data complete (WoWDB, 92% of the
+reference's 234 vendors, 294 pin locations). Next: Phase 2 (map pins).
 
 ## Locked decisions (2026-09-28)
 1. **Vendor coverage = ALL decor sellers, built ourselves.** Every NPC that
-   sells a decor item, including every seller of the same item. Sourced
-   independently from Wowhead (item sold-by pages + NPC-page coordinates).
+   sells a decor item, including every seller of the same item. **Source of
+   truth: WoWDB** (per-decor vendor lists with real uiMapID + coords; set
+   2026-09-29, see CLAUDE.md). Wowhead validates / cross-checks WoWDB.
    The comparable addon's table is used ONLY as a validation yardstick after
    we build (gap-finding / count parity) — never read as a data source or
    shipped. Clean-room holds.
@@ -88,21 +90,19 @@ Two measurement errors inflated the gap all through 09-28:
   positive first.)
 
 ## Open items
-- ZONE_TO_MAPID contradicts ZONE_TO_EXPANSION/CONTINENT for "Shadowmoon
-  Valley" (104=Outland, should be Draenor), "The Maelstrom" (276=Cataclysm,
-  should be Legion shaman hall), "Nagrand" (107=Outland). Confirm correct
-  uiMapIDs in-game before changing (no guessing — Kings' Rest lesson).
+- ~~ZONE_TO_MAPID contradictions (Shadowmoon Valley / The Maelstrom /
+  Nagrand)~~ FIXED (b3d2e69, verified in-game). Dalaran 41 bug FIXED via the
+  explicit-mapID emission + UI waypoint fix (b22aa87, 4824e46).
 - Ashran faction towns (Shadow-Sage Brakoss / Ravenspeaker Skeega) should be
   a factionVendors pair, not a single primary.
-- Ripley Kiefer (npc 252520): new Midnight NPC, 1 sighting in Teldrassil —
-  verify in-game before pinning.
+- Ripley Kiefer (npc 252520): resolved by user rule — trust WoWDB.
 - ~15 floor/sub-map variant disagreements with the yardstick (Dazar'alor
   floors, Cleft of Shadow, garrison tiers, class-hall variants).
 - ~~Next coverage step: run sold-by discovery for factionVendors items too.~~
-  Measured: yields 0. Real next step = recover the 22 via NPC Sells tabs
-  (needs user OK on using the reference's NPC IDs as the lookup checklist),
-  + map the 5 unmapped Wowhead zone IDs (Domelius, Quackenbush, Paul North,
-  Thanthaldis Snowgleam, Amwa'ana), + scan in Axle's missing decor item.
+  Measured: yields 0. SUPERSEDED by WoWDB (independent, no checklist needed):
+  coverage 195 -> 215 / 234. WoWDB-vs-Wowhead conflicts (Provisioner Aristta,
+  Ransa Greyfeather) and the Sileas Duskvine 68% move: user said trust WoWDB.
+- Axle's decor itemID 256554 is not in our catalog — pick up in a future scan.
 
 ## User request
 Pins for every housing decor vendor on the currently viewed world map, with a
