@@ -4285,6 +4285,13 @@ function NS.UI.CatalogDetail_ShowItem(item)
             end
         end
 
+        -- A primary with no NPC and no coords is a placeholder label
+        -- (e.g. "World Vendors" on profession shop signs), not a seller:
+        -- when real sellers are listed, show those instead.
+        if not item.npcID and not item.npcX and #nonFactionVendors >= 2 then
+            table.remove(nonFactionVendors, 1)
+        end
+
         local dropdownActive = #nonFactionVendors >= 2
         if dropdownActive then
             -- Preserve the chosen vendor across a re-render of the SAME
@@ -4309,12 +4316,15 @@ function NS.UI.CatalogDetail_ShowItem(item)
             )
         else
             detailPanel._vendorDropdownNpcID = nil
+            -- nonFactionVendors[1] is the primary, or the only real seller
+            -- when a placeholder primary was dropped above.
+            local v = nonFactionVendors[1]
             vendorZoneWrapped = ShowPurchaseFromLine(
                 detailPanel._primaryVendorEntry,
                 lastAcquireElem, -6,
-                factionIcon .. vendorName,
-                vendorName, item.npcID, item.npcX, item.npcY, item.zone,
-                zoneDisplay, nil, item.mapID
+                v.icon .. v.name,
+                v.name, v.npcID, v.x, v.y, v.zone,
+                v.zoneDisplay, nil, v.mapID
             )
             detailPanel._vendorHit._isVendorDropdown = false
         end
