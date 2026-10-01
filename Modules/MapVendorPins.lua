@@ -411,6 +411,9 @@ local PIN_TEMPLATE = "HearthAndSeekVendorPinTemplate"
 local Provider = CreateFromMixins(MapCanvasDataProviderMixin)
 
 function Provider:RemoveAllData()
+    -- The pins are released (their pooled frames get handed out again), so
+    -- a card describing one of them would go stale: close it.
+    HideCard()
     self:GetMap():RemoveAllPinsByTemplate(PIN_TEMPLATE)
 end
 
@@ -563,10 +566,18 @@ end)
 -- requiring the player to close and reopen the map. Debounced like
 -- CatalogGrid.lua's own collection-refresh frame; the ownership cache is
 -- refreshed first via its exported entry point (it owns the cache, we don't
--- duplicate its internals), then the pins are redrawn if the map is open.
+-- duplicate its internals), then the pins are redrawn -- only while the map
+-- is open (a closed map redraws from the cache when it next opens). Same
+-- event set as the grid's refresh: decor can be collected through quests,
+-- achievements and storage updates, not just the decor chest.
 -------------------------------------------------------------------------------
 local refreshFrame = CreateFrame("Frame")
 refreshFrame:RegisterEvent("HOUSE_DECOR_ADDED_TO_CHEST")
+refreshFrame:RegisterEvent("QUEST_TURNED_IN")
+refreshFrame:RegisterEvent("ACHIEVEMENT_EARNED")
+refreshFrame:RegisterEvent("HOUSING_STORAGE_UPDATED")
+refreshFrame:RegisterEvent("HOUSING_STORAGE_ENTRY_UPDATED")
+refreshFrame:RegisterEvent("NEW_HOUSING_ITEM_ACQUIRED")
 
 local refreshPending = false
 refreshFrame:SetScript("OnEvent", function()
@@ -574,6 +585,7 @@ refreshFrame:SetScript("OnEvent", function()
     refreshPending = true
     C_Timer.After(0.5, function()
         refreshPending = false
+        if not (WorldMapFrame and WorldMapFrame:IsShown()) then return end
         if NS.UI and NS.UI.RefreshOwnershipCache then
             NS.UI.RefreshOwnershipCache()
         end

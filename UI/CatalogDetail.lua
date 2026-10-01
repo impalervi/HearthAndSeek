@@ -3467,6 +3467,13 @@ local function ChooseDefaultVendorIndex(vendors)
     return 1
 end
 
+--- Identity of one vendor LOCATION. The same NPC can sell in two zones
+--- (Zuronar: Naigtal and Val, one NPC ID), so the NPC ID alone isn't one;
+--- an entry without an NPC ID falls back to its name.
+local function VendorKey(npcID, name, mapID, zone)
+    return tostring(npcID or name or "?") .. "@" .. tostring(mapID or zone or "")
+end
+
 --- The vendor dropdown's menu: one radio per vendor ("Name - Zone", with a
 --- faction icon when the vendor has one). Picking one re-renders the item,
 --- so the "Purchase from" line, its hover tooltip, CTRL+Left (Wowhead),
@@ -3478,12 +3485,12 @@ local function BuildVendorMenu(rootDescription, vendors)
         local zoneText = (v.zone and v.zone ~= "") and v.zone or "Unknown"
         rootDescription:CreateRadio((v.icon or "") .. v.name .. " - " .. zoneText,
             function()
-                return v.npcID ~= nil and v.npcID == detailPanel._vendorDropdownNpcID
+                return v.key == detailPanel._vendorDropdownKey
             end,
             function()
-                -- Persisted by NPC ID so it survives a re-render of the SAME
-                -- item (every vendor in the data carries one).
-                detailPanel._vendorDropdownNpcID = v.npcID
+                -- Persisted by vendor key so it survives a re-render of the
+                -- SAME item.
+                detailPanel._vendorDropdownKey = v.key
                 -- Re-render next frame, not inside the menu's own callback:
                 -- the re-render rebuilds this very menu.
                 local item = detailPanel._currentItem
@@ -3953,7 +3960,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     -- keeps whatever vendor was selected -- see the dropdown build below.
     if detailPanel._currentItem ~= item then
         detailPanel._activeChainView = nil
-        detailPanel._vendorDropdownNpcID = nil
+        detailPanel._vendorDropdownKey = nil
     end
     detailPanel._currentItem = item
     NS.UI._currentDetailItem = item  -- for external refresh (e.g. faction debug)
@@ -4274,25 +4281,24 @@ function NS.UI.CatalogDetail_ShowItem(item)
             and (primaryZoneHex and ("|cff" .. primaryZoneHex .. item.zone .. "|r") or item.zone)
             or nil
 
-        -- Track NPCs already accounted for, so the additionalVendors pass
-        -- below doesn't double-count a vendor also listed as the primary or
-        -- the faction-alt vendor. Some items (e.g. Tusked Candleholder,
-        -- decorID 2454) list the same NPC in both factionVendors.Horde and
-        -- additionalVendors with slightly different coord precision —
-        -- without this, the NPC would be counted/rendered twice.
-        local renderedVendorNpcIDs = {}
-        if item.vendorName and item.npcID then
-            renderedVendorNpcIDs[item.npcID] = true
-        end
+        -- Track vendor locations already accounted for (VendorKey: NPC +
+        -- map), so the additionalVendors pass below doesn't double-count a
+        -- vendor also listed as the primary or the faction-alt vendor. Some
+        -- items (e.g. Tusked Candleholder, decorID 2454) list the same NPC in
+        -- both factionVendors.Horde and additionalVendors with slightly
+        -- different coord precision. The same NPC in ANOTHER zone (Zuronar)
+        -- is a second location and stays.
+        local primaryKey = VendorKey(item.npcID, vendorName, item.mapID, item.zone)
+        local renderedVendorKeys = { [primaryKey] = true }
 
         -- Faction alt vendor (shown for items in both neighborhoods).
-        -- Resolved up front: its NPC ID must also be excluded from the
-        -- non-faction vendor set/dropdown built below.
+        -- Resolved up front: it must also be excluded from the non-faction
+        -- vendor set/dropdown built below.
         local playerFaction = GetPlayerFaction()
         local altFaction = (playerFaction == "Alliance") and "Horde" or "Alliance"
         local altFv = item.factionVendors and item.factionVendors[altFaction]
-        if altFv and altFv.name and altFv.name ~= "" and altFv.npcID then
-            renderedVendorNpcIDs[altFv.npcID] = true
+        if altFv and altFv.name and altFv.name ~= "" then
+            renderedVendorKeys[VendorKey(altFv.npcID, altFv.name, altFv.mapID, altFv.zone)] = true
         end
 
         -- Non-faction vendor set for this item: the primary vendor plus any
@@ -4306,12 +4312,13 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 name = vendorName, npcID = item.npcID, x = item.npcX, y = item.npcY,
                 zone = item.zone, zoneDisplay = zoneDisplay, mapID = item.mapID,
                 faction = item.factionVendors and playerFaction or nil, icon = factionIcon,
+                key = primaryKey,
             },
         }
         if item.additionalVendors then
             for _, av in ipairs(item.additionalVendors) do
-                if av.name and av.name ~= ""
-                        and not (av.npcID and renderedVendorNpcIDs[av.npcID]) then
+                local avKey = VendorKey(av.npcID, av.name, av.mapID, av.zone)
+                if av.name and av.name ~= "" and not renderedVendorKeys[avKey] then
                     local avZone = av.zone or ""
                     local avZoneHex = FACTION_ZONE_COLORS[avZone]
                     local avZoneDisplay = avZone ~= ""
@@ -4321,11 +4328,9 @@ function NS.UI.CatalogDetail_ShowItem(item)
                     nonFactionVendors[#nonFactionVendors + 1] = {
                         name = av.name, npcID = av.npcID, x = av.x, y = av.y,
                         zone = av.zone, zoneDisplay = avZoneDisplay, mapID = av.mapID,
-                        faction = av.faction, icon = avIcon,
+                        faction = av.faction, icon = avIcon, key = avKey,
                     }
-                    if av.npcID then
-                        renderedVendorNpcIDs[av.npcID] = true
-                    end
+                    renderedVendorKeys[avKey] = true
                 end
             end
         end
@@ -4343,26 +4348,24 @@ function NS.UI.CatalogDetail_ShowItem(item)
         if dropdownActive then
             -- Preserve the chosen vendor across a re-render of the SAME
             -- item (picking from the menu re-runs ShowItem; so does a
-            -- collection/quest/achievement refresh) by matching on NPC ID.
+            -- collection/quest/achievement refresh) by vendor key.
             -- Showing a different item always recomputes the default (see
             -- the `_currentItem ~= item` reset near the top of this function).
             local selIdx
-            if detailPanel._vendorDropdownNpcID then
-                for i, v in ipairs(nonFactionVendors) do
-                    if v.npcID and v.npcID == detailPanel._vendorDropdownNpcID then
-                        selIdx = i
-                        break
-                    end
+            for i, v in ipairs(nonFactionVendors) do
+                if v.key == detailPanel._vendorDropdownKey then
+                    selIdx = i
+                    break
                 end
             end
             selIdx = selIdx or ChooseDefaultVendorIndex(nonFactionVendors)
-            detailPanel._vendorDropdownNpcID = nonFactionVendors[selIdx].npcID
+            detailPanel._vendorDropdownKey = nonFactionVendors[selIdx].key
 
             vendorZoneWrapped = ShowVendorDropdownLine(
                 nonFactionVendors, selIdx, lastAcquireElem, -6
             )
         else
-            detailPanel._vendorDropdownNpcID = nil
+            detailPanel._vendorDropdownKey = nil
             -- nonFactionVendors[1] is the primary, or the only real seller
             -- when a placeholder primary was dropped above -- navigate to
             -- that seller then, not to the placeholder.
