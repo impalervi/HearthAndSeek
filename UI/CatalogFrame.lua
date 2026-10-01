@@ -3383,8 +3383,52 @@ function NS.UI.InitCatalog()
     tooltipModelLabel:SetText("Show 3D model on tooltip")
     tooltipModelLabel:SetTextColor(0.9, 0.9, 0.9, 1)
 
+    -- === WORLD MAP section ===
+    -- Same two toggles as the world map's own filter menu; MapVendorPins owns
+    -- the settings and calls _SyncMapPinSettings when either side changes.
+    local mapSep = CreateSettingsSep(settingsPanel, tooltipModelCheck, -10, 2)
+
+    local mapHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    mapHeader:SetPoint("TOPLEFT", mapSep, "BOTTOMLEFT", 0, -8)
+    mapHeader:SetText("WORLD MAP")
+    mapHeader:SetTextColor(1, 0.82, 0, 0.8)
+
+    local mapPinsCheck = CreateFrame("CheckButton", nil, settingsPanel, "UICheckButtonTemplate")
+    mapPinsCheck:SetSize(22, 22)
+    mapPinsCheck:SetPoint("TOPLEFT", mapHeader, "BOTTOMLEFT", -2, -6)
+    mapPinsCheck:SetScript("OnClick", function(self)
+        if NS.MapVendorPins then NS.MapVendorPins.SetEnabled(self:GetChecked()) end
+    end)
+    local mapPinsLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    mapPinsLabel:SetPoint("LEFT", mapPinsCheck, "RIGHT", 2, 0)
+    mapPinsLabel:SetText("Show decor vendors on the map")
+    mapPinsLabel:SetTextColor(0.9, 0.9, 0.9, 1)
+
+    local mapMissingCheck = CreateFrame("CheckButton", nil, settingsPanel, "UICheckButtonTemplate")
+    mapMissingCheck:SetSize(22, 22)
+    mapMissingCheck:SetPoint("TOPLEFT", mapPinsCheck, "BOTTOMLEFT", 0, 2)
+    mapMissingCheck:SetScript("OnClick", function(self)
+        if NS.MapVendorPins then NS.MapVendorPins.SetMissingOnly(self:GetChecked()) end
+    end)
+    local mapMissingLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    mapMissingLabel:SetPoint("LEFT", mapMissingCheck, "RIGHT", 2, 0)
+    mapMissingLabel:SetText("Only vendors with missing items")
+    mapMissingLabel:SetTextColor(0.9, 0.9, 0.9, 1)
+
+    local function SyncMapPinSettings()
+        local mvp = NS.MapVendorPins
+        if not mvp then return end
+        local on = mvp.IsEnabled()
+        mapPinsCheck:SetChecked(on)
+        mapMissingCheck:SetChecked(mvp.IsMissingOnly())
+        mapMissingCheck:SetEnabled(on)
+        mapMissingLabel:SetTextColor(on and 0.9 or 0.5, on and 0.9 or 0.5, on and 0.9 or 0.5, 1)
+    end
+    SyncMapPinSettings()
+    NS.UI._SyncMapPinSettings = SyncMapPinSettings
+
     -- === COLLECTIONS section ===
-    local collectionsSep = CreateSettingsSep(settingsPanel, tooltipModelCheck, -10, 2)
+    local collectionsSep = CreateSettingsSep(settingsPanel, mapMissingCheck, -10, 2)
 
     local collectionsHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     collectionsHeader:SetPoint("TOPLEFT", collectionsSep, "BOTTOMLEFT", 0, -8)
@@ -3511,7 +3555,10 @@ function NS.UI.InitCatalog()
             if t and b then settingsPanel:SetHeight(t - b + 14) end
         end)
     end
-    settingsPanel:SetScript("OnShow", ResizeSettingsPanel)
+    settingsPanel:SetScript("OnShow", function()
+        SyncMapPinSettings()
+        ResizeSettingsPanel()
+    end)
     NS.UI._ResizeSettingsPanel = ResizeSettingsPanel
 
     -- Toggle settings panel on button click

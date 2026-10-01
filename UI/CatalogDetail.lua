@@ -815,6 +815,18 @@ local FACTION_ICONS = {
     Horde    = "|TInterface\\FriendsFrame\\PlusManz-Horde:14:14:0:0|t",
 }
 
+-- Small down-arrow glyph marking a "Purchase from" line as a vendor
+-- dropdown (2+ non-faction vendors folded into one line). Blizzard's
+-- FriendsFrame column-sort arrow -- small, always available, and renders
+-- fine at this size; not a Unicode glyph (the game font lacks arrows).
+local VENDOR_DROPDOWN_ARROW = "|TInterface\\FriendsFrame\\UI-SortArrow:10:10:0:0|t"
+
+-- Forward declaration: the vendor-dropdown menu opener is defined near the
+-- other vendor-line helpers (below ShowPurchaseFromLine), but is referenced
+-- by the primary vendor hit frame's OnMouseUp handler set up further down
+-- in this file, before that definition is reached.
+local ShowVendorDropdownMenu
+
 -- Portal room redirects for zones that can't accept waypoint pins directly
 local PORTAL_REDIRECTS = {
     Dalaran = {
@@ -2679,6 +2691,10 @@ function NS.UI.InitCatalogDetail(parent)
         else
             GameTooltip:AddLine(self._vendorName or "Vendor", 0.25, 0.69, 1)
             GameTooltip:AddLine(" ")
+            if self._isVendorDropdown and self._vendorList then
+                GameTooltip:AddLine("|cff55aaeeLeft Click:|r choose vendor ("
+                    .. #self._vendorList .. ")")
+            end
             if self._npcID then
                 GameTooltip:AddLine("|cff55aaeeCTRL+Left Click|r to copy Wowhead link")
             end
@@ -2690,7 +2706,13 @@ function NS.UI.InitCatalogDetail(parent)
     end)
     vendorHit:SetScript("OnLeave", function() ResetCursor(); GameTooltip:Hide() end)
     vendorHit:SetScript("OnMouseUp", function(self, button)
-        if not self._active or not IsControlKeyDown() then return end
+        if not self._active then return end
+        if button == "LeftButton" and not IsControlKeyDown()
+                and self._isVendorDropdown and self._vendorList then
+            ShowVendorDropdownMenu(self)
+            return
+        end
+        if not IsControlKeyDown() then return end
         if self._isDropLocation and button == "RightButton" then
             -- Open dungeon map at the first floor (entrance level)
             local targetMapID = nil
@@ -3372,6 +3394,94 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
     return zoneWrapped, zoneWrapped and entry.zoneIn or entry.prefix
 end
 
+--- Pick which vendor should be selected by default when a multi-vendor
+--- dropdown item is first shown: the vendor at the player's current map,
+--- else one whose mapID is that map's direct parent or direct child, else
+--- the primary vendor (always index 1 in the list built by CatalogDetail_ShowItem).
+--- @param vendors table  Array of vendor descriptors ({mapID, ...})
+--- @return number index into `vendors`
+local function ChooseDefaultVendorIndex(vendors)
+    if not vendors[1] then return 1 end
+    local playerMapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if not playerMapID then return 1 end
+
+    for i, v in ipairs(vendors) do
+        if v.mapID == playerMapID then return i end
+    end
+
+    local playerInfo = C_Map.GetMapInfo and C_Map.GetMapInfo(playerMapID)
+    local playerParentID = playerInfo and playerInfo.parentMapID or nil
+    for i, v in ipairs(vendors) do
+        if v.mapID and v.mapID == playerParentID then return i end
+    end
+
+    if C_Map.GetMapInfo then
+        for i, v in ipairs(vendors) do
+            if v.mapID then
+                local vInfo = C_Map.GetMapInfo(v.mapID)
+                if vInfo and vInfo.parentMapID == playerMapID then return i end
+            end
+        end
+    end
+
+    return 1
+end
+
+--- Open the "choose a vendor" menu for a multi-vendor dropdown line. One
+--- radio entry per vendor ("Name - Zone", with a faction icon when the
+--- vendor has one); picking one re-renders the currently displayed item so
+--- the dropdown line, hover tooltip, CTRL+Left (Wowhead) and CTRL+Right
+--- (waypoint) all target the newly chosen vendor.
+--- @param hit Frame  The primary vendor hit frame (._vendorList, ._vendorSelectedIdx)
+function ShowVendorDropdownMenu(hit)
+    local vendors = hit._vendorList
+    if not vendors or not vendors[1] then return end
+    if not MenuUtil or not MenuUtil.CreateContextMenu then return end
+
+    local selectedVendor = vendors[hit._vendorSelectedIdx]
+    MenuUtil.CreateContextMenu(hit, function(_, rootDescription)
+        for _, v in ipairs(vendors) do
+            local zoneText = (v.zone and v.zone ~= "") and v.zone or "Unknown"
+            local label = (v.icon or "") .. v.name .. " - " .. zoneText
+            rootDescription:CreateRadio(label,
+                function(d) return d == selectedVendor end,
+                function(d)
+                    -- Persisted by NPC ID so it survives a re-render of the
+                    -- SAME item; a vendor without an NPC ID simply falls
+                    -- back to the default on the next render.
+                    detailPanel._vendorDropdownNpcID = d.npcID
+                    NS.UI.CatalogDetail_ShowItem(detailPanel._currentItem)
+                end,
+                v)
+        end
+    end)
+end
+
+--- Render the single consolidated "Purchase from <Name> [v] (N)" line used
+--- for multi-vendor items, wiring the primary vendor hit frame for the
+--- dropdown menu as well as the usual hover/CTRL+Left/CTRL+Right behavior
+--- (targeting the currently SELECTED vendor).
+--- @param vendors table  Array of vendor descriptors
+--- @param selectedIdx number  Index into `vendors` of the selected entry
+--- @param anchor Frame  Anchor frame (same meaning as in ShowPurchaseFromLine)
+--- @param yOffset number  Vertical offset from anchor
+--- @return boolean zoneWrapped
+local function ShowVendorDropdownLine(vendors, selectedIdx, anchor, yOffset)
+    local sel = vendors[selectedIdx]
+    local npcText = (sel.icon or "") .. sel.name .. " " .. VENDOR_DROPDOWN_ARROW
+        .. " |cff888888(" .. #vendors .. ")|r"
+    local zoneWrapped = ShowPurchaseFromLine(
+        detailPanel._primaryVendorEntry, anchor, yOffset,
+        npcText, sel.name, sel.npcID, sel.x, sel.y, sel.zone,
+        sel.zoneDisplay, nil, sel.mapID
+    )
+    local hit = detailPanel._vendorHit
+    hit._isVendorDropdown = true
+    hit._vendorList = vendors
+    hit._vendorSelectedIdx = selectedIdx
+    return zoneWrapped
+end
+
 --- Create (or reuse) an additional vendor pool entry at index `idx` (1-based).
 --- Each entry has: .prefix, .line (NPC name), .hit, .zoneIn, .zonePart (zone name), .zoneHit
 local function EnsureAdditionalVendorEntry(idx)
@@ -3795,9 +3905,13 @@ end
 
 function NS.UI.CatalogDetail_ShowItem(item)
     if not detailPanel or not item then return end
-    -- Reset chain view when switching to a different item
+    -- Reset chain view and vendor-dropdown selection when switching to a
+    -- different item. A re-render of the SAME item (e.g. picking a vendor
+    -- from the dropdown menu, or a collection/quest/achievement refresh)
+    -- keeps whatever vendor was selected -- see the dropdown build below.
     if detailPanel._currentItem ~= item then
         detailPanel._activeChainView = nil
+        detailPanel._vendorDropdownNpcID = nil
     end
     detailPanel._currentItem = item
     NS.UI._currentDetailItem = item  -- for external refresh (e.g. faction debug)
@@ -4032,6 +4146,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local treasureZoneWrapped = false
     local vendorNoteText = nil
     detailPanel._vendorHit._isDropLocation = false
+    detailPanel._vendorHit._isVendorDropdown = false
 
     -- Reset treasure elements (re-shown if Treasure item)
     detailPanel._treasureLine:Hide()
@@ -4113,21 +4228,106 @@ function NS.UI.CatalogDetail_ShowItem(item)
         local zoneDisplay = (item.zone and item.zone ~= "")
             and (primaryZoneHex and ("|cff" .. primaryZoneHex .. item.zone .. "|r") or item.zone)
             or nil
-        vendorZoneWrapped = ShowPurchaseFromLine(
-            detailPanel._primaryVendorEntry,
-            lastAcquireElem, -6,
-            factionIcon .. vendorName,
-            vendorName, item.npcID, item.npcX, item.npcY, item.zone,
-            zoneDisplay, nil, item.mapID
-        )
+
+        -- Track NPCs already accounted for, so the additionalVendors pass
+        -- below doesn't double-count a vendor also listed as the primary or
+        -- the faction-alt vendor. Some items (e.g. Tusked Candleholder,
+        -- decorID 2454) list the same NPC in both factionVendors.Horde and
+        -- additionalVendors with slightly different coord precision —
+        -- without this, the NPC would be counted/rendered twice.
+        local renderedVendorNpcIDs = {}
+        if item.vendorName and item.npcID then
+            renderedVendorNpcIDs[item.npcID] = true
+        end
+
+        -- Faction alt vendor (shown for items in both neighborhoods).
+        -- Resolved up front: its NPC ID must also be excluded from the
+        -- non-faction vendor set/dropdown built below.
+        local playerFaction = GetPlayerFaction()
+        local altFaction = (playerFaction == "Alliance") and "Horde" or "Alliance"
+        local altFv = item.factionVendors and item.factionVendors[altFaction]
+        if altFv and altFv.name and altFv.name ~= "" and altFv.npcID then
+            renderedVendorNpcIDs[altFv.npcID] = true
+        end
+
+        -- Non-faction vendor set for this item: the primary vendor plus any
+        -- additionalVendors entries that aren't duplicates of it or of the
+        -- faction-alt vendor above. 2+ entries collapses the "Purchase
+        -- from" section into a single dropdown line instead of stacking
+        -- one line per vendor (the faction-alt line is NOT part of this
+        -- set and is always rendered separately, below).
+        local nonFactionVendors = {
+            {
+                name = vendorName, npcID = item.npcID, x = item.npcX, y = item.npcY,
+                zone = item.zone, zoneDisplay = zoneDisplay, mapID = item.mapID,
+                faction = item.factionVendors and playerFaction or nil, icon = factionIcon,
+            },
+        }
+        if item.additionalVendors then
+            for _, av in ipairs(item.additionalVendors) do
+                if av.name and av.name ~= ""
+                        and not (av.npcID and renderedVendorNpcIDs[av.npcID]) then
+                    local avZone = av.zone or ""
+                    local avZoneHex = FACTION_ZONE_COLORS[avZone]
+                    local avZoneDisplay = avZone ~= ""
+                        and (avZoneHex and ("|cff" .. avZoneHex .. avZone .. "|r") or avZone)
+                        or nil
+                    local avIcon = av.faction and ((FACTION_ICONS[av.faction] or "") .. " ") or ""
+                    nonFactionVendors[#nonFactionVendors + 1] = {
+                        name = av.name, npcID = av.npcID, x = av.x, y = av.y,
+                        zone = av.zone, zoneDisplay = avZoneDisplay, mapID = av.mapID,
+                        faction = av.faction, icon = avIcon,
+                    }
+                    if av.npcID then
+                        renderedVendorNpcIDs[av.npcID] = true
+                    end
+                end
+            end
+        end
+
+        local dropdownActive = #nonFactionVendors >= 2
+        if dropdownActive then
+            -- Preserve the chosen vendor across a re-render of the SAME
+            -- item (picking from the menu re-runs ShowItem; so does a
+            -- collection/quest/achievement refresh) by matching on NPC ID.
+            -- Showing a different item always recomputes the default (see
+            -- the `_currentItem ~= item` reset near the top of this function).
+            local selIdx
+            if detailPanel._vendorDropdownNpcID then
+                for i, v in ipairs(nonFactionVendors) do
+                    if v.npcID and v.npcID == detailPanel._vendorDropdownNpcID then
+                        selIdx = i
+                        break
+                    end
+                end
+            end
+            selIdx = selIdx or ChooseDefaultVendorIndex(nonFactionVendors)
+            detailPanel._vendorDropdownNpcID = nonFactionVendors[selIdx].npcID
+
+            vendorZoneWrapped = ShowVendorDropdownLine(
+                nonFactionVendors, selIdx, lastAcquireElem, -6
+            )
+        else
+            detailPanel._vendorDropdownNpcID = nil
+            vendorZoneWrapped = ShowPurchaseFromLine(
+                detailPanel._primaryVendorEntry,
+                lastAcquireElem, -6,
+                factionIcon .. vendorName,
+                vendorName, item.npcID, item.npcX, item.npcY, item.zone,
+                zoneDisplay, nil, item.mapID
+            )
+            detailPanel._vendorHit._isVendorDropdown = false
+        end
         detailPanel._vendorHit._active = true
         detailPanel._vendorHit._isRotatingVendor = item.isRotatingVendor
         showVendorLine = true
 
-        -- Additional vendors: faction alt vendor + additionalVendors (multi-zone)
+        -- Additional vendors: the faction-alt vendor always gets its own
+        -- pooled line; additionalVendors entries get pooled lines too
+        -- UNLESS folded into the dropdown above.
         HideAllAdditionalVendors()
-        -- When the primary vendor's zone wrapped to a second row, anchor
-        -- to _vendorZoneIn (left edge of that row) rather than
+        -- When the primary/dropdown vendor's zone wrapped to a second row,
+        -- anchor to _vendorZoneIn (left edge of that row) rather than
         -- _vendorZonePart (mid-row) so additional "Purchase from" lines
         -- sit flush-left. See ShowPurchaseFromLine for the same fix on
         -- pool entries.
@@ -4135,72 +4335,38 @@ function NS.UI.CatalogDetail_ShowItem(item)
             and detailPanel._vendorZoneIn or detailPanel._vendorPrefix
         local avIdx = 0
 
-        -- Track NPCs we've already rendered so the multi-zone
-        -- additionalVendors pass below can skip duplicates. Some items
-        -- (e.g. Tusked Candleholder, decorID 2454) list the same NPC in
-        -- both factionVendors.Horde and additionalVendors with slightly
-        -- different coord precision — without this, the NPC rendered
-        -- twice with mismatched indentation.
-        local renderedVendorNpcIDs = {}
-        if item.vendorName and item.npcID then
-            renderedVendorNpcIDs[item.npcID] = true
+        if altFv and altFv.name and altFv.name ~= "" then
+            avIdx = avIdx + 1
+            local e = EnsureAdditionalVendorEntry(avIdx)
+            local altZone = altFv.zone or ""
+            local altIcon = (FACTION_ICONS[altFaction] or "") .. " "
+
+            local zoneHex = FACTION_ZONE_COLORS[altZone] or "AAAAAA"
+            local altZoneDisplay = altZone ~= ""
+                and ("|cff" .. zoneHex .. altZone .. "|r") or nil
+            local _, bottomAnchor = ShowPurchaseFromLine(
+                e, altAnchor, -1,
+                altIcon .. altFv.name,
+                altFv.name, altFv.npcID, altFv.x, altFv.y, altFv.zone,
+                altZoneDisplay, nil, altFv.mapID
+            )
+            altAnchor = bottomAnchor
         end
 
-        -- Faction alt vendor (shown for items in both neighborhoods)
-        if item.factionVendors then
-            local playerFaction = GetPlayerFaction()
-            local altFaction = (playerFaction == "Alliance") and "Horde" or "Alliance"
-            local altFv = item.factionVendors[altFaction]
-            if altFv and altFv.name and altFv.name ~= "" then
+        if not dropdownActive then
+            -- Additional vendors from multi-zone vendor discovery (already
+            -- deduped above while building nonFactionVendors)
+            for i = 2, #nonFactionVendors do
+                local av = nonFactionVendors[i]
                 avIdx = avIdx + 1
                 local e = EnsureAdditionalVendorEntry(avIdx)
-                local altZone = altFv.zone or ""
-                local altIcon = (FACTION_ICONS[altFaction] or "") .. " "
-
-                local zoneHex = FACTION_ZONE_COLORS[altZone] or "AAAAAA"
-                local altZoneDisplay = altZone ~= ""
-                    and ("|cff" .. zoneHex .. altZone .. "|r") or nil
                 local _, bottomAnchor = ShowPurchaseFromLine(
                     e, altAnchor, -1,
-                    altIcon .. altFv.name,
-                    altFv.name, altFv.npcID, altFv.x, altFv.y, altFv.zone,
-                    altZoneDisplay, nil, altFv.mapID
+                    av.icon .. av.name,
+                    av.name, av.npcID, av.x, av.y, av.zone,
+                    av.zoneDisplay, nil, av.mapID
                 )
                 altAnchor = bottomAnchor
-                if altFv.npcID then
-                    renderedVendorNpcIDs[altFv.npcID] = true
-                end
-            end
-        end
-
-        -- Additional vendors from multi-zone vendor discovery
-        if item.additionalVendors then
-            for _, av in ipairs(item.additionalVendors) do
-                if av.name and av.name ~= ""
-                        and not (av.npcID and renderedVendorNpcIDs[av.npcID]) then
-                    avIdx = avIdx + 1
-                    local e = EnsureAdditionalVendorEntry(avIdx)
-                    local avZone = av.zone or ""
-                    local factionIcon = ""
-                    if av.faction then
-                        factionIcon = (FACTION_ICONS[av.faction] or "") .. " "
-                    end
-
-                    local avZoneHex = FACTION_ZONE_COLORS[avZone]
-                    local avZoneDisplay = avZone ~= ""
-                        and (avZoneHex and ("|cff" .. avZoneHex .. avZone .. "|r") or avZone)
-                        or nil
-                    local _, bottomAnchor = ShowPurchaseFromLine(
-                        e, altAnchor, -1,
-                        factionIcon .. av.name,
-                        av.name, av.npcID, av.x, av.y, av.zone,
-                        avZoneDisplay, nil, av.mapID
-                    )
-                    altAnchor = bottomAnchor
-                    if av.npcID then
-                        renderedVendorNpcIDs[av.npcID] = true
-                    end
-                end
             end
         end
         detailPanel._additionalVendorCount = avIdx
@@ -4383,6 +4549,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
             detailPanel._vendorHit._active = true
             detailPanel._vendorHit._isRotatingVendor = false
             detailPanel._vendorHit._isDropLocation = false
+            detailPanel._vendorHit._isVendorDropdown = false
             showVendorLine = true
 
             -- Note: available after finding the treasure
@@ -4425,6 +4592,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         showVendorLine = true
         detailPanel._vendorHit._isDropLocation = true
         detailPanel._vendorHit._isRotatingVendor = false
+        detailPanel._vendorHit._isVendorDropdown = false
         detailPanel._vendorHit._active = true
         detailPanel._vendorHit._vendorName = item.zone
         detailPanel._vendorHit._npcID = nil
@@ -4455,6 +4623,9 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._vendorHit._active = false
         detailPanel._vendorHit._isDropLocation = false
         detailPanel._vendorHit._isRotatingVendor = false
+        detailPanel._vendorHit._isVendorDropdown = false
+        detailPanel._vendorHit._vendorList = nil
+        detailPanel._vendorHit._vendorSelectedIdx = nil
         detailPanel._vendorHit._entranceData = nil
         detailPanel._vendorHit._dropBossName = nil
         detailPanel._vendorHit._dropZoneName = nil

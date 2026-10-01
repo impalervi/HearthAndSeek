@@ -85,10 +85,18 @@ function HearthAndSeekVendorPinMixin:OnMouseEnter()
             if it and it.name then
                 local collected = NS.UI and NS.UI.CatalogGrid_IsCollected
                     and NS.UI.CatalogGrid_IsCollected(decorID)
+                -- Item icon before the name: border cropped (5..59 of 64),
+                -- tinted grey when collected to match the greyed name.
+                local icon = ""
+                if it.iconTexture then
+                    local tint = collected and "128:128:128" or "255:255:255"
+                    icon = "|T" .. it.iconTexture .. ":16:16:0:0:64:64:5:59:5:59:"
+                        .. tint .. "|t "
+                end
                 if collected then
-                    GameTooltip:AddLine(it.name, 0.5, 0.5, 0.5)
+                    GameTooltip:AddLine(icon .. it.name, 0.5, 0.5, 0.5)
                 else
-                    GameTooltip:AddLine(it.name, 1, 1, 1)
+                    GameTooltip:AddLine(icon .. it.name, 1, 1, 1)
                 end
                 shown = shown + 1
             end
@@ -238,6 +246,72 @@ function Provider:RefreshAllData()
 end
 
 -------------------------------------------------------------------------------
+-- Settings toggles — shared by the world map's filter menu (below) and the
+-- catalog Settings panel, so both always show the same state.
+-------------------------------------------------------------------------------
+NS.MapVendorPins = NS.MapVendorPins or {}
+local MapVendorPins = NS.MapVendorPins
+
+local function settings()
+    return NS.db and NS.db.settings
+end
+
+function MapVendorPins.IsEnabled()
+    local s = settings()
+    return not (s and s.showMapVendorPins == false)
+end
+
+function MapVendorPins.IsMissingOnly()
+    local s = settings()
+    return (s and s.mapVendorPinsMissingOnly) and true or false
+end
+
+--- Redraw the pins if the world map is open (after a setting or the
+--- collection state changed).
+function MapVendorPins.Refresh()
+    if WorldMapFrame and WorldMapFrame:IsShown() then
+        Provider:RefreshAllData()
+    end
+end
+
+local function afterToggle()
+    MapVendorPins.Refresh()
+    if NS.UI and NS.UI._SyncMapPinSettings then NS.UI._SyncMapPinSettings() end
+end
+
+function MapVendorPins.SetEnabled(on)
+    local s = settings()
+    if s then s.showMapVendorPins = on and true or false end
+    afterToggle()
+end
+
+function MapVendorPins.SetMissingOnly(on)
+    local s = settings()
+    if s then s.mapVendorPinsMissingOnly = on and true or false end
+    afterToggle()
+end
+
+-- The world map's own filter dropdown (the tracking menu in the map's
+-- top-right corner): a "Hearth & Seek" section with both toggles.
+if Menu and Menu.ModifyMenu then
+    Menu.ModifyMenu("MENU_WORLD_MAP_TRACKING", function(_, rootDescription)
+        rootDescription:CreateDivider()
+        rootDescription:CreateTitle("Hearth & Seek")
+        rootDescription:CreateCheckbox("Decor Vendors",
+            MapVendorPins.IsEnabled,
+            function() MapVendorPins.SetEnabled(not MapVendorPins.IsEnabled()) end)
+        local missing = rootDescription:CreateCheckbox("Only Vendors With Missing Items",
+            MapVendorPins.IsMissingOnly,
+            function() MapVendorPins.SetMissingOnly(not MapVendorPins.IsMissingOnly()) end)
+        -- Meaningless while pins are off. Function form: re-evaluated when a
+        -- checkbox click refreshes the open menu.
+        if missing and missing.SetEnabled then
+            missing:SetEnabled(MapVendorPins.IsEnabled)
+        end
+    end)
+end
+
+-------------------------------------------------------------------------------
 -- Registration
 -------------------------------------------------------------------------------
 -- WorldMapFrame normally exists by PLAYER_LOGIN; if the map UI is ever loaded
@@ -274,8 +348,6 @@ refreshFrame:SetScript("OnEvent", function()
         if NS.UI and NS.UI.RefreshOwnershipCache then
             NS.UI.RefreshOwnershipCache()
         end
-        if WorldMapFrame and WorldMapFrame:IsShown() then
-            Provider:RefreshAllData()
-        end
+        MapVendorPins.Refresh()
     end)
 end)
