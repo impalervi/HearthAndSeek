@@ -841,12 +841,6 @@ local FACTION_ICONS = {
     Horde    = "|TInterface\\FriendsFrame\\PlusManz-Horde:14:14:0:0|t",
 }
 
--- Forward declaration: the vendor-dropdown menu opener is defined near the
--- other vendor-line helpers (below ShowPurchaseFromLine), but is referenced
--- by the primary vendor hit frame's OnMouseUp handler set up further down
--- in this file, before that definition is reached.
-local ShowVendorDropdownMenu
-
 -- Portal room redirects for zones that can't accept waypoint pins directly
 local PORTAL_REDIRECTS = {
     Dalaran = {
@@ -2747,10 +2741,6 @@ function NS.UI.InitCatalogDetail(parent)
         else
             GameTooltip:AddLine(self._vendorName or "Vendor", 0.25, 0.69, 1)
             GameTooltip:AddLine(" ")
-            if self._isVendorDropdown and self._vendorList then
-                GameTooltip:AddLine("|cff55aaeeLeft Click:|r choose vendor ("
-                    .. #self._vendorList .. ")")
-            end
             if self._npcID then
                 GameTooltip:AddLine("|cff55aaeeCTRL+Left Click|r to copy Wowhead link")
             end
@@ -2762,13 +2752,7 @@ function NS.UI.InitCatalogDetail(parent)
     end)
     vendorHit:SetScript("OnLeave", function() ResetCursor(); GameTooltip:Hide() end)
     vendorHit:SetScript("OnMouseUp", function(self, button)
-        if not self._active then return end
-        if button == "LeftButton" and not IsControlKeyDown()
-                and self._isVendorDropdown and self._vendorList then
-            ShowVendorDropdownMenu(self)
-            return
-        end
-        if not IsControlKeyDown() then return end
+        if not self._active or not IsControlKeyDown() then return end
         if self._isDropLocation and button == "RightButton" then
             -- Open dungeon map at the first floor (entrance level)
             local targetMapID = nil
@@ -3483,11 +3467,10 @@ local function ChooseDefaultVendorIndex(vendors)
     return 1
 end
 
---- One radio per vendor ("Name - Zone", with a faction icon when the vendor
---- has one). Shared by the vendor dropdown above the Navigate button and the
---- left-click menu on the "Purchase from" line. Picking one re-renders the
---- item, so the line, its hover tooltip, CTRL+Left (Wowhead), CTRL+Right
---- (waypoint) and the Navigate button all target the chosen vendor.
+--- The vendor dropdown's menu: one radio per vendor ("Name - Zone", with a
+--- faction icon when the vendor has one). Picking one re-renders the item,
+--- so the "Purchase from" line, its hover tooltip, CTRL+Left (Wowhead),
+--- CTRL+Right (waypoint) and the Navigate button all target that vendor.
 --- @param rootDescription table  Menu root description
 --- @param vendors table  Array of vendor descriptors
 local function BuildVendorMenu(rootDescription, vendors)
@@ -3513,23 +3496,10 @@ local function BuildVendorMenu(rootDescription, vendors)
     end
 end
 
---- Left-click on a multi-vendor "Purchase from" line: same menu as the
---- vendor dropdown, opened at the cursor.
---- @param hit Frame  The primary vendor hit frame (._vendorList)
-function ShowVendorDropdownMenu(hit)
-    local vendors = hit._vendorList
-    if not vendors or not vendors[1] then return end
-    if not MenuUtil or not MenuUtil.CreateContextMenu then return end
-    MenuUtil.CreateContextMenu(hit, function(_, rootDescription)
-        BuildVendorMenu(rootDescription, vendors)
-    end)
-end
-
---- Render the single consolidated "Purchase from <Name> (i of N)" line used
---- for multi-vendor items, wiring the primary vendor hit frame for the
---- vendor menu as well as the usual hover/CTRL+Left/CTRL+Right behavior
---- (targeting the currently SELECTED vendor), and fill + show the vendor
---- dropdown (ShowItem stacks it above the Navigate button).
+--- Render the "Purchase from <Name>" line for a multi-vendor item as the
+--- currently SELECTED vendor (hover/CTRL+Left/CTRL+Right target it), and
+--- fill + show the vendor dropdown (ShowItem stacks it above the Navigate
+--- button).
 --- @param vendors table  Array of vendor descriptors
 --- @param selectedIdx number  Index into `vendors` of the selected entry
 --- @param anchor Frame  Anchor frame (same meaning as in ShowPurchaseFromLine)
@@ -3537,17 +3507,11 @@ end
 --- @return boolean zoneWrapped
 local function ShowVendorDropdownLine(vendors, selectedIdx, anchor, yOffset)
     local sel = vendors[selectedIdx]
-    local npcText = (sel.icon or "") .. sel.name
-        .. " |cff888888(" .. selectedIdx .. " of " .. #vendors .. ")|r"
     local zoneWrapped = ShowPurchaseFromLine(
         detailPanel._primaryVendorEntry, anchor, yOffset,
-        npcText, sel.name, sel.npcID, sel.x, sel.y, sel.zone,
+        (sel.icon or "") .. sel.name, sel.name, sel.npcID, sel.x, sel.y, sel.zone,
         sel.zoneDisplay, nil, sel.mapID
     )
-    local hit = detailPanel._vendorHit
-    hit._isVendorDropdown = true
-    hit._vendorList = vendors
-    hit._vendorSelectedIdx = selectedIdx
 
     -- The selected radio's text becomes the dropdown's label.
     local dd = detailPanel._vendorDropdown
@@ -4224,7 +4188,6 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local treasureZoneWrapped = false
     local vendorNoteText = nil
     detailPanel._vendorHit._isDropLocation = false
-    detailPanel._vendorHit._isVendorDropdown = false
     -- Vendor dropdown + the vendor navigation follows: set again below only
     -- for multi-vendor items (ShowVendorDropdownLine).
     detailPanel._navVendor = nil
@@ -4412,7 +4375,6 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 v.name, v.npcID, v.x, v.y, v.zone,
                 v.zoneDisplay, nil, v.mapID
             )
-            detailPanel._vendorHit._isVendorDropdown = false
         end
         detailPanel._vendorHit._active = true
         detailPanel._vendorHit._isRotatingVendor = item.isRotatingVendor
@@ -4645,7 +4607,6 @@ function NS.UI.CatalogDetail_ShowItem(item)
             detailPanel._vendorHit._active = true
             detailPanel._vendorHit._isRotatingVendor = false
             detailPanel._vendorHit._isDropLocation = false
-            detailPanel._vendorHit._isVendorDropdown = false
             showVendorLine = true
 
             -- Note: available after finding the treasure
@@ -4688,7 +4649,6 @@ function NS.UI.CatalogDetail_ShowItem(item)
         showVendorLine = true
         detailPanel._vendorHit._isDropLocation = true
         detailPanel._vendorHit._isRotatingVendor = false
-        detailPanel._vendorHit._isVendorDropdown = false
         detailPanel._vendorHit._active = true
         detailPanel._vendorHit._vendorName = item.zone
         detailPanel._vendorHit._npcID = nil
@@ -4719,9 +4679,6 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._vendorHit._active = false
         detailPanel._vendorHit._isDropLocation = false
         detailPanel._vendorHit._isRotatingVendor = false
-        detailPanel._vendorHit._isVendorDropdown = false
-        detailPanel._vendorHit._vendorList = nil
-        detailPanel._vendorHit._vendorSelectedIdx = nil
         detailPanel._vendorHit._entranceData = nil
         detailPanel._vendorHit._dropBossName = nil
         detailPanel._vendorHit._dropZoneName = nil
