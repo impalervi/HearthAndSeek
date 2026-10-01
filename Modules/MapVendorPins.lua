@@ -90,7 +90,7 @@ function HearthAndSeekVendorPinMixin:OnMouseEnter()
                 local icon = ""
                 if it.iconTexture then
                     local tint = collected and "128:128:128" or "255:255:255"
-                    icon = "|T" .. it.iconTexture .. ":16:16:0:0:64:64:5:59:5:59:"
+                    icon = "|T" .. it.iconTexture .. ":28:28:0:0:64:64:5:59:5:59:"
                         .. tint .. "|t "
                 end
                 if collected then

@@ -211,6 +211,32 @@ local function TrySetVendorWaypointByMap(hit)
     return true
 end
 
+-- Item fields that describe WHERE to buy it. Navigation reads these through
+-- NavViewOf, so they follow the vendor picked in the vendor dropdown.
+local NAV_VENDOR_KEYS = {
+    vendorName = true, npcID = true, npcX = true, npcY = true,
+    zone = true, mapID = true, _navMapID = true,
+}
+
+--- The item as navigation should see it. When the item is sold by several
+--- vendors and one is selected (detailPanel._navVendor), returns a read-
+--- through view whose vendor fields are that vendor's -- a field the vendor
+--- lacks reads as nil, never as the primary vendor's value. `_navMapID`
+--- marks the view: the vendor's coords are only valid on that map.
+--- Otherwise returns the item itself.
+local function NavViewOf(item)
+    local v = detailPanel and detailPanel._navVendor
+    if not (item and v) then return item end
+    local view = {
+        vendorName = v.name, npcID = v.npcID, npcX = v.x, npcY = v.y,
+        zone = v.zone, mapID = v.mapID, _navMapID = v.mapID,
+    }
+    return setmetatable(view, { __index = function(_, k)
+        if NAV_VENDOR_KEYS[k] then return nil end
+        return item[k]
+    end })
+end
+
 -------------------------------------------------------------------------------
 -- Continent resolver: walk up the map parent chain to find the continent.
 -- Returns the continent-level uiMapID, or nil if unresolvable.
@@ -815,12 +841,6 @@ local FACTION_ICONS = {
     Horde    = "|TInterface\\FriendsFrame\\PlusManz-Horde:14:14:0:0|t",
 }
 
--- Small down-arrow glyph marking a "Purchase from" line as a vendor
--- dropdown (2+ non-faction vendors folded into one line). Blizzard's
--- FriendsFrame column-sort arrow -- small, always available, and renders
--- fine at this size; not a Unicode glyph (the game font lacks arrows).
-local VENDOR_DROPDOWN_ARROW = "|TInterface\\FriendsFrame\\UI-SortArrow:10:10:0:0|t"
-
 -- Forward declaration: the vendor-dropdown menu opener is defined near the
 -- other vendor-line helpers (below ShowPurchaseFromLine), but is referenced
 -- by the primary vendor hit frame's OnMouseUp handler set up further down
@@ -1319,7 +1339,8 @@ function NS.UI.InitCatalogDetail(parent)
     parent._waypointBtn:SetText("Set Waypoint")
     parent._waypointBtn:SetScript("OnClick", function()
         DismissAllPopups()
-        local item = parent._currentItem
+        -- Vendor fields follow the vendor dropdown's selection (NavViewOf).
+        local item = NavViewOf(parent._currentItem)
         if not item then return end
 
         -- Shop items: open the in-game Battle.net store. The store UI lives
@@ -1459,8 +1480,9 @@ function NS.UI.InitCatalogDetail(parent)
             end
         end
 
-        -- Determine navigation target: quest giver or item/vendor coords
-        local navX, navY, navZone, navLabel, navMsg
+        -- Determine navigation target: quest giver or item/vendor coords.
+        -- navMapID: set only for a dropdown-selected vendor (see below).
+        local navX, navY, navZone, navLabel, navMsg, navMapID
 
         if firstIncomplete and not chainComplete then
             -- Try quest-giver coordinates for the next incomplete quest
@@ -1487,6 +1509,9 @@ function NS.UI.InitCatalogDetail(parent)
             navX = item.npcX
             navY = item.npcY
             navZone = item.zone
+            -- A dropdown-selected vendor carries the map its coords were
+            -- measured on; pin through it rather than the zone NAME.
+            navMapID = item._navMapID
 
             if (isQuestVendor and chainComplete)
                 or item.sourceType == "Achievement"
@@ -1558,6 +1583,7 @@ function NS.UI.InitCatalogDetail(parent)
                     navX = redirect.x
                     navY = redirect.y
                     navZone = redirect.zone
+                    navMapID = nil  -- portal-room coords are on the capital's map
                     local vendorLabel = (item.vendorName and item.vendorName ~= "")
                         and item.vendorName or item.sourceDetail or item.name
                     navLabel = vendorLabel
@@ -1569,9 +1595,32 @@ function NS.UI.InitCatalogDetail(parent)
 
         -- Set waypoint if we have coordinates
         if navX and navY and navZone then
-            local mapID, coordsTrusted = ResolveNavigableMap(navZone)
+            local mapID, coordsTrusted
+            local byMap = navMapID and NS.Navigation and NS.Navigation.ResolveWaypoint
+                and NS.Navigation.SetWaypoint
+            if byMap then
+                mapID = navMapID
+            else
+                mapID, coordsTrusted = ResolveNavigableMap(navZone)
+            end
             if mapID then
-                if coordsTrusted and NS.Navigation and NS.Navigation.SetWaypoint then
+                if byMap then
+                    -- Same as the vendor line's CTRL+Right: project onto a
+                    -- waypoint-capable ancestor when the vendor's own map
+                    -- takes none; the map opened below is the vendor's own.
+                    local wpMap, wx, wy = NS.Navigation.ResolveWaypoint(mapID, navX, navY)
+                    local coordText = string.format("%.1f, %.1f", navX, navY)
+                    if wpMap then
+                        NS.Navigation.SetWaypoint(wpMap, wx, wy, navLabel)
+                        if NS.Utils and NS.Utils.PrintMessage then
+                            NS.Utils.PrintMessage(navMsg .. " (" .. coordText .. ")")
+                        end
+                    elseif NS.Utils and NS.Utils.PrintMessage then
+                        NS.Utils.PrintMessage((item.vendorName or "Vendor") .. " is at "
+                            .. coordText .. " in " .. navZone
+                            .. " (WoW doesn't allow map pins there).")
+                    end
+                elseif coordsTrusted and NS.Navigation and NS.Navigation.SetWaypoint then
                     -- Coords can be pinned accurately on the resolved map
                     NS.Navigation.SetWaypoint(mapID, navX, navY, navLabel)
                     if NS.Utils and NS.Utils.PrintMessage then
@@ -1629,6 +1678,13 @@ function NS.UI.InitCatalogDetail(parent)
         end
     end)
     parent._waypointBtn:Disable()
+
+    -- Vendor picker for items sold by 2+ vendors (stacked above the Navigate
+    -- button by ShowItem). The selection drives the "Purchase from" line and
+    -- the Navigate button; the menu is (re)built per item in ShowItem.
+    parent._vendorDropdown = CreateFrame("DropdownButton", nil, bottomSection,
+        "WowStyle1DropdownTemplate")
+    parent._vendorDropdown:Hide()
 
     -- Tooltip-on-hover for vendor-specific hints (e.g. roaming-vendor patrol
     -- notes). Hooked rather than Set so the UIPanelButton's built-in highlight
@@ -3427,40 +3483,53 @@ local function ChooseDefaultVendorIndex(vendors)
     return 1
 end
 
---- Open the "choose a vendor" menu for a multi-vendor dropdown line. One
---- radio entry per vendor ("Name - Zone", with a faction icon when the
---- vendor has one); picking one re-renders the currently displayed item so
---- the dropdown line, hover tooltip, CTRL+Left (Wowhead) and CTRL+Right
---- (waypoint) all target the newly chosen vendor.
---- @param hit Frame  The primary vendor hit frame (._vendorList, ._vendorSelectedIdx)
+--- One radio per vendor ("Name - Zone", with a faction icon when the vendor
+--- has one). Shared by the vendor dropdown above the Navigate button and the
+--- left-click menu on the "Purchase from" line. Picking one re-renders the
+--- item, so the line, its hover tooltip, CTRL+Left (Wowhead), CTRL+Right
+--- (waypoint) and the Navigate button all target the chosen vendor.
+--- @param rootDescription table  Menu root description
+--- @param vendors table  Array of vendor descriptors
+local function BuildVendorMenu(rootDescription, vendors)
+    for _, v in ipairs(vendors) do
+        local zoneText = (v.zone and v.zone ~= "") and v.zone or "Unknown"
+        rootDescription:CreateRadio((v.icon or "") .. v.name .. " - " .. zoneText,
+            function()
+                return v.npcID ~= nil and v.npcID == detailPanel._vendorDropdownNpcID
+            end,
+            function()
+                -- Persisted by NPC ID so it survives a re-render of the SAME
+                -- item (every vendor in the data carries one).
+                detailPanel._vendorDropdownNpcID = v.npcID
+                -- Re-render next frame, not inside the menu's own callback:
+                -- the re-render rebuilds this very menu.
+                local item = detailPanel._currentItem
+                C_Timer.After(0, function()
+                    if detailPanel._currentItem == item then
+                        NS.UI.CatalogDetail_ShowItem(item)
+                    end
+                end)
+            end)
+    end
+end
+
+--- Left-click on a multi-vendor "Purchase from" line: same menu as the
+--- vendor dropdown, opened at the cursor.
+--- @param hit Frame  The primary vendor hit frame (._vendorList)
 function ShowVendorDropdownMenu(hit)
     local vendors = hit._vendorList
     if not vendors or not vendors[1] then return end
     if not MenuUtil or not MenuUtil.CreateContextMenu then return end
-
-    local selectedVendor = vendors[hit._vendorSelectedIdx]
     MenuUtil.CreateContextMenu(hit, function(_, rootDescription)
-        for _, v in ipairs(vendors) do
-            local zoneText = (v.zone and v.zone ~= "") and v.zone or "Unknown"
-            local label = (v.icon or "") .. v.name .. " - " .. zoneText
-            rootDescription:CreateRadio(label,
-                function(d) return d == selectedVendor end,
-                function(d)
-                    -- Persisted by NPC ID so it survives a re-render of the
-                    -- SAME item; a vendor without an NPC ID simply falls
-                    -- back to the default on the next render.
-                    detailPanel._vendorDropdownNpcID = d.npcID
-                    NS.UI.CatalogDetail_ShowItem(detailPanel._currentItem)
-                end,
-                v)
-        end
+        BuildVendorMenu(rootDescription, vendors)
     end)
 end
 
---- Render the single consolidated "Purchase from <Name> [v] (N)" line used
+--- Render the single consolidated "Purchase from <Name> (i of N)" line used
 --- for multi-vendor items, wiring the primary vendor hit frame for the
---- dropdown menu as well as the usual hover/CTRL+Left/CTRL+Right behavior
---- (targeting the currently SELECTED vendor).
+--- vendor menu as well as the usual hover/CTRL+Left/CTRL+Right behavior
+--- (targeting the currently SELECTED vendor), and fill + show the vendor
+--- dropdown (ShowItem stacks it above the Navigate button).
 --- @param vendors table  Array of vendor descriptors
 --- @param selectedIdx number  Index into `vendors` of the selected entry
 --- @param anchor Frame  Anchor frame (same meaning as in ShowPurchaseFromLine)
@@ -3468,8 +3537,8 @@ end
 --- @return boolean zoneWrapped
 local function ShowVendorDropdownLine(vendors, selectedIdx, anchor, yOffset)
     local sel = vendors[selectedIdx]
-    local npcText = (sel.icon or "") .. sel.name .. " " .. VENDOR_DROPDOWN_ARROW
-        .. " |cff888888(" .. #vendors .. ")|r"
+    local npcText = (sel.icon or "") .. sel.name
+        .. " |cff888888(" .. selectedIdx .. " of " .. #vendors .. ")|r"
     local zoneWrapped = ShowPurchaseFromLine(
         detailPanel._primaryVendorEntry, anchor, yOffset,
         npcText, sel.name, sel.npcID, sel.x, sel.y, sel.zone,
@@ -3479,6 +3548,15 @@ local function ShowVendorDropdownLine(vendors, selectedIdx, anchor, yOffset)
     hit._isVendorDropdown = true
     hit._vendorList = vendors
     hit._vendorSelectedIdx = selectedIdx
+
+    -- The selected radio's text becomes the dropdown's label.
+    local dd = detailPanel._vendorDropdown
+    dd:SetupMenu(function(_, rootDescription)
+        BuildVendorMenu(rootDescription, vendors)
+    end)
+    dd:Show()
+    -- Navigation (NavViewOf) follows the selection.
+    detailPanel._navVendor = sel
     return zoneWrapped
 end
 
@@ -4147,6 +4225,10 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local vendorNoteText = nil
     detailPanel._vendorHit._isDropLocation = false
     detailPanel._vendorHit._isVendorDropdown = false
+    -- Vendor dropdown + the vendor navigation follows: set again below only
+    -- for multi-vendor items (ShowVendorDropdownLine).
+    detailPanel._navVendor = nil
+    detailPanel._vendorDropdown:Hide()
 
     -- Reset treasure elements (re-shown if Treasure item)
     detailPanel._treasureLine:Hide()
@@ -4288,8 +4370,10 @@ function NS.UI.CatalogDetail_ShowItem(item)
         -- A primary with no NPC and no coords is a placeholder label
         -- (e.g. "World Vendors" on profession shop signs), not a seller:
         -- when real sellers are listed, show those instead.
+        local primaryDropped = false
         if not item.npcID and not item.npcX and #nonFactionVendors >= 2 then
             table.remove(nonFactionVendors, 1)
+            primaryDropped = true
         end
 
         local dropdownActive = #nonFactionVendors >= 2
@@ -4317,8 +4401,10 @@ function NS.UI.CatalogDetail_ShowItem(item)
         else
             detailPanel._vendorDropdownNpcID = nil
             -- nonFactionVendors[1] is the primary, or the only real seller
-            -- when a placeholder primary was dropped above.
+            -- when a placeholder primary was dropped above -- navigate to
+            -- that seller then, not to the placeholder.
             local v = nonFactionVendors[1]
+            if primaryDropped then detailPanel._navVendor = v end
             vendorZoneWrapped = ShowPurchaseFromLine(
                 detailPanel._primaryVendorEntry,
                 lastAcquireElem, -6,
@@ -5347,6 +5433,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
     end
     GameTooltip:Hide()
 
+    -- Navigation follows the vendor picked in the vendor dropdown: from here
+    -- on, `item`'s vendor fields (name, NPC, coords, zone, map) are the
+    -- selected vendor's. Identity-free code only below this point.
+    item = NavViewOf(item)
+
     -- Reset "Open Map" fallback state and dungeon entrance data
     detailPanel._waypointBtn._openMapID = nil
     detailPanel._waypointBtn._openMapDrop = nil
@@ -6075,6 +6166,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local showZidormi = zInfo ~= nil
     local navStack = {}
 
+    -- Vendor dropdown first: pick a vendor, then the status/Navigate below
+    -- describe that vendor.
+    if detailPanel._vendorDropdown:IsShown() then
+        navStack[#navStack + 1] = { elem = detailPanel._vendorDropdown, gap = -4, isBtn = true }
+    end
     -- Optional text elements first
     if detailPanel._zidormiWarning:IsShown() then
         navStack[#navStack + 1] = { elem = detailPanel._zidormiWarning, gap = -4, isBtn = false }
