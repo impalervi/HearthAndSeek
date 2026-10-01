@@ -4,7 +4,7 @@
 -- World-map pins for housing decor vendors. All the aggregation logic (which
 -- vendors, which coordinates, how a sub-map's pins project onto its parent)
 -- lives in the pure, unit-tested Core/MapVendorIndex.lua; this file is the
--- WoW-API wiring: the pin mixin (icon, tooltip, click handling) and the
+-- WoW-API wiring: the pin mixin (icon, hover card, click handling) and the
 -- MapCanvasDataProviderMixin that registers pins with WorldMapFrame.
 --
 -- The pin template itself (HearthAndSeekVendorPinTemplate) is declared in
@@ -60,89 +60,18 @@ local FACTION_COLORS = {
     Horde    = { 1.00, 0.20, 0.20 },
 }
 
-function HearthAndSeekVendorPinMixin:OnMouseEnter()
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(self.name or "Vendor", 1, 0.82, 0)
-
-    if self.faction and FACTION_COLORS[self.faction] then
-        local c = FACTION_COLORS[self.faction]
-        GameTooltip:AddLine(self.faction, c[1], c[2], c[3])
-    end
-
-    local decorIDs = self.decorIDs or {}
-    local total = #decorIDs
-    local noun = (total == 1) and "item" or "items"
-    GameTooltip:AddLine(string.format("%d decor %s \194\183 %d missing", -- "·"
-        total, noun, self.missingCount or 0), 0.85, 0.85, 0.85)
-
-    local items = NS.CatalogData and NS.CatalogData.Items
-    local shown = 0
-    if items then
-        GameTooltip:AddLine(" ")
-        for _, decorID in ipairs(decorIDs) do
-            if shown >= 6 then break end
-            local it = items[decorID]
-            if it and it.name then
-                local collected = NS.UI and NS.UI.CatalogGrid_IsCollected
-                    and NS.UI.CatalogGrid_IsCollected(decorID)
-                -- Item icon before the name: border cropped (5..59 of 64),
-                -- tinted grey when collected to match the greyed name.
-                local icon = ""
-                if it.iconTexture then
-                    local tint = collected and "128:128:128" or "255:255:255"
-                    icon = "|T" .. it.iconTexture .. ":28:28:0:0:64:64:5:59:5:59:"
-                        .. tint .. "|t "
-                end
-                if collected then
-                    GameTooltip:AddLine(icon .. it.name, 0.5, 0.5, 0.5)
-                else
-                    GameTooltip:AddLine(icon .. it.name, 1, 1, 1)
-                end
-                shown = shown + 1
-            end
-        end
-        if total > shown then
-            GameTooltip:AddLine(string.format("+%d more", total - shown), 0.6, 0.6, 0.6)
-        end
-    end
-
-    GameTooltip:AddLine(" ")
-    GameTooltip:AddLine("|cff00ff00Left Click:|r show these items in Hearth & Seek", 0.7, 0.7, 0.7)
-    GameTooltip:AddLine("|cff00ff00Ctrl+Left Click:|r set waypoint", 0.7, 0.7, 0.7)
-    GameTooltip:Show()
+local function IsCollected(decorID)
+    return NS.UI and NS.UI.CatalogGrid_IsCollected
+        and NS.UI.CatalogGrid_IsCollected(decorID) or false
 end
 
-function HearthAndSeekVendorPinMixin:OnMouseLeave()
-    GameTooltip:Hide()
-end
-
--- Plain left click: open the catalog restricted to EXACTLY this vendor's
--- decorIDs (not a name search — search only matches an item's PRIMARY
--- vendor, so additional/faction vendors would show an incomplete list).
--- Ctrl+left click: our own waypoint (coordinates are only valid on the map
--- they were measured on; ResolveWaypoint projects onto the nearest ancestor
--- that accepts a user waypoint, or fails for instanced maps like class halls).
--- No SetPropagateMouseClicks: a plain click reaching the canvas underneath
--- would navigate the map away.
-function HearthAndSeekVendorPinMixin:OnMouseUp(button)
-    if button ~= "LeftButton" then return end
-
-    if IsControlKeyDown() then
-        local map = self:GetMap()
-        local viewedMapID = map and map:GetMapID()
-        local wpMap, wx, wy = NS.Navigation.ResolveWaypoint(viewedMapID, self.x, self.y)
-        if wpMap then
-            NS.Navigation.SetWaypoint(wpMap, wx, wy, self.name or "Hearth & Seek")
-        else
-            NS.Utils.PrintMessage(string.format(
-                "%s is at %.1f, %.1f (WoW doesn't allow map pins there).",
-                self.name or "This vendor", self.x or 0, self.y or 0))
-        end
-        return
-    end
-
+-- Open the catalog restricted to EXACTLY these decorIDs (not a name search --
+-- search only matches an item's PRIMARY vendor, so additional/faction
+-- vendors would show an incomplete list); optionally show one of them in
+-- the detail panel.
+local function OpenVendorInCatalog(decorIDs, label, focusItem)
     local itemSet = {}
-    for _, decorID in ipairs(self.decorIDs or {}) do
+    for _, decorID in ipairs(decorIDs or {}) do
         itemSet[decorID] = true
     end
     -- The world map is a full-screen frame above the catalog's MEDIUM strata:
@@ -158,8 +87,299 @@ function HearthAndSeekVendorPinMixin:OnMouseUp(button)
     if NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
     if NS.UI.CloseCollectionsManager then NS.UI.CloseCollectionsManager() end
     if NS.UI.ApplyItemSetFilter then
-        NS.UI.ApplyItemSetFilter(itemSet, self.name or "Vendor")
+        NS.UI.ApplyItemSetFilter(itemSet, label or "Vendor")
     end
+    if focusItem and NS.UI.CatalogDetail_ShowItem then
+        NS.UI.CatalogDetail_ShowItem(focusItem)
+    end
+end
+
+-- Clicks on a pin (or on its hover card). Plain left click: the vendor's
+-- items in the catalog. Ctrl+left click: our own waypoint (coordinates are
+-- only valid on the map they were measured on; ResolveWaypoint projects onto
+-- the nearest ancestor that accepts a user waypoint, or fails for instanced
+-- maps like class halls).
+local function HandleVendorClick(pin, button)
+    if button ~= "LeftButton" then return end
+    if IsControlKeyDown() then
+        local map = pin:GetMap()
+        local viewedMapID = map and map:GetMapID()
+        local wpMap, wx, wy = NS.Navigation.ResolveWaypoint(viewedMapID, pin.x, pin.y)
+        if wpMap then
+            NS.Navigation.SetWaypoint(wpMap, wx, wy, pin.name or "Hearth & Seek")
+        else
+            NS.Utils.PrintMessage(string.format(
+                "%s is at %.1f, %.1f (WoW doesn't allow map pins there).",
+                pin.name or "This vendor", pin.x or 0, pin.y or 0))
+        end
+        return
+    end
+    OpenVendorInCatalog(pin.decorIDs, pin.name)
+end
+
+-------------------------------------------------------------------------------
+-- Vendor card: the pin's hover panel -- vendor info, a grid of item slots
+-- (quality border on a dark backing; greyed + check mark when collected)
+-- and the click hints. Our own frame rather than GameTooltip, so the card
+-- can be moused into and GameTooltip stays free for the hovered item (which
+-- also gets TooltipModelPreview's 3D model, hooked onto GameTooltip).
+-------------------------------------------------------------------------------
+local CARD_PAD      = 10
+local SLOT_SIZE     = 32
+local SLOT_GAP      = 4
+local GRID_COLS     = 7
+local GRID_MAX_ROWS = 4
+local CARD_W        = CARD_PAD * 2 + GRID_COLS * SLOT_SIZE + (GRID_COLS - 1) * SLOT_GAP
+local TITLE_H       = 18
+local LINE_H        = 14
+local HIDE_GRACE    = 0.25  -- seconds the cursor may spend between pin and card
+
+local card        -- created on first hover
+local slots = {}
+
+local function HideCard()
+    if not card then return end
+    card:Hide()
+    card.owner = nil
+    local o = GameTooltip:GetOwner()
+    if o and o.isVendorCardSlot then GameTooltip:Hide() end
+end
+
+local function Slot_OnEnter(self)
+    local it = self.item
+    if not (it and card) then return end
+    GameTooltip:SetOwner(self, "ANCHOR_NONE")
+    -- Beside the card (toward the map's middle), never over the grid.
+    if card.onLeft then
+        GameTooltip:SetPoint("TOPRIGHT", card, "TOPLEFT", -2, 0)
+    else
+        GameTooltip:SetPoint("TOPLEFT", card, "TOPRIGHT", 2, 0)
+    end
+    if it.itemID and it.itemID > 0 then
+        GameTooltip:SetItemByID(it.itemID)
+    else
+        GameTooltip:AddLine(it.name or "?", 1, 1, 1)
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("|cff00ff00Click:|r show in Hearth & Seek", 0.7, 0.7, 0.7)
+    GameTooltip:Show()
+end
+
+local function Slot_OnLeave()
+    GameTooltip:Hide()
+end
+
+local function Slot_OnClick(self)
+    local pin = card and card.owner
+    if pin and self.item then
+        OpenVendorInCatalog(pin.decorIDs, pin.name, self.item)
+    end
+end
+
+local function GetSlot(i)
+    local s = slots[i]
+    if s then return s end
+    s = CreateFrame("Button", nil, card)
+    s:SetSize(SLOT_SIZE, SLOT_SIZE)
+    s.isVendorCardSlot = true
+    -- Quality-colored square with a dark backing inset 1px: reads as a
+    -- quality border around the icon.
+    s.border = s:CreateTexture(nil, "BACKGROUND")
+    s.border:SetAllPoints()
+    s.backing = s:CreateTexture(nil, "BORDER")
+    s.backing:SetPoint("TOPLEFT", 1, -1)
+    s.backing:SetPoint("BOTTOMRIGHT", -1, 1)
+    s.backing:SetColorTexture(0.03, 0.03, 0.05, 1)
+    s.icon = s:CreateTexture(nil, "ARTWORK")
+    s.icon:SetPoint("TOPLEFT", 2, -2)
+    s.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+    s.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)  -- crop the icon's own border
+    s.check = s:CreateTexture(nil, "OVERLAY")
+    s.check:SetSize(14, 14)
+    s.check:SetPoint("BOTTOMRIGHT", 3, -3)
+    s.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+    local hl = s:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints(s.icon)
+    hl:SetColorTexture(1, 1, 1, 0.2)
+    s:SetScript("OnEnter", Slot_OnEnter)
+    s:SetScript("OnLeave", Slot_OnLeave)
+    s:SetScript("OnClick", Slot_OnClick)
+    slots[i] = s
+    return s
+end
+
+local function NewLine(font)
+    local fs = card:CreateFontString(nil, "OVERLAY", font)
+    fs:SetWidth(CARD_W - CARD_PAD * 2)
+    fs:SetJustifyH("LEFT")
+    fs:SetWordWrap(false)
+    return fs
+end
+
+local function CreateCard()
+    -- Parented to the map (hidden with it); TOOLTIP strata, above the pins.
+    card = CreateFrame("Frame", nil, WorldMapFrame, "BackdropTemplate")
+    card:SetFrameStrata("TOOLTIP")
+    card:SetClampedToScreen(true)
+    card:EnableMouse(true)
+    -- Same post-combat geometry-taint workaround as TooltipModelPreview:
+    -- BackdropTemplate reads GetWidth/GetHeight on show/resize, so serve
+    -- the sizes we set ourselves.
+    card._w, card._h = CARD_W, 100
+    card.GetWidth = function() return card._w end
+    card.GetHeight = function() return card._h end
+    card:SetBackdrop({
+        bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        edgeSize = 12,
+        insets   = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    card:SetBackdropColor(0.05, 0.05, 0.08, 0.95)
+    card:SetBackdropBorderColor(0.6, 0.6, 0.6, 0.8)
+
+    card.title   = NewLine("HearthAndSeek_Normal")
+    card.title:SetPoint("TOPLEFT", CARD_PAD, -CARD_PAD)
+    card.faction = NewLine("HearthAndSeek_NormalSmall")
+    card.counts  = NewLine("HearthAndSeek_NormalSmall")
+    card.counts:SetTextColor(0.85, 0.85, 0.85)
+    card.more    = NewLine("HearthAndSeek_NormalSmall")
+    card.more:SetTextColor(0.6, 0.6, 0.6)
+    card.hint1   = NewLine("HearthAndSeek_NormalSmall")
+    card.hint1:SetText("|cff00ff00Click:|r show all in Hearth & Seek")
+    card.hint1:SetTextColor(0.7, 0.7, 0.7)
+    card.hint2   = NewLine("HearthAndSeek_NormalSmall")
+    card.hint2:SetText("|cff00ff00Ctrl+Click:|r set waypoint")
+    card.hint2:SetTextColor(0.7, 0.7, 0.7)
+
+    -- Clicking the card's background acts like clicking its pin.
+    card:SetScript("OnMouseUp", function(self, button)
+        if self.owner then HandleVendorClick(self.owner, button) end
+    end)
+    -- Stay while the cursor is on the pin or the card (with a short grace
+    -- to cross between them); hide otherwise.
+    card:SetScript("OnUpdate", function(self, elapsed)
+        local owner = self.owner
+        if self:IsMouseOver() or (owner and owner:IsVisible() and owner:IsMouseOver()) then
+            self.away = 0
+        else
+            self.away = (self.away or 0) + elapsed
+            if self.away > HIDE_GRACE then HideCard() end
+        end
+    end)
+    -- A shown child would reappear with the map; hide it with the map.
+    WorldMapFrame:HookScript("OnHide", HideCard)
+    card:Hide()
+end
+
+local function ShowCard(pin)
+    if not card then CreateCard() end
+    card.owner = pin
+    card.away = 0
+
+    card.title:SetText(pin.name or "Vendor")
+    local y = -CARD_PAD - TITLE_H
+    local fc = pin.faction and FACTION_COLORS[pin.faction]
+    if fc then
+        card.faction:SetText(pin.faction)
+        card.faction:SetTextColor(fc[1], fc[2], fc[3])
+        card.faction:SetPoint("TOPLEFT", CARD_PAD, y)
+        card.faction:Show()
+        y = y - LINE_H
+    else
+        card.faction:Hide()
+    end
+    local decorIDs = pin.decorIDs or {}
+    local total = #decorIDs
+    card.counts:SetText(string.format("%d decor %s \194\183 %d missing", -- middle dot
+        total, (total == 1) and "item" or "items", pin.missingCount or 0))
+    card.counts:SetPoint("TOPLEFT", CARD_PAD, y)
+    y = y - LINE_H - 6
+
+    -- Missing items first, then collected; alphabetical within each.
+    local items = NS.CatalogData and NS.CatalogData.Items or {}
+    local list = {}
+    for _, decorID in ipairs(decorIDs) do
+        local it = items[decorID]
+        if it then list[#list + 1] = { item = it, collected = IsCollected(decorID) } end
+    end
+    table.sort(list, function(a, b)
+        if a.collected ~= b.collected then return not a.collected end
+        return (a.item.name or "") < (b.item.name or "")
+    end)
+
+    local shown = math.min(#list, GRID_COLS * GRID_MAX_ROWS)
+    for i = 1, shown do
+        local e, s = list[i], GetSlot(i)
+        local col = (i - 1) % GRID_COLS
+        local row = math.floor((i - 1) / GRID_COLS)
+        s:ClearAllPoints()
+        s:SetPoint("TOPLEFT", card, "TOPLEFT",
+            CARD_PAD + col * (SLOT_SIZE + SLOT_GAP), y - row * (SLOT_SIZE + SLOT_GAP))
+        s.item = e.item
+        s.icon:SetTexture(e.item.iconTexture or "Interface\\Icons\\INV_Misc_QuestionMark")
+        s.icon:SetDesaturated(e.collected)
+        s.icon:SetAlpha(e.collected and 0.55 or 1)
+        local qc = NS.QualityColors and (NS.QualityColors[e.item.quality] or NS.QualityColors[1])
+        if qc then
+            s.border:SetColorTexture(qc[1], qc[2], qc[3], e.collected and 0.45 or 1)
+        else
+            s.border:SetColorTexture(0.5, 0.5, 0.5, 1)
+        end
+        s.check:SetShown(e.collected)
+        s:Show()
+    end
+    for i = shown + 1, #slots do
+        slots[i]:Hide()
+        slots[i].item = nil
+    end
+    local rows = math.ceil(shown / GRID_COLS)
+    if rows > 0 then
+        y = y - rows * SLOT_SIZE - (rows - 1) * SLOT_GAP
+    end
+    if #list > shown then
+        card.more:SetText(string.format("+%d more", #list - shown))
+        card.more:SetPoint("TOPLEFT", CARD_PAD, y - 4)
+        card.more:Show()
+        y = y - 4 - LINE_H
+    else
+        card.more:Hide()
+    end
+
+    y = y - 8
+    card.hint1:SetPoint("TOPLEFT", CARD_PAD, y)
+    y = y - LINE_H
+    card.hint2:SetPoint("TOPLEFT", CARD_PAD, y)
+    y = y - LINE_H
+
+    card._h = CARD_PAD - 2 - y
+    card:SetSize(CARD_W, card._h)
+
+    -- Open toward the middle of the map (pin coords are 0-100 on the viewed
+    -- map), so the card rarely needs clamping.
+    card:ClearAllPoints()
+    card.onLeft = (pin.x or 0) > 55
+    local v = ((pin.y or 0) > 60) and "BOTTOM" or "TOP"
+    if card.onLeft then
+        card:SetPoint(v .. "RIGHT", pin, v .. "LEFT", -2, 0)
+    else
+        card:SetPoint(v .. "LEFT", pin, v .. "RIGHT", 2, 0)
+    end
+    card:Show()
+end
+
+function HearthAndSeekVendorPinMixin:OnMouseEnter()
+    ShowCard(self)
+end
+
+function HearthAndSeekVendorPinMixin:OnMouseLeave() -- luacheck: ignore 212
+    -- Nothing to do: the card hides itself once the cursor is off both the
+    -- pin and the card (see its OnUpdate).
+end
+
+-- No SetPropagateMouseClicks: a plain click reaching the canvas underneath
+-- would navigate the map away.
+function HearthAndSeekVendorPinMixin:OnMouseUp(button)
+    HandleVendorClick(self, button)
 end
 
 -------------------------------------------------------------------------------
@@ -240,7 +460,16 @@ function Provider:RefreshAllData()
             skip = not anyMissing
         end
         if not skip then
-            map:AcquirePin(PIN_TEMPLATE, p)
+            local pin = map:AcquirePin(PIN_TEMPLATE, p)
+            -- Vendors with something missing draw one level above fully-
+            -- collected ones, so where pins overlap (a city's pins projected
+            -- onto its zone map) a greyed pin never buries a useful one.
+            -- The base level is recorded once: pooled pins are reused.
+            if pin and pin.GetFrameLevel then
+                pin.baseFrameLevel = pin.baseFrameLevel or pin:GetFrameLevel()
+                pin:SetFrameLevel(pin.baseFrameLevel
+                    + (((pin.missingCount or 0) > 0) and 1 or 0))
+            end
         end
     end
 end
