@@ -41,6 +41,8 @@ read_globals = {
     "UiMapPoint",
     "WorldMapFrame",
     "HideUIPanel",
+    "MenuUtil",
+    "Menu",
 
     -- Encounter Journal
     "EJ_GetCurrentTier",
