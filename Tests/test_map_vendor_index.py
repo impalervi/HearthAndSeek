@@ -188,6 +188,21 @@ class TestFactionAndSources:
         names = sorted(p["name"] for p in pins_for(idx, 680))
         assert names == ["H", "Neutral"]   # Alliance filtered out
 
+    def test_item_level_lowercase_factions(self, env):
+        # Item-level `faction` is lowercase in the shipped data
+        # ("alliance" | "horde" | "neutral"); "neutral" is not faction-locked.
+        # Comparing it raw against "Alliance"/"Horde" dropped ~1,400 items'
+        # vendors from the in-game (faction-filtered) index.
+        idx = build(env, """{
+            [1] = { sourceType="Vendor", faction="neutral", vendorName="N", npcID=1, mapID=680, npcX=5, npcY=5 },
+            [2] = { sourceType="Vendor", faction="horde", vendorName="H", npcID=2, mapID=680, npcX=6, npcY=6 },
+            [3] = { sourceType="Vendor", faction="alliance", vendorName="A", npcID=3, mapID=680, npcX=7, npcY=7 },
+        }""", faction="Alliance")
+        pins = {p["name"]: p for p in pins_for(idx, 680)}
+        assert sorted(pins) == ["A", "N"]
+        assert pins["A"]["faction"] == "Alliance"   # normalized for display
+        assert pins["N"]["faction"] is None
+
     def test_faction_filter_on_factionvendors(self, env):
         idx = build(env, """{
             [1] = { sourceType="Vendor", factionVendors = {
@@ -218,6 +233,22 @@ class TestFactionAndSources:
 
 class TestRealCatalog:
     """Smoke-test against the shipped catalog: index builds, Suramar has pins."""
+    @pytest.mark.parametrize("faction", ["Alliance", "Horde"])
+    def test_faction_filtered_index_keeps_neutral_vendors(self, env, faction):
+        # In-game the index is always built with the player's faction. The
+        # Suramar vendors (item faction "neutral") must survive it.
+        cd = env.lua.table()
+        loader = env.lua.eval("function(s,n) return assert((loadstring or load)(s,n)) end")
+        for rel in ("Data/CatalogData.lua", "Data/CatalogFixups.lua"):
+            with open(os.path.join(REPO, rel), encoding="utf-8") as fh:
+                loader(fh.read(), "@" + rel)("HearthAndSeek", cd)
+        opts = env.L("{}")
+        opts.zoneToMapID = cd.CatalogData.ZoneToMapID
+        opts.faction = faction
+        idx = env.MVI.BuildVendorMapIndex(cd.CatalogData.Items, opts)
+        names = {p["name"] for p in pins_for(idx, 680)}
+        assert {"Jocenna", "Mynde", "Sundries Merchant"} <= names
+
     def test_builds_from_shipped_catalog(self, env):
         cd = env.lua.table()
         loader = env.lua.eval("function(s,n) return assert((loadstring or load)(s,n)) end")

@@ -38,6 +38,17 @@ local MapVendorIndex = NS.MapVendorIndex
 -- Coordinate dedupe granularity: 0.1 map-percent (~same physical spot).
 local COORD_QUANTUM = 10
 
+-- Item-level `faction` is lowercase ("alliance" | "horde" | "neutral", see
+-- NS.GetFactionBucket); vendor entries use "Alliance" / "Horde". Normalize
+-- to "Alliance" / "Horde" / nil (nil = not faction-locked).
+local function norm_faction(f)
+    if type(f) ~= "string" then return nil end
+    local l = f:lower()
+    if l == "alliance" then return "Alliance" end
+    if l == "horde" then return "Horde" end
+    return nil
+end
+
 local function keep_faction(vendor_faction, want)
     -- Neutral vendors (no faction) always show; faction vendors only when they
     -- match the requested faction (or no faction was requested).
@@ -101,11 +112,12 @@ function MapVendorIndex.BuildVendorMapIndex(items, opts)
             local has_name = vname ~= nil and vname ~= ""
             local is_seller = it.sourceType ~= "Drop"
                 and (it.sourceType == "Vendor" or has_name)
-            if is_seller and keep_faction(it.faction, want_faction) then
+            local it_faction = norm_faction(it.faction)
+            if is_seller and keep_faction(it_faction, want_faction) then
                 local m, x, y = resolve(it.mapID, it.zone, it.npcX, it.npcY, zone_to_map)
                 if m then
                     add_pin(by_map, m, x, y, has_name and vname or nil,
-                        it.npcID, it.faction, decor_id)
+                        it.npcID, it_faction, decor_id)
                 end
             end
 
@@ -127,10 +139,11 @@ function MapVendorIndex.BuildVendorMapIndex(items, opts)
             local avs = it.additionalVendors
             if type(avs) == "table" then
                 for _, av in ipairs(avs) do
-                    if type(av) == "table" and keep_faction(av.faction, want_faction) then
+                    local av_faction = type(av) == "table" and norm_faction(av.faction)
+                    if type(av) == "table" and keep_faction(av_faction, want_faction) then
                         local m, x, y = resolve(av.mapID, av.zone, av.x, av.y, zone_to_map)
                         if m then
-                            add_pin(by_map, m, x, y, av.name, av.npcID, av.faction, decor_id)
+                            add_pin(by_map, m, x, y, av.name, av.npcID, av_faction, decor_id)
                         end
                     end
                 end

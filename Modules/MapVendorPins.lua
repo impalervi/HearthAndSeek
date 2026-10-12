@@ -94,26 +94,11 @@ local function OpenVendorInCatalog(decorIDs, label, focusItem)
     end
 end
 
--- Clicks on a pin (or on its hover card). Plain left click: the vendor's
--- items in the catalog. Ctrl+left click: our own waypoint (coordinates are
--- only valid on the map they were measured on; ResolveWaypoint projects onto
--- the nearest ancestor that accepts a user waypoint, or fails for instanced
--- maps like class halls).
+-- Left click on a pin (or on its hover card): the vendor's items in the
+-- catalog. (No Ctrl+Click waypoint: it didn't work from a pin in-game, and
+-- the catalog's Navigate button already sets one.)
 local function HandleVendorClick(pin, button)
     if button ~= "LeftButton" then return end
-    if IsControlKeyDown() then
-        local map = pin:GetMap()
-        local viewedMapID = map and map:GetMapID()
-        local wpMap, wx, wy = NS.Navigation.ResolveWaypoint(viewedMapID, pin.x, pin.y)
-        if wpMap then
-            NS.Navigation.SetWaypoint(wpMap, wx, wy, pin.name or "Hearth & Seek")
-        else
-            NS.Utils.PrintMessage(string.format(
-                "%s is at %.1f, %.1f (WoW doesn't allow map pins there).",
-                pin.name or "This vendor", pin.x or 0, pin.y or 0))
-        end
-        return
-    end
     OpenVendorInCatalog(pin.decorIDs, pin.name)
 end
 
@@ -247,9 +232,6 @@ local function CreateCard()
     card.hint1   = NewLine("HearthAndSeek_NormalSmall")
     card.hint1:SetText("|cff00ff00Click:|r show all in Hearth & Seek")
     card.hint1:SetTextColor(0.7, 0.7, 0.7)
-    card.hint2   = NewLine("HearthAndSeek_NormalSmall")
-    card.hint2:SetText("|cff00ff00Ctrl+Click:|r set waypoint")
-    card.hint2:SetTextColor(0.7, 0.7, 0.7)
 
     -- Clicking the card's background acts like clicking its pin.
     card:SetScript("OnMouseUp", function(self, button)
@@ -347,8 +329,6 @@ local function ShowCard(pin)
 
     y = y - 8
     card.hint1:SetPoint("TOPLEFT", CARD_PAD, y)
-    y = y - LINE_H
-    card.hint2:SetPoint("TOPLEFT", CARD_PAD, y)
     y = y - LINE_H
 
     card._h = CARD_PAD - 2 - y
