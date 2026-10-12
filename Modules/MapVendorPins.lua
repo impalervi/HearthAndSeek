@@ -95,8 +95,9 @@ local function OpenVendorInCatalog(decorIDs, label, focusItem)
 end
 
 -- Left click on a pin (or on its hover card): the vendor's items in the
--- catalog. (No Ctrl+Click waypoint: it didn't work from a pin in-game, and
--- the catalog's Navigate button already sets one.)
+-- catalog. (No Ctrl+Click waypoint of our own: it didn't work from a pin
+-- in-game. Right clicks pass through pins to the map, where TomTom's
+-- Ctrl+Right Click sets a waypoint at the pin -- see the card's hint.)
 local function HandleVendorClick(pin, button)
     if button ~= "LeftButton" then return end
     OpenVendorInCatalog(pin.decorIDs, pin.name)
@@ -232,6 +233,9 @@ local function CreateCard()
     card.hint1   = NewLine("HearthAndSeek_NormalSmall")
     card.hint1:SetText("|cff00ff00Click:|r show all in Hearth & Seek")
     card.hint1:SetTextColor(0.7, 0.7, 0.7)
+    card.hint2   = NewLine("HearthAndSeek_NormalSmall")
+    card.hint2:SetText("|cff00ff00Ctrl+Right Click:|r set waypoint")
+    card.hint2:SetTextColor(0.7, 0.7, 0.7)
 
     -- Clicking the card's background acts like clicking its pin.
     card:SetScript("OnMouseUp", function(self, button)
@@ -330,6 +334,15 @@ local function ShowCard(pin)
     y = y - 8
     card.hint1:SetPoint("TOPLEFT", CARD_PAD, y)
     y = y - LINE_H
+    -- Ctrl+Right Click is TomTom's world-map waypoint (the right click passes
+    -- through the pin to the map); without TomTom nothing handles it.
+    if _G["TomTom"] then
+        card.hint2:SetPoint("TOPLEFT", CARD_PAD, y)
+        card.hint2:Show()
+        y = y - LINE_H
+    else
+        card.hint2:Hide()
+    end
 
     card._h = CARD_PAD - 2 - y
     card:SetSize(CARD_W, card._h)
