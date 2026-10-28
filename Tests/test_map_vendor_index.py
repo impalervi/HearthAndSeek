@@ -160,6 +160,38 @@ class TestDedupe:
         pins = pins_for(idx, 680)
         assert len(pins) == 1 and pins[0]["decorIDs"] == [1, 2]
 
+    def test_same_name_nearby_merges(self, env):
+        # One NPC under two NPC IDs ~1% apart (First Arcanist Thalyssra
+        # 97140 neutral / 115736 tagged Alliance): one pin, items unioned
+        # without duplicates, no faction label.
+        idx = build(env, """{
+            [1] = { sourceType="Vendor", vendorName="Thal", npcID=97140, mapID=680,
+                    npcX=37.1, npcY=46.5, faction="neutral",
+                    additionalVendors = {
+                        { name="Thal", npcID=115736, mapID=680, x=36.5, y=45.8, faction="Alliance" },
+                    } },
+            [2] = { sourceType="Vendor", vendorName="Thal", npcID=115736, mapID=680,
+                    npcX=36.5, npcY=45.8, faction="Alliance" },
+        }""", faction="Alliance")
+        pins = pins_for(idx, 680)
+        assert len(pins) == 1
+        assert pins[0]["decorIDs"] == [1, 2]
+        assert pins[0]["faction"] is None
+
+    def test_same_name_far_apart_stays_separate(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Vendor", vendorName="Thal", npcID=1, mapID=680, npcX=10, npcY=10 },
+            [2] = { sourceType="Vendor", vendorName="Thal", npcID=2, mapID=680, npcX=40, npcY=40 },
+        }""")
+        assert len(pins_for(idx, 680)) == 2
+
+    def test_different_names_nearby_stay_separate(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Vendor", vendorName="Ana", npcID=1, mapID=680, npcX=10, npcY=10 },
+            [2] = { sourceType="Vendor", vendorName="Bo",  npcID=2, mapID=680, npcX=10.5, npcY=10.5 },
+        }""")
+        assert len(pins_for(idx, 680)) == 2
+
     def test_distinct_spots_stay_separate(self, env):
         idx = build(env, """{
             [1] = { sourceType="Vendor", vendorName="A", npcID=1, mapID=680, npcX=10, npcY=10 },

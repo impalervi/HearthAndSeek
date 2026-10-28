@@ -65,24 +65,60 @@ local function IsCollected(decorID)
         and NS.UI.CatalogGrid_IsCollected(decorID) or false
 end
 
+local STRATA_RANK = {
+    BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4,
+    DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8,
+}
+
+-- Put the catalog on top of the open world map so the player can keep
+-- looking at the map. The catalog normally lives in MEDIUM, below the map;
+-- it's moved into the map's strata (and raised within it) and moved back
+-- when either window closes. Only when the map's strata is HIGH or below:
+-- above that, the catalog's own DIALOG popups/flyouts would end up hidden
+-- behind it, so the caller closes the map instead (the old behavior).
+local function ShowCatalogOverMap(cf)
+    local mapStrata = WorldMapFrame:GetFrameStrata()
+    local rank = STRATA_RANK[mapStrata]
+    if not rank or rank > STRATA_RANK.HIGH then return false end
+    if (STRATA_RANK[cf:GetFrameStrata()] or 0) < rank then
+        cf._strataBeforeMap = cf._strataBeforeMap or cf:GetFrameStrata()
+        cf:SetFrameStrata(mapStrata)
+    end
+    cf:Raise()
+    if not cf._mapStrataHooked then
+        cf._mapStrataHooked = true
+        local function restore()
+            if cf._strataBeforeMap then
+                cf:SetFrameStrata(cf._strataBeforeMap)
+                cf._strataBeforeMap = nil
+            end
+        end
+        cf:HookScript("OnHide", restore)
+        WorldMapFrame:HookScript("OnHide", restore)
+    end
+    return true
+end
+
 -- Open the catalog restricted to EXACTLY these decorIDs (not a name search --
 -- search only matches an item's PRIMARY vendor, so additional/faction
 -- vendors would show an incomplete list); optionally show one of them in
--- the detail panel.
+-- the detail panel. The world map stays open when possible.
 local function OpenVendorInCatalog(decorIDs, label, focusItem)
     local itemSet = {}
     for _, decorID in ipairs(decorIDs or {}) do
         itemSet[decorID] = true
     end
-    -- The world map is a full-screen frame above the catalog's MEDIUM strata:
-    -- close it first (as Blizzard does when you open a quest from the map),
-    -- or the catalog would open hidden behind it.
-    if WorldMapFrame and WorldMapFrame:IsShown() then
-        HideUIPanel(WorldMapFrame)
-    end
     local cf = _G["HearthAndSeekCatalogFrame"]
     if cf and not cf:IsShown() and NS.UI.ToggleCatalog then
         NS.UI.ToggleCatalog()
+    end
+    if WorldMapFrame and WorldMapFrame:IsShown() then
+        if not (cf and ShowCatalogOverMap(cf)) then
+            -- The map sits above the catalog's strata: close it (as Blizzard
+            -- does when you open a quest from the map), or the catalog
+            -- would be hidden behind it.
+            HideUIPanel(WorldMapFrame)
+        end
     end
     if NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
     if NS.UI.CloseCollectionsManager then NS.UI.CloseCollectionsManager() end

@@ -28,7 +28,8 @@
 --     An item with only a quest giver (no vendorName) is not a seller.
 --   * Pins are deduped per map by rounded coordinate (a single NPC selling many
 --     items, or listed under duplicate NPC IDs, collapses to one pin whose
---     decorIDs union every item sold there).
+--     decorIDs union every item sold there). Same-name vendors within
+--     SAME_NAME_RADIUS on one map merge too (one NPC, two NPC IDs).
 -------------------------------------------------------------------------------
 local _, NS = ...
 
@@ -66,6 +67,11 @@ local function resolve(map_id, zone, x, y, zone_to_map)
     return m, x, y
 end
 
+-- Same-name vendors closer than this (map percent) on one map are one NPC
+-- listed under two NPC IDs (First Arcanist Thalyssra 97140 / 115736 in
+-- Shal'Aran, ~0.9 apart): one pin, not two overlapping ones.
+local SAME_NAME_RADIUS = 2.0
+
 -- Add / merge one pinnable vendor face into the accumulator.
 local function add_pin(by_map, map_id, x, y, name, npc_id, faction, decor_id)
     local list = by_map[map_id]
@@ -73,19 +79,29 @@ local function add_pin(by_map, map_id, x, y, name, npc_id, faction, decor_id)
     local kx = math.floor(x * COORD_QUANTUM + 0.5)
     local ky = math.floor(y * COORD_QUANTUM + 0.5)
     for _, p in ipairs(list) do
-        if p._kx == kx and p._ky == ky then
-            -- Same spot: union the decor list; fill in a name/npcID if the
-            -- earlier face lacked one.
-            p.decorIDs[#p.decorIDs + 1] = decor_id
+        local same_spot = p._kx == kx and p._ky == ky
+        local same_vendor = name ~= nil and p.name == name
+            and math.abs(p.x - x) <= SAME_NAME_RADIUS
+            and math.abs(p.y - y) <= SAME_NAME_RADIUS
+        if same_spot or same_vendor then
+            -- Union the decor list (an item can list both faces of one
+            -- vendor); fill in a name/npcID if the earlier face lacked one.
+            if not p._ids[decor_id] then
+                p._ids[decor_id] = true
+                p.decorIDs[#p.decorIDs + 1] = decor_id
+            end
             if not p.name and name then p.name = name end
             if not p.npcID and npc_id then p.npcID = npc_id end
+            -- A faction tag on only one face isn't a faction-only vendor.
+            if p.faction ~= faction then p.faction = nil end
             return
         end
     end
     list[#list + 1] = {
         x = x, y = y, name = name, npcID = npc_id, faction = faction,
         decorIDs = { decor_id },
-        _kx = kx, _ky = ky,   -- internal dedupe key; strip before returning
+        -- internal dedupe state; stripped before returning
+        _kx = kx, _ky = ky, _ids = { [decor_id] = true },
     }
 end
 
@@ -154,7 +170,7 @@ function MapVendorIndex.BuildVendorMapIndex(items, opts)
     -- Strip internal dedupe keys before handing the index out.
     for _, list in pairs(by_map) do
         for _, p in ipairs(list) do
-            p._kx, p._ky = nil, nil
+            p._kx, p._ky, p._ids = nil, nil, nil
         end
     end
     return by_map
