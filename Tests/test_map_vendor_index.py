@@ -263,6 +263,191 @@ class TestFactionAndSources:
         assert p._kx is None and p._ky is None   # stripped before return
 
 
+class TestTreasureVendors:
+    """Treasure items carry a vendorName + the TREASURE's own coords (not a
+    seller's) in their primary fields -- excluded like Drop. Real example:
+    decorID 1173 "Gemmed Eversong Lantern" (sourceDetail "Triple-Locked
+    Safebox") carries vendorName "Sathren Azuredawn" and the safebox's own
+    coords on its primary fields, with the real seller only in
+    additionalVendors."""
+
+    def test_treasure_primary_not_pinned(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Treasure", vendorName="Sathren Azuredawn",
+                    mapID=2395, npcX=38.9, npcY=76.1 },
+        }""")
+        assert idx[2395] is None
+
+    def test_treasure_additional_vendor_still_pinned(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Treasure", vendorName="Sathren Azuredawn",
+                    mapID=2395, npcX=38.9, npcY=76.1,
+                    additionalVendors = {
+                        { name="Sathren Azuredawn", npcID=259864, x=3.1, y=18.7,
+                          zone="Zul'Aman", mapID=2437 },
+                    } },
+        }""")
+        assert idx[2395] is None   # the treasure's own spot never pins
+        pins = pins_for(idx, 2437)
+        assert len(pins) == 1 and pins[0]["npcID"] == 259864
+
+    def test_treasure_faction_vendor_still_pinned(self, env):
+        idx = build(env, """{
+            [1] = { sourceType="Treasure", vendorName="Firetender Zab'ni",
+                    mapID=2512, npcX=58.4, npcY=46,
+                    factionVendors = {
+                        Alliance = { name="Firetender Zab'ni", npcID=1, mapID=2512, x=70, y=70 },
+                    } },
+        }""")
+        pins = pins_for(idx, 2512)
+        assert len(pins) == 1
+        assert pins[0]["npcID"] == 1 and pins[0]["x"] == 70
+
+
+def vendors_for(env, item_lua, **opts):
+    opts_tbl = env.L("{}")
+    if "zoneToMapID" in opts:
+        opts_tbl.zoneToMapID = opts["zoneToMapID"]
+    if "faction" in opts:
+        opts_tbl.faction = opts["faction"]
+    faces = env.MVI.VendorsForItem(env.L(item_lua), opts_tbl)
+    out = []
+    for i in range(1, len(faces) + 1):
+        f = faces[i]
+        out.append({
+            "name": f.name, "npcID": f.npcID, "x": f.x, "y": f.y,
+            "zone": f.zone, "mapID": f.mapID, "faction": f.faction,
+            "kind": f.kind, "key": f.key,
+        })
+    return out
+
+
+class TestVendorsForItem:
+    """MapVendorIndex.VendorsForItem: the ONE vendor-face rule shared by the
+    world-map pins (BuildVendorMapIndex) and the catalog detail panel's
+    vendor dropdown."""
+
+    def test_order_primary_faction_additional(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Vendor", vendorName="Prime", npcID=1, mapID=1, npcX=1, npcY=1,
+            factionVendors = {
+                Alliance = { name="Ally", npcID=2, mapID=2, x=2, y=2 },
+                Horde    = { name="Hord", npcID=3, mapID=3, x=3, y=3 },
+            },
+            additionalVendors = {
+                { name="Extra", npcID=4, mapID=4, x=4, y=4 },
+            },
+        }""")
+        assert [f["kind"] for f in faces] == ["primary", "faction", "faction", "additional"]
+        assert [f["name"] for f in faces] == ["Prime", "Ally", "Hord", "Extra"]
+
+    def test_drop_excluded(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Drop", vendorName="Boss", npcID=1, mapID=1, npcX=1, npcY=1,
+        }""")
+        assert faces == []
+
+    def test_treasure_primary_excluded(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Treasure", vendorName="Sathren", mapID=2395, npcX=38.9, npcY=76.1,
+        }""")
+        assert faces == []
+
+    def test_treasure_additional_vendor_kept(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Treasure", vendorName="Sathren", mapID=2395, npcX=38.9, npcY=76.1,
+            additionalVendors = {
+                { name="Sathren", npcID=259864, x=3.1, y=18.7, zone="Zul'Aman", mapID=2437 },
+            },
+        }""")
+        assert len(faces) == 1
+        assert faces[0]["kind"] == "additional" and faces[0]["npcID"] == 259864
+
+    def test_faction_filter(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Vendor",
+            factionVendors = {
+                Alliance = { name="Ally", npcID=2, mapID=2, x=2, y=2 },
+                Horde    = { name="Hord", npcID=3, mapID=3, x=3, y=3 },
+            },
+        }""", faction="Alliance")
+        assert len(faces) == 1 and faces[0]["name"] == "Ally"
+
+    def test_thalyssra_merges_to_one_face(self, env):
+        # npcID 97140 (primary, neutral) + 115736 (additionalVendors,
+        # Alliance) ~0.7 map-percent apart -- one seller, not two.
+        faces = vendors_for(env, """{
+            sourceType="Vendor", vendorName="First Arcanist Thalyssra", npcID=97140,
+            mapID=680, npcX=37.1, npcY=46.5, faction="neutral",
+            additionalVendors = {
+                { name="First Arcanist Thalyssra", npcID=115736, x=36.5, y=45.8,
+                  zone="Suramar", mapID=680, faction="Alliance" },
+            },
+        }""", faction="Alliance")
+        assert len(faces) == 1
+        assert faces[0]["npcID"] == 97140   # earlier (primary) face wins
+
+    def test_same_npc_different_map_stays_separate(self, env):
+        # Zuronar sells under one NPC ID in two zones/maps -- a second
+        # location, not a duplicate.
+        faces = vendors_for(env, """{
+            sourceType="Vendor", vendorName="Zuronar", npcID=1, mapID=2600, npcX=48, npcY=83,
+            additionalVendors = {
+                { name="Zuronar", npcID=1, x=10, y=10, zone="Val", mapID=2599 },
+            },
+        }""")
+        assert len(faces) == 2
+        assert {f["mapID"] for f in faces} == {2600, 2599}
+
+    def test_coordless_face_returned_but_unpinnable(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Vendor", vendorName="World Vendors",
+        }""")
+        assert len(faces) == 1
+        assert faces[0]["mapID"] is None and faces[0]["name"] == "World Vendors"
+
+    def test_mapid_kept_even_without_coords(self, env):
+        # A known mapID without coords is still useful: the detail panel's
+        # zone-click navigation opens by mapID directly, no coords needed
+        # (only PINNING -- mapID AND x AND y -- requires all three; see
+        # BuildVendorMapIndex). Real example: decorID 8236 "Razorwind
+        # Cooking Grill", whose primary fields carry only zone/mapID
+        # (its sellers are faction-specific, in factionVendors).
+        faces = vendors_for(env, """{
+            sourceType="Vendor", sourceDetail="\\"Len\\" Splinthoof",
+            zone="Razorwind Shores", mapID=2351,
+        }""")
+        assert len(faces) == 1
+        assert faces[0]["mapID"] == 2351 and faces[0]["x"] is None
+
+    def test_placeholder_primary_dropped_when_real_seller_exists(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Vendor", vendorName="World Vendors",
+            additionalVendors = {
+                { name="Real Seller", npcID=5, x=5, y=5, zone="Z", mapID=5 },
+            },
+        }""")
+        assert len(faces) == 1 and faces[0]["name"] == "Real Seller"
+
+    def test_placeholder_primary_kept_when_sole_face(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Vendor", vendorName="World Vendors",
+        }""")
+        assert len(faces) == 1 and faces[0]["name"] == "World Vendors"
+
+    def test_key_matches_npcid_and_mapid(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Vendor", vendorName="Ana", npcID=10, mapID=680, npcX=1, npcY=2,
+        }""")
+        assert faces[0]["key"] == "10@680"
+
+    def test_key_falls_back_to_name_and_zone(self, env):
+        faces = vendors_for(env, """{
+            sourceType="Vendor", vendorName="World Vendors",
+        }""")
+        assert faces[0]["key"] == "World Vendors@"
+
+
 class TestRealCatalog:
     """Smoke-test against the shipped catalog: index builds, Suramar has pins."""
     @pytest.mark.parametrize("faction", ["Alliance", "Horde"])
@@ -391,3 +576,138 @@ class TestPinsForMap:
 
     def test_unknown_map_is_empty(self, env):
         assert pins_for_map(env, idx(env, self.INDEX), 12345) == []
+
+    def test_direct_vendors_same_npcid_stay_separate(self, env):
+        # Morta Gage (npcID 252873) is listed as two DIRECT pins on one map:
+        # a 1-item outlier stock and his real, 14-item stock. BuildVendorMap
+        # Index already keeps direct-vs-direct pins apart when they're
+        # farther than SAME_NAME_RADIUS (see TestDedupe); PinsForMap's npcID
+        # shortcut must not re-collapse them onto whichever came first when
+        # drawing this map -- that shortcut is only for absorbing a
+        # PROJECTED descendant pin into a vendor already on this map.
+        index = idx(env, """{
+            [2541] = {
+                { x=35.8, y=45.8, name="Morta Gage", npcID=252873, decorIDs={1} },
+                { x=41.9, y=49.8, name="Morta Gage", npcID=252873,
+                  decorIDs={2,3,4,5,6,7,8,9,10,11,12,13,14,15} },
+            },
+        }""")
+        pins = pins_for_map(env, index, 2541)
+        assert len(pins) == 2
+        assert sorted(len(p["decorIDs"]) for p in pins) == [1, 14]
+        # Both keep their own spot -- neither was dropped or moved onto
+        # the other's coordinates.
+        coords = sorted((p["x"], p["y"]) for p in pins)
+        assert coords == [(35.8, 45.8), (41.9, 49.8)]
+
+
+# ---------------------------------------------------------------------------
+# ChooseDefaultVendor: which vendor a multi-vendor dropdown preselects.
+# ---------------------------------------------------------------------------
+def choose(env, vendors_lua, player_map_id, api_lua=None):
+    api = env.L(api_lua) if api_lua else None
+    return env.MVI.ChooseDefaultVendor(env.L(vendors_lua), player_map_id, api)
+
+
+class TestChooseDefaultVendor:
+    VENDORS = """{
+        { mapID=100 },
+        { mapID=200 },
+        { mapID=300 },
+    }"""
+
+    def test_exact_map_match(self, env):
+        assert choose(env, self.VENDORS, 200) == 2
+
+    def test_no_player_map_falls_back_to_first(self, env):
+        assert choose(env, self.VENDORS, None) == 1
+
+    def test_no_match_falls_back_to_first(self, env):
+        api = "{ GetMapInfo = function(id) return { parentMapID = 999 } end }"
+        assert choose(env, self.VENDORS, 400, api) == 1
+
+    def test_vendor_mapid_is_players_parent(self, env):
+        # Player stands on 150, whose parent map is 200 -- one of the
+        # vendors' OWN mapIDs.
+        api = "{ GetMapInfo = function(id) if id == 150 then return { parentMapID = 200 } end end }"
+        assert choose(env, self.VENDORS, 150, api) == 2
+
+    def test_vendors_own_parent_is_players_map(self, env):
+        # Player stands directly on 100; no vendor is AT 100, but vendor
+        # mapID 300's own parent map is 100.
+        vendors = """{
+            { mapID=250 },
+            { mapID=300 },
+        }"""
+        api = """{ GetMapInfo = function(id)
+            if id == 300 then return { parentMapID = 100 } end
+            if id == 250 then return { parentMapID = 999 } end
+        end }"""
+        assert choose(env, vendors, 100, api) == 2
+
+    def test_empty_vendor_list(self, env):
+        assert choose(env, "{}", 100) == 1
+
+    def test_no_api_falls_back_to_first(self, env):
+        assert choose(env, self.VENDORS, 400, None) == 1
+
+
+# ---------------------------------------------------------------------------
+# CardItems: the map hover card's missing/collected decor summary.
+# ---------------------------------------------------------------------------
+def card(env, decor_ids_lua, items_lua, is_collected_lua, opts=None):
+    opts_tbl = env.L("{}")
+    if opts:
+        if "missingOnly" in opts:
+            opts_tbl.missingOnly = opts["missingOnly"]
+        if "max" in opts:
+            opts_tbl.max = opts["max"]
+    decor_ids = env.L(decor_ids_lua)
+    items = env.L(items_lua)
+    is_collected = env.L(is_collected_lua) if is_collected_lua else None
+    return env.MVI.CardItems(decor_ids, items, is_collected, opts_tbl)
+
+
+class TestCardItems:
+    ITEMS = """{
+        [1] = { name = "Zed" },
+        [2] = { name = "Ana" },
+        [3] = { name = "Mid" },
+    }"""
+
+    def test_missing_first_then_collected_alphabetical(self, env):
+        is_collected = "function(id) return id == 3 end"   # only decorID 3 collected
+        res = card(env, "{1,2,3}", self.ITEMS, is_collected)
+        names = [res.list[i].item.name for i in range(1, len(res.list) + 1)]
+        collected_flags = [res.list[i].collected for i in range(1, len(res.list) + 1)]
+        assert names == ["Ana", "Zed", "Mid"]        # missing (alpha), then collected
+        assert collected_flags == [False, False, True]
+        assert res.total == 3 and res.missing == 2 and res.hidden == 0
+
+    def test_unknown_decorids_skipped(self, env):
+        res = card(env, "{1, 999}", self.ITEMS, "function(id) return false end")
+        assert res.total == 1 and len(res.list) == 1
+
+    def test_missing_only_excludes_collected(self, env):
+        is_collected = "function(id) return id == 1 end"
+        res = card(env, "{1,2,3}", self.ITEMS, is_collected, {"missingOnly": True})
+        assert len(res.list) == 2
+        assert res.total == 3 and res.missing == 2
+        for i in range(1, len(res.list) + 1):
+            assert res.list[i].collected is False
+
+    def test_max_truncates_and_reports_hidden(self, env):
+        res = card(env, "{1,2,3}", self.ITEMS, "function(id) return false end", {"max": 2})
+        assert len(res.list) == 2
+        assert res.hidden == 1
+        assert res.missing == 3   # unaffected by the display cap
+
+    def test_no_iscollected_treats_everything_as_missing(self, env):
+        res = card(env, "{1,2}", self.ITEMS, None)
+        assert res.missing == 2
+        for i in range(1, len(res.list) + 1):
+            assert res.list[i].collected is False
+
+    def test_empty_decorids(self, env):
+        res = card(env, "{}", self.ITEMS, None)
+        assert res.total == 0 and res.missing == 0 and len(res.list) == 0 and res.hidden == 0

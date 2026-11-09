@@ -2,10 +2,14 @@
 -- HearthAndSeek: MapVendorPins.lua
 --
 -- World-map pins for housing decor vendors. All the aggregation logic (which
--- vendors, which coordinates, how a sub-map's pins project onto its parent)
--- lives in the pure, unit-tested Core/MapVendorIndex.lua; this file is the
--- WoW-API wiring: the pin mixin (icon, hover card, click handling) and the
--- MapCanvasDataProviderMixin that registers pins with WorldMapFrame.
+-- vendors, which coordinates, how a sub-map's pins project onto its parent,
+-- which items go in the hover card) lives in the pure, unit-tested
+-- Core/MapVendorIndex.lua; this file is the WoW-API wiring: the pin mixin
+-- (icon, hover card, click handling), the MapCanvasDataProviderMixin that
+-- registers pins with WorldMapFrame, and the faction-aware vendor index
+-- built from it. Collection-state changes reach us through CatalogGrid's
+-- single NS.UI.OnOwnershipChanged signal (CatalogGrid.lua owns the
+-- ownership cache) rather than a duplicate event frame of our own.
 --
 -- The pin template itself (HearthAndSeekVendorPinTemplate) is declared in
 -- UI/CatalogTemplates.xml, which loads after this file — that's fine, because
@@ -36,7 +40,6 @@ function HearthAndSeekVendorPinMixin:OnAcquired(data)
     self.npcID = data.npcID
     self.faction = data.faction
     self.decorIDs = data.decorIDs or {}
-    self.sourceMapID = data.sourceMapID
 
     self:SetPosition(data.x / 100, data.y / 100)
 
@@ -65,69 +68,23 @@ local function IsCollected(decorID)
         and NS.UI.CatalogGrid_IsCollected(decorID) or false
 end
 
-local STRATA_RANK = {
-    BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4,
-    DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8,
-}
-
--- Put the catalog on top of the open world map so the player can keep
--- looking at the map. The catalog normally lives in MEDIUM, below the map;
--- it's moved into the map's strata (and raised within it) and moved back
--- when either window closes. Only when the map's strata is HIGH or below:
--- above that, the catalog's own DIALOG popups/flyouts would end up hidden
--- behind it, so the caller closes the map instead (the old behavior).
-local function ShowCatalogOverMap(cf)
-    local mapStrata = WorldMapFrame:GetFrameStrata()
-    local rank = STRATA_RANK[mapStrata]
-    if not rank or rank > STRATA_RANK.HIGH then return false end
-    if (STRATA_RANK[cf:GetFrameStrata()] or 0) < rank then
-        cf._strataBeforeMap = cf._strataBeforeMap or cf:GetFrameStrata()
-        cf:SetFrameStrata(mapStrata)
-    end
-    cf:Raise()
-    if not cf._mapStrataHooked then
-        cf._mapStrataHooked = true
-        local function restore()
-            if cf._strataBeforeMap then
-                cf:SetFrameStrata(cf._strataBeforeMap)
-                cf._strataBeforeMap = nil
-            end
-        end
-        cf:HookScript("OnHide", restore)
-        WorldMapFrame:HookScript("OnHide", restore)
-    end
-    return true
-end
-
 -- Open the catalog restricted to EXACTLY these decorIDs (not a name search --
 -- search only matches an item's PRIMARY vendor, so additional/faction
 -- vendors would show an incomplete list); optionally show one of them in
--- the detail panel. The world map stays open when possible.
+-- the detail panel. The world map stays open when possible: NS.UI.OpenCatalog
+-- raises the catalog above it (or closes it, if the map sits above any
+-- strata the catalog can safely use) -- see UI/CatalogFrame.lua.
 local function OpenVendorInCatalog(decorIDs, label, focusItem)
     local itemSet = {}
     for _, decorID in ipairs(decorIDs or {}) do
         itemSet[decorID] = true
     end
-    local cf = _G["HearthAndSeekCatalogFrame"]
-    if cf and not cf:IsShown() and NS.UI.ToggleCatalog then
-        NS.UI.ToggleCatalog()
-    end
-    if WorldMapFrame and WorldMapFrame:IsShown() then
-        if not (cf and ShowCatalogOverMap(cf)) then
-            -- The map sits above the catalog's strata: close it (as Blizzard
-            -- does when you open a quest from the map), or the catalog
-            -- would be hidden behind it.
-            HideUIPanel(WorldMapFrame)
-        end
-    end
-    if NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
-    if NS.UI.CloseCollectionsManager then NS.UI.CloseCollectionsManager() end
-    if NS.UI.ApplyItemSetFilter then
-        NS.UI.ApplyItemSetFilter(itemSet, label or "Vendor")
-    end
-    if focusItem and NS.UI.CatalogDetail_ShowItem then
-        NS.UI.CatalogDetail_ShowItem(focusItem)
-    end
+    NS.UI.OpenCatalog({
+        itemSet   = itemSet,
+        label     = label or "Vendor",
+        focusItem = focusItem,
+        overFrame = WorldMapFrame,
+    })
 end
 
 -- Left click on a pin (or on its hover card): the vendor's items in the
@@ -150,11 +107,19 @@ local CARD_PAD      = 10
 local SLOT_SIZE     = 32
 local SLOT_GAP      = 4
 local GRID_COLS     = 7
-local GRID_MAX_ROWS = 4
+local GRID_MAX_ROWS = 10  -- 70 slots; real vendors carry up to 66 items
 local CARD_W        = CARD_PAD * 2 + GRID_COLS * SLOT_SIZE + (GRID_COLS - 1) * SLOT_GAP
 local TITLE_H       = 18
 local LINE_H        = 14
 local HIDE_GRACE    = 0.25  -- seconds the cursor may spend between pin and card
+
+-- Card placement thresholds (pin x/y are 0-100 on the viewed map): past
+-- CARD_FLIP_X_PCT the card opens to the pin's LEFT instead of its right;
+-- past CARD_FLIP_Y_PCT it opens ABOVE the pin (anchored by its own BOTTOM)
+-- instead of below -- both keep the card toward the map's middle, where it
+-- rarely needs clamping.
+local CARD_FLIP_X_PCT = 55
+local CARD_FLIP_Y_PCT = 60
 
 local card        -- created on first hover
 local slots = {}
@@ -181,6 +146,10 @@ local function Slot_OnEnter(self)
         GameTooltip:SetItemByID(it.itemID)
     else
         GameTooltip:AddLine(it.name or "?", 1, 1, 1)
+    end
+    local costText = NS.UI and NS.UI.FormatVendorCosts and NS.UI.FormatVendorCosts(it)
+    if costText then
+        GameTooltip:AddLine("Cost: " .. costText, 0.9, 0.9, 0.9)
     end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine("|cff00ff00Click:|r show in Hearth & Seek", 0.7, 0.7, 0.7)
@@ -311,25 +280,23 @@ local function ShowCard(pin)
         card.faction:Hide()
     end
     local decorIDs = pin.decorIDs or {}
-    local total = #decorIDs
+    local items = NS.CatalogData and NS.CatalogData.Items or {}
+    -- "Only Vendors With Missing Items" also trims the card's own grid to
+    -- just the missing items; the counts line below always reflects the
+    -- vendor's FULL list regardless (CardItems' total/missing are computed
+    -- before that filter, only `list`/`hidden` are affected by it).
+    local missingOnly = NS.db and NS.db.settings and NS.db.settings.mapVendorPinsMissingOnly
+    local cards = NS.MapVendorIndex.CardItems(decorIDs, items, IsCollected, {
+        missingOnly = missingOnly,
+        max = GRID_COLS * GRID_MAX_ROWS,
+    })
     card.counts:SetText(string.format("%d decor %s \194\183 %d missing", -- middle dot
-        total, (total == 1) and "item" or "items", pin.missingCount or 0))
+        cards.total, (cards.total == 1) and "item" or "items", cards.missing))
     card.counts:SetPoint("TOPLEFT", CARD_PAD, y)
     y = y - LINE_H - 6
 
-    -- Missing items first, then collected; alphabetical within each.
-    local items = NS.CatalogData and NS.CatalogData.Items or {}
-    local list = {}
-    for _, decorID in ipairs(decorIDs) do
-        local it = items[decorID]
-        if it then list[#list + 1] = { item = it, collected = IsCollected(decorID) } end
-    end
-    table.sort(list, function(a, b)
-        if a.collected ~= b.collected then return not a.collected end
-        return (a.item.name or "") < (b.item.name or "")
-    end)
-
-    local shown = math.min(#list, GRID_COLS * GRID_MAX_ROWS)
+    local list = cards.list
+    local shown = #list
     for i = 1, shown do
         local e, s = list[i], GetSlot(i)
         local col = (i - 1) % GRID_COLS
@@ -358,8 +325,8 @@ local function ShowCard(pin)
     if rows > 0 then
         y = y - rows * SLOT_SIZE - (rows - 1) * SLOT_GAP
     end
-    if #list > shown then
-        card.more:SetText(string.format("+%d more", #list - shown))
+    if cards.hidden > 0 then
+        card.more:SetText(string.format("+%d more", cards.hidden))
         card.more:SetPoint("TOPLEFT", CARD_PAD, y - 4)
         card.more:Show()
         y = y - 4 - LINE_H
@@ -386,8 +353,8 @@ local function ShowCard(pin)
     -- Open toward the middle of the map (pin coords are 0-100 on the viewed
     -- map), so the card rarely needs clamping.
     card:ClearAllPoints()
-    card.onLeft = (pin.x or 0) > 55
-    local v = ((pin.y or 0) > 60) and "BOTTOM" or "TOP"
+    card.onLeft = (pin.x or 0) > CARD_FLIP_X_PCT
+    local v = ((pin.y or 0) > CARD_FLIP_Y_PCT) and "BOTTOM" or "TOP"
     if card.onLeft then
         card:SetPoint(v .. "RIGHT", pin, v .. "LEFT", -2, 0)
     else
@@ -412,24 +379,38 @@ function HearthAndSeekVendorPinMixin:OnMouseUp(button)
 end
 
 -------------------------------------------------------------------------------
--- Vendor index: built lazily, once per session, on first refresh.
+-- Vendor index: built lazily, once per session PER FACTION, and cached per
+-- faction thereafter -- a neutral Pandaren who later chooses Alliance or
+-- Horde (NEUTRAL_FACTION_SELECT_RESULT, see Registration below) gets a
+-- freshly built index for that faction rather than the "show everyone"
+-- index it had before choosing.
 -------------------------------------------------------------------------------
-local vendorIndex = nil
+local vendorIndexByFaction = {}  -- "Alliance" | "Horde" | "neutral" -> index
 
 local function getPlayerFaction()
-    local f = UnitFactionGroup and UnitFactionGroup("player")
+    -- NS.DebugFaction overrides the real faction the same way the detail
+    -- panel's GetPlayerFaction does (see UI/CatalogDetail.lua), so /hs debug
+    -- faction also steers which vendor pins show.
+    local f = NS.DebugFaction
+    if f ~= "Alliance" and f ~= "Horde" then
+        f = UnitFactionGroup and UnitFactionGroup("player")
+    end
     if f == "Alliance" or f == "Horde" then return f end
     return nil
 end
 
 local function ensureIndex()
-    if vendorIndex then return vendorIndex end
     if not (NS.CatalogData and NS.CatalogData.Items and NS.MapVendorIndex) then return nil end
-    vendorIndex = NS.MapVendorIndex.BuildVendorMapIndex(NS.CatalogData.Items, {
+    local faction = getPlayerFaction()
+    local key = faction or "neutral"
+    local index = vendorIndexByFaction[key]
+    if index then return index end
+    index = NS.MapVendorIndex.BuildVendorMapIndex(NS.CatalogData.Items, {
         zoneToMapID = NS.CatalogData.ZoneToMapID,
-        faction     = getPlayerFaction(),
+        faction     = faction,
     })
-    return vendorIndex
+    vendorIndexByFaction[key] = index
+    return index
 end
 
 -------------------------------------------------------------------------------
@@ -577,8 +558,12 @@ end
 -------------------------------------------------------------------------------
 -- WorldMapFrame normally exists by PLAYER_LOGIN; if the map UI is ever loaded
 -- later, keep listening for ADDON_LOADED so the pins still register (a silent
--- no-op here would mean no pins ever, with no error).
+-- no-op here would mean no pins ever, with no error). The ownership-changed
+-- subscription waits on the same events: CatalogGrid.lua (which defines
+-- NS.UI.OnOwnershipChanged) loads after this file, but by PLAYER_LOGIN /
+-- our own ADDON_LOADED every file in the TOC has already run.
 local registered = false
+local ownershipSubscribed = false
 local loginFrame = CreateFrame("Frame")
 loginFrame:RegisterEvent("PLAYER_LOGIN")
 loginFrame:RegisterEvent("ADDON_LOADED")
@@ -587,37 +572,27 @@ loginFrame:SetScript("OnEvent", function(self)
         WorldMapFrame:AddDataProvider(Provider)
         registered = true
     end
-    if registered then self:UnregisterAllEvents() end
+    if not ownershipSubscribed and NS.UI and NS.UI.OnOwnershipChanged then
+        ownershipSubscribed = true
+        -- CatalogGrid owns the ownership cache and is the ONLY thing that
+        -- rebuilds it; this is the one signal for "collection state may
+        -- have changed" (fired on every (re)build, including once a
+        -- cold-cache retry finally succeeds), so pins never get stuck
+        -- showing a stale "everything missing" snapshot and collection
+        -- events no longer trigger a second full rebuild of their own.
+        NS.UI.OnOwnershipChanged(MapVendorPins.Refresh)
+    end
+    if registered and ownershipSubscribed then self:UnregisterAllEvents() end
 end)
 
 -------------------------------------------------------------------------------
--- Live refresh: collection changes should desaturate/hide pins without
--- requiring the player to close and reopen the map. Debounced like
--- CatalogGrid.lua's own collection-refresh frame; the ownership cache is
--- refreshed first via its exported entry point (it owns the cache, we don't
--- duplicate its internals), then the pins are redrawn -- only while the map
--- is open (a closed map redraws from the cache when it next opens). Same
--- event set as the grid's refresh: decor can be collected through quests,
--- achievements and storage updates, not just the decor chest.
+-- Faction selection: a neutral Pandaren choosing Alliance or Horde changes
+-- which faction-locked vendors are pinnable. ensureIndex already caches the
+-- index per faction and builds the new one on demand; this just redraws
+-- with it if the map happens to be open already.
 -------------------------------------------------------------------------------
-local refreshFrame = CreateFrame("Frame")
-refreshFrame:RegisterEvent("HOUSE_DECOR_ADDED_TO_CHEST")
-refreshFrame:RegisterEvent("QUEST_TURNED_IN")
-refreshFrame:RegisterEvent("ACHIEVEMENT_EARNED")
-refreshFrame:RegisterEvent("HOUSING_STORAGE_UPDATED")
-refreshFrame:RegisterEvent("HOUSING_STORAGE_ENTRY_UPDATED")
-refreshFrame:RegisterEvent("NEW_HOUSING_ITEM_ACQUIRED")
-
-local refreshPending = false
-refreshFrame:SetScript("OnEvent", function()
-    if refreshPending then return end
-    refreshPending = true
-    C_Timer.After(0.5, function()
-        refreshPending = false
-        if not (WorldMapFrame and WorldMapFrame:IsShown()) then return end
-        if NS.UI and NS.UI.RefreshOwnershipCache then
-            NS.UI.RefreshOwnershipCache()
-        end
-        MapVendorPins.Refresh()
-    end)
+local factionFrame = CreateFrame("Frame")
+factionFrame:RegisterEvent("NEUTRAL_FACTION_SELECT_RESULT")
+factionFrame:SetScript("OnEvent", function()
+    MapVendorPins.Refresh()
 end)

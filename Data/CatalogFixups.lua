@@ -44,6 +44,15 @@ local NPC_LOCATION = {
         removeMapIDs = { [84] = true, [89] = true },
     },
 
+    -- Morta Gage (Arcantina): 14 of her 15 items agree on 41.9, 49.8; one
+    -- row carries a stray 35.8, 45.8, which pulled her map pin off her stall.
+    [252873] = { npcX = 41.9, npcY = 49.8 },
+
+    -- Sergeant Crowler (Lunarfall): 7 of 8 items sit on Lunarfall's map 582
+    -- (the zone table's ID); one row is on 579 with nearby coords -- a stale
+    -- copy that drew a second pin on another map.
+    [78564] = { zone = "Lunarfall", mapID = 582, npcX = 38.5, npcY = 31.4 },
+
     -- Zuronar sells in BOTH Naigtal (#2600) and Val (#2599); the scrape captured
     -- neither mapID nor coords, so his 6 items couldn't navigate. Make Naigtal the
     -- primary (navigation target) and list Val as an additional vendor so both

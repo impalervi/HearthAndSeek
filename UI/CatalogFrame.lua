@@ -3994,30 +3994,124 @@ end
 -------------------------------------------------------------------------------
 -- ToggleCatalog
 -------------------------------------------------------------------------------
+--- The steps taken whenever the catalog goes from hidden to shown: fresh
+--- collection data, the grid/detail refreshed to match, and the one-time
+--- "What's New" callout. skipFilters/skipDetail let OpenCatalog (below) opt
+--- out of the grid-filter and detail-panel refresh when it's about to
+--- immediately redo that work itself (an item-set filter / a focus item),
+--- so neither runs twice.
+local function ShowCatalogFrame(skipFilters, skipDetail)
+    catalogFrame:Show()
+    -- Force fresh collection data on every open
+    if NS.UI.RefreshOwnershipCache then
+        NS.UI.RefreshOwnershipCache()
+    end
+    if not skipFilters and NS.UI.CatalogGrid_ApplyFilters then
+        NS.UI.CatalogGrid_ApplyFilters()
+    end
+    -- Re-render detail panel (quest chain, collected banner, etc.)
+    if not skipDetail and NS.UI.RefreshDetailPanel then
+        NS.UI.RefreshDetailPanel()
+    end
+    -- Show "What's New" callouts on first open after install/update
+    if not NS.UI._whatsNewChecked then
+        NS.UI._whatsNewChecked = true
+        if NS.UI.TryShowWhatsNew then
+            NS.UI.TryShowWhatsNew()
+        end
+    end
+end
+
 function NS.UI.ToggleCatalog()
     if not catalogFrame then return end
     if catalogFrame:IsShown() then
         catalogFrame:Hide()
     else
-        catalogFrame:Show()
-        -- Force fresh collection data on every open
-        if NS.UI.RefreshOwnershipCache then
-            NS.UI.RefreshOwnershipCache()
-        end
-        if NS.UI.CatalogGrid_ApplyFilters then
-            NS.UI.CatalogGrid_ApplyFilters()
-        end
-        -- Re-render detail panel (quest chain, collected banner, etc.)
-        if NS.UI.RefreshDetailPanel then
-            NS.UI.RefreshDetailPanel()
-        end
-        -- Show "What's New" callouts on first open after install/update
-        if not NS.UI._whatsNewChecked then
-            NS.UI._whatsNewChecked = true
-            if NS.UI.TryShowWhatsNew then
-                NS.UI.TryShowWhatsNew()
+        ShowCatalogFrame()
+    end
+end
+
+-------------------------------------------------------------------------------
+-- OpenCatalog: the one "show the catalog, pointed at this content" entry
+-- point, shared by every caller that used to hand-roll the same open
+-- sequence (world-map vendor pins, the Housing Dashboard link, ...).
+--   opts = {
+--     itemSet   = { [decorID] = true, ... },  -- restrict the grid to exactly
+--                                                 these (NS.UI.ApplyItemSetFilter)
+--     label     = "Vendor",                    -- footer label for itemSet
+--     focusItem = item,                        -- shown in the detail panel
+--     overFrame = WorldMapFrame,                -- raise the catalog above this
+--                                                 frame instead of covering it
+--   }
+-------------------------------------------------------------------------------
+local STRATA_RANK = {
+    BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4,
+    DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8,
+}
+
+-- Put the catalog on top of overFrame (e.g. the open world map) so the
+-- player can keep looking at it. The catalog normally lives in MEDIUM,
+-- below most panels; it's moved into overFrame's strata (and raised within
+-- it) and moved back when either window closes. Only when overFrame's
+-- strata is HIGH or below: above that, the catalog's own DIALOG popups/
+-- flyouts would end up hidden behind it, so the caller closes overFrame
+-- instead (the old behavior; moved here from MapVendorPins.lua's
+-- ShowCatalogOverMap, now frame-agnostic).
+local function ShowCatalogOverFrame(cf, overFrame)
+    local rank = STRATA_RANK[overFrame:GetFrameStrata()]
+    if not rank or rank > STRATA_RANK.HIGH then return false end
+    if (STRATA_RANK[cf:GetFrameStrata()] or 0) < rank then
+        cf._strataBeforeOverFrame = cf._strataBeforeOverFrame or cf:GetFrameStrata()
+        cf:SetFrameStrata(overFrame:GetFrameStrata())
+    end
+    cf:Raise()
+    -- The dropdown click-catcher (HIGH strata, level 100 -- see
+    -- InitFilterBar) normally sits above the catalog by strata alone (the
+    -- catalog is usually MEDIUM); once the catalog is raised into HIGH too,
+    -- pull the click-catcher's level above it so it still wins.
+    if clickCatcher then
+        cf._clickCatcherLevelBefore = cf._clickCatcherLevelBefore or clickCatcher:GetFrameLevel()
+        clickCatcher:SetFrameLevel(cf:GetFrameLevel() + 1)
+    end
+    if not cf._overFrameStrataHooked then
+        cf._overFrameStrataHooked = true
+        local function restore()
+            if cf._strataBeforeOverFrame then
+                cf:SetFrameStrata(cf._strataBeforeOverFrame)
+                cf._strataBeforeOverFrame = nil
+            end
+            if clickCatcher and cf._clickCatcherLevelBefore then
+                clickCatcher:SetFrameLevel(cf._clickCatcherLevelBefore)
+                cf._clickCatcherLevelBefore = nil
             end
         end
+        cf:HookScript("OnHide", restore)
+        overFrame:HookScript("OnHide", restore)
+    end
+    return true
+end
+
+function NS.UI.OpenCatalog(opts)
+    opts = opts or {}
+    if not catalogFrame then return end
+    if not catalogFrame:IsShown() then
+        ShowCatalogFrame(opts.itemSet ~= nil, opts.focusItem ~= nil)
+    end
+    if opts.overFrame and opts.overFrame:IsShown() then
+        if not ShowCatalogOverFrame(catalogFrame, opts.overFrame) then
+            -- overFrame sits above any strata the catalog can safely use:
+            -- close it (as Blizzard does when you open a quest from the
+            -- map), or the catalog would be hidden behind it.
+            HideUIPanel(opts.overFrame)
+        end
+    end
+    if NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
+    if NS.UI.CloseCollectionsManager then NS.UI.CloseCollectionsManager() end
+    if opts.itemSet and NS.UI.ApplyItemSetFilter then
+        NS.UI.ApplyItemSetFilter(opts.itemSet, opts.label or "Vendor")
+    end
+    if opts.focusItem and NS.UI.CatalogDetail_ShowItem then
+        NS.UI.CatalogDetail_ShowItem(opts.focusItem)
     end
 end
 

@@ -216,8 +216,38 @@ Branch `feature/map-pins-phase2` (off release/v2.2.1 after the vendor-data merge
   (the alerts [View] item-set restriction, labelled with the vendor name) —
   NOT a vendor-name search: search only matches an item's primary vendor, so
   additional / faction vendors would show incomplete lists.
-- **Ctrl+Left:** our own waypoint via Navigation.ResolveWaypoint (prints the
-  coordinates where WoW allows no pin). No SetPropagateMouseClicks: a plain
-  click reaching the canvas would navigate the map away.
+- ~~**Ctrl+Left:** our own waypoint~~ — dropped: it didn't work from a pin
+  in-game (see "As built" below). No SetPropagateMouseClicks: a plain click
+  reaching the canvas would navigate the map away.
 - **Settings (defaults only; UI in Phase 3):** showMapVendorPins = true,
   mapVendorPinsMissingOnly = false.
+
+## As built (2026-11-08, ships in v2.2.1)
+- **Core (pure, lupa-tested):** `Core/MapVendorIndex.lua` —
+  `VendorsForItem` (one vendor-list rule shared by the map and the detail
+  panel: normalized faction filter, Drop/Treasure primaries excluded,
+  same spot or same name within 2% on one map = one vendor, same NPC on
+  another map = another location, placeholder primary dropped when real
+  sellers exist), `BuildVendorMapIndex`, `PinsForMap` (npcID dedupe only
+  for projected descendant pins), `ChooseDefaultVendor`, `CardItems`.
+- **Pins:** `Modules/MapVendorPins.lua` — housing-decor-vendor atlas, greyed
+  when all collected, missing-item pins one frame level higher. Index cached
+  per faction (rebuilt on a faction change). Redraws on the catalog's
+  ownership-changed signal.
+- **Hover card** (own frame, not GameTooltip): vendor, faction, "N decor
+  items · M missing", up to 10 rows x 7 item slots (missing first; only
+  missing when the missing-only filter is on), "+N more". Item hover =
+  GameTooltip item tooltip + 3D preview + price; item click = catalog on that
+  item. Card/pin click = catalog filtered to the vendor's items.
+- **Catalog over the map:** `NS.UI.OpenCatalog{itemSet, label, focusItem,
+  overFrame}` (CatalogFrame) raises the catalog into the map's strata when
+  that is HIGH or below and restores it when either closes; otherwise closes
+  the map. Shared with the Housing Dashboard link.
+- **Waypoints:** right clicks pass through pins to the map; TomTom's
+  Ctrl+Right Click sets a waypoint there. The card shows that hint only when
+  TomTom is loaded.
+- **Toggles:** world map filter menu ("Hearth & Seek": Decor Vendors / Only
+  Vendors With Missing Items), mirrored in Settings -> World Map.
+- **Detail panel:** vendor dropdown above Navigate for 2+ vendors (from
+  `VendorsForItem`), default = vendor on the player's map / its parent /
+  child; Navigate follows the selection via the vendor's own map.

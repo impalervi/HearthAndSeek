@@ -841,6 +841,28 @@ local FACTION_ICONS = {
     Horde    = "|TInterface\\FriendsFrame\\PlusManz-Horde:14:14:0:0|t",
 }
 
+--- Shared "Purchase from" zone/faction formatting: a leading faction icon
+--- (when the vendor's faction is known) and the zone name tinted by its
+--- neighborhood/city color (FACTION_ZONE_COLORS), falling back to plain
+--- text when the zone has no known color. Used for the primary/dropdown
+--- vendor line, additionalVendors pool entries, and the opposite-faction
+--- line -- the vendor block's three "who/where" lines that used to compute
+--- this separately.
+--- @param zone string|nil
+--- @param faction string|nil  "Alliance" | "Horde" | nil (drives the icon)
+--- @param hexFallback string|nil  color hex for a zone with no known color
+---   (nil = show that zone name uncolored)
+--- @return string icon, string|nil zoneDisplay
+local function FormatVendorZoneAndIcon(zone, faction, hexFallback)
+    local icon = faction and ((FACTION_ICONS[faction] or "") .. " ") or ""
+    local zoneDisplay = nil
+    if zone and zone ~= "" then
+        local hex = FACTION_ZONE_COLORS[zone] or hexFallback
+        zoneDisplay = hex and ("|cff" .. hex .. zone .. "|r") or zone
+    end
+    return icon, zoneDisplay
+end
+
 -- Portal room redirects for zones that can't accept waypoint pins directly
 local PORTAL_REDIRECTS = {
     Dalaran = {
@@ -3435,44 +3457,20 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
 end
 
 --- Pick which vendor should be selected by default when a multi-vendor
---- dropdown item is first shown: the vendor at the player's current map,
---- else one whose mapID is that map's direct parent or direct child, else
---- the primary vendor (always index 1 in the list built by CatalogDetail_ShowItem).
---- @param vendors table  Array of vendor descriptors ({mapID, ...})
---- @return number index into `vendors`
+--- dropdown item is first shown. Moved to Core/MapVendorIndex.lua (same
+--- rule as the world map pins; pure, unit-tested there) -- called here with
+--- the player's current map and C_Map itself as the mapID->parent lookup.
 local function ChooseDefaultVendorIndex(vendors)
-    if not vendors[1] then return 1 end
     local playerMapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-    if not playerMapID then return 1 end
-
-    for i, v in ipairs(vendors) do
-        if v.mapID == playerMapID then return i end
-    end
-
-    local playerInfo = C_Map.GetMapInfo and C_Map.GetMapInfo(playerMapID)
-    local playerParentID = playerInfo and playerInfo.parentMapID or nil
-    for i, v in ipairs(vendors) do
-        if v.mapID and v.mapID == playerParentID then return i end
-    end
-
-    if C_Map.GetMapInfo then
-        for i, v in ipairs(vendors) do
-            if v.mapID then
-                local vInfo = C_Map.GetMapInfo(v.mapID)
-                if vInfo and vInfo.parentMapID == playerMapID then return i end
-            end
-        end
-    end
-
-    return 1
+    return NS.MapVendorIndex.ChooseDefaultVendor(vendors, playerMapID, C_Map)
 end
 
---- Identity of one vendor LOCATION. The same NPC can sell in two zones
---- (Zuronar: Naigtal and Val, one NPC ID), so the NPC ID alone isn't one;
---- an entry without an NPC ID falls back to its name.
-local function VendorKey(npcID, name, mapID, zone)
-    return tostring(npcID or name or "?") .. "@" .. tostring(mapID or zone or "")
-end
+--- Identity of one vendor LOCATION (Core/MapVendorIndex.lua, so VendorsFor
+--- Item's faces and this file's persisted dropdown selection agree on it).
+--- The same NPC can sell in two zones (Zuronar: Naigtal and Val, one NPC
+--- ID), so the NPC ID alone isn't one; an entry without an NPC ID falls
+--- back to its name.
+local VendorKey = NS.MapVendorIndex.VendorKey
 
 --- The vendor dropdown's menu: one radio per vendor ("Name - Zone", with a
 --- faction icon when the vendor has one). Picking one re-renders the item,
@@ -3952,6 +3950,36 @@ local function LayoutDetailTags(parent, item)
     parent._tagContainer:SetHeight(TAG_PAD_TOP + rowsBlock + TAG_PAD_BOTTOM)
 end
 
+--- Format one vendorCosts entry ({amount, currencyID, iconPath}; currencyID
+--- 0 = gold) as "<amount> <inline icon>". Shared by the info row's per-
+--- segment cost display below and NS.UI.FormatVendorCosts (the map hover
+--- card's single-line version), so both read costs the same way.
+local function FormatCostEntry(cost)
+    if cost.currencyID == 0 then
+        return cost.amount .. " |TINTERFACE\\MONEYFRAME\\UI-GOLDICON.BLP:14:14|t"
+    end
+    local iconPath = cost.iconPath
+        or (NS.CatalogData.CurrencyInfo and NS.CatalogData.CurrencyInfo[cost.currencyID])
+        or "Interface\\Icons\\INV_Misc_QuestionMark"
+    return cost.amount .. " |T" .. iconPath .. ":14:14|t"
+end
+
+--- NS.UI.FormatVendorCosts(item) -> string|nil
+--- Single-line "<amount> <icon> + <amount> <icon>" rendering of
+--- item.vendorCosts, same look as the detail panel's info row (just one
+--- string instead of separately positioned/tooltipped segments) -- for the
+--- map hover card, which has no room for per-currency hit frames.
+--- Returns nil when the item has no vendor costs.
+function NS.UI.FormatVendorCosts(item)
+    local costs = item and item.vendorCosts
+    if type(costs) ~= "table" or #costs == 0 then return nil end
+    local parts = {}
+    for i, cost in ipairs(costs) do
+        parts[i] = FormatCostEntry(cost)
+    end
+    return table.concat(parts, " |cff808080+|r ")
+end
+
 function NS.UI.CatalogDetail_ShowItem(item)
     if not detailPanel or not item then return end
     -- Reset chain view and vendor-dropdown selection when switching to a
@@ -4270,78 +4298,64 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local vendorZoneWrapped = false
 
     if vendorName then
-        local factionIcon = ""
-        if item.factionVendors then
-            local pf = GetPlayerFaction()
-            factionIcon = (FACTION_ICONS[pf] or "") .. " "
-        end
-
-        local primaryZoneHex = item.zone and FACTION_ZONE_COLORS[item.zone]
-        local zoneDisplay = (item.zone and item.zone ~= "")
-            and (primaryZoneHex and ("|cff" .. primaryZoneHex .. item.zone .. "|r") or item.zone)
-            or nil
-
-        -- Track vendor locations already accounted for (VendorKey: NPC +
-        -- map), so the additionalVendors pass below doesn't double-count a
-        -- vendor also listed as the primary or the faction-alt vendor. Some
-        -- items (e.g. Tusked Candleholder, decorID 2454) list the same NPC in
-        -- both factionVendors.Horde and additionalVendors with slightly
-        -- different coord precision. The same NPC in ANOTHER zone (Zuronar)
-        -- is a second location and stays.
-        local primaryKey = VendorKey(item.npcID, vendorName, item.mapID, item.zone)
-        local renderedVendorKeys = { [primaryKey] = true }
-
         -- Faction alt vendor (shown for items in both neighborhoods).
-        -- Resolved up front: it must also be excluded from the non-faction
-        -- vendor set/dropdown built below.
+        -- Resolved up front: its key excludes it (and any additionalVendors
+        -- entry that duplicates it) from the dropdown set built below --
+        -- it always gets its own separate line, further down.
         local playerFaction = GetPlayerFaction()
         local altFaction = (playerFaction == "Alliance") and "Horde" or "Alliance"
         local altFv = item.factionVendors and item.factionVendors[altFaction]
-        if altFv and altFv.name and altFv.name ~= "" then
-            renderedVendorKeys[VendorKey(altFv.npcID, altFv.name, altFv.mapID, altFv.zone)] = true
-        end
+        local altKey = (altFv and altFv.name and altFv.name ~= "")
+            and VendorKey(altFv.npcID, altFv.name, altFv.mapID, altFv.zone) or nil
 
-        -- Non-faction vendor set for this item: the primary vendor plus any
-        -- additionalVendors entries that aren't duplicates of it or of the
-        -- faction-alt vendor above. 2+ entries collapses the "Purchase
-        -- from" section into a single dropdown line instead of stacking
-        -- one line per vendor (the faction-alt line is NOT part of this
-        -- set and is always rendered separately, below).
-        local nonFactionVendors = {
-            {
-                name = vendorName, npcID = item.npcID, x = item.npcX, y = item.npcY,
-                zone = item.zone, zoneDisplay = zoneDisplay, mapID = item.mapID,
-                faction = item.factionVendors and playerFaction or nil, icon = factionIcon,
-                key = primaryKey,
-            },
-        }
-        if item.additionalVendors then
-            for _, av in ipairs(item.additionalVendors) do
-                local avKey = VendorKey(av.npcID, av.name, av.mapID, av.zone)
-                if av.name and av.name ~= "" and not renderedVendorKeys[avKey] then
-                    local avZone = av.zone or ""
-                    local avZoneHex = FACTION_ZONE_COLORS[avZone]
-                    local avZoneDisplay = avZone ~= ""
-                        and (avZoneHex and ("|cff" .. avZoneHex .. avZone .. "|r") or avZone)
-                        or nil
-                    local avIcon = av.faction and ((FACTION_ICONS[av.faction] or "") .. " ") or ""
-                    nonFactionVendors[#nonFactionVendors + 1] = {
-                        name = av.name, npcID = av.npcID, x = av.x, y = av.y,
-                        zone = av.zone, zoneDisplay = avZoneDisplay, mapID = av.mapID,
-                        faction = av.faction, icon = avIcon, key = avKey,
-                    }
-                    renderedVendorKeys[avKey] = true
-                end
+        -- The dropdown's vendor set: ONE shared rule (MapVendorIndex.
+        -- VendorsForItem) decides faces/dedupe/faction filter for both this
+        -- dropdown and the world-map pins -- e.g. First Arcanist Thalyssra
+        -- (npcID 97140 + 115736, listed a fraction of a percent apart) is
+        -- one seller here exactly like it's one pin there, and an
+        -- additionalVendors entry tagged for the OTHER faction no longer
+        -- gets offered (or defaulted to) this faction's player.
+        local nonFactionVendors = NS.MapVendorIndex.VendorsForItem(item, { faction = playerFaction })
+        for i = #nonFactionVendors, 1, -1 do
+            local v = nonFactionVendors[i]
+            -- Some items (e.g. Tusked Candleholder, decorID 2454) list the
+            -- same NPC in both factionVendors[altFaction] and
+            -- additionalVendors -- the latter untagged, so the faction
+            -- filter above doesn't catch it. Drop it; the faction-alt line
+            -- below already covers it. A nameless faction/additional face
+            -- (BuildVendorMapIndex allows one -- a map pin needs no label)
+            -- can't render a "Purchase from" line; drop that too.
+            local dupOfAlt = altKey and v.key == altKey
+            local unnamed = v.kind ~= "primary" and (not v.name or v.name == "")
+            if dupOfAlt or unnamed then
+                table.remove(nonFactionVendors, i)
             end
         end
 
-        -- A primary with no NPC and no coords is a placeholder label
-        -- (e.g. "World Vendors" on profession shop signs), not a seller:
-        -- when real sellers are listed, show those instead.
-        local primaryDropped = false
-        if not item.npcID and not item.npcX and #nonFactionVendors >= 2 then
-            table.remove(nonFactionVendors, 1)
-            primaryDropped = true
+        -- The primary face shows the display name/note fallbacks computed
+        -- above (vendorName), not VendorsForItem's own vendorName/sourceDetail
+        -- rule -- keep them in lockstep. Also guarantees a primary entry
+        -- even if an item-level faction tag made VendorsForItem filter its
+        -- own primary face out (this file never faction-filters the "Purchase
+        -- from" line itself) or the altKey removal above emptied the list.
+        if nonFactionVendors[1] and nonFactionVendors[1].kind == "primary" then
+            nonFactionVendors[1].name = vendorName
+        else
+            table.insert(nonFactionVendors, 1, {
+                kind = "primary", name = vendorName, npcID = item.npcID,
+                x = item.npcX, y = item.npcY, zone = item.zone, mapID = item.mapID,
+                key = VendorKey(item.npcID, vendorName, item.mapID, item.zone),
+            })
+        end
+
+        -- Zone color + faction icon (FormatVendorZoneAndIcon): the primary
+        -- face's icon reflects the PLAYER's own faction whenever the item
+        -- has factionVendors at all (it's that faction's vendor, whichever
+        -- face it was merged from); every other face uses its own tag.
+        for _, v in ipairs(nonFactionVendors) do
+            local iconFaction = (v.kind == "primary")
+                and (item.factionVendors and playerFaction or nil) or v.faction
+            v.icon, v.zoneDisplay = FormatVendorZoneAndIcon(v.zone, iconFaction)
         end
 
         local dropdownActive = #nonFactionVendors >= 2
@@ -4367,10 +4381,10 @@ function NS.UI.CatalogDetail_ShowItem(item)
         else
             detailPanel._vendorDropdownKey = nil
             -- nonFactionVendors[1] is the primary, or the only real seller
-            -- when a placeholder primary was dropped above -- navigate to
-            -- that seller then, not to the placeholder.
+            -- when VendorsForItem dropped a placeholder primary -- navigate
+            -- to that seller then, not to the placeholder.
             local v = nonFactionVendors[1]
-            if primaryDropped then detailPanel._navVendor = v end
+            if v.kind ~= "primary" then detailPanel._navVendor = v end
             vendorZoneWrapped = ShowPurchaseFromLine(
                 detailPanel._primaryVendorEntry,
                 lastAcquireElem, -6,
@@ -4399,12 +4413,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         if altFv and altFv.name and altFv.name ~= "" then
             avIdx = avIdx + 1
             local e = EnsureAdditionalVendorEntry(avIdx)
-            local altZone = altFv.zone or ""
-            local altIcon = (FACTION_ICONS[altFaction] or "") .. " "
-
-            local zoneHex = FACTION_ZONE_COLORS[altZone] or "AAAAAA"
-            local altZoneDisplay = altZone ~= ""
-                and ("|cff" .. zoneHex .. altZone .. "|r") or nil
+            local altIcon, altZoneDisplay = FormatVendorZoneAndIcon(altFv.zone, altFaction, "AAAAAA")
             local _, bottomAnchor = ShowPurchaseFromLine(
                 e, altAnchor, -1,
                 altIcon .. altFv.name,
@@ -5312,16 +5321,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         for idx = 1, numCosts do
             local cost = item.vendorCosts[idx]
             local seg = detailPanel._costSegs[idx]
-            local costStr
-            if cost.currencyID == 0 then
-                costStr = cost.amount .. " |TINTERFACE\\MONEYFRAME\\UI-GOLDICON.BLP:14:14|t"
-            else
-                local iconPath = cost.iconPath
-                    or (NS.CatalogData.CurrencyInfo and NS.CatalogData.CurrencyInfo[cost.currencyID])
-                    or "Interface\\Icons\\INV_Misc_QuestionMark"
-                costStr = cost.amount .. " |T" .. iconPath .. ":14:14|t"
-            end
-            seg.text:SetText(costStr)
+            seg.text:SetText(FormatCostEntry(cost))
             seg.hit._currencyID = cost.currencyID
             local w = seg.text:GetStringWidth() or 40
             segWidths[idx] = w
