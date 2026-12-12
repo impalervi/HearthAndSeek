@@ -110,3 +110,19 @@ def test_faction_vendors_with_coords_carry_a_mapid(catalog):
     assert not broken, (
         "%d faction vendor(s) with coords but no mapID:\n" % len(broken)
         + "\n".join("  decorID=%d %r %s: %s" % r for r in broken[:30]))
+
+
+def test_no_unknown_vendor_names(catalog):
+    """Placeholder vendor names must not reach players (NPC_NAMES in
+    CatalogFixups supplies the real ones, e.g. Rendron / Mimzy Miscellanea)."""
+    bad = []
+    for decor_id, it in catalog.Items.items():
+        names = [it.vendorName]
+        if it.factionVendors:
+            names += [fv.name for _, fv in it.factionVendors.items()]
+        if it.additionalVendors:
+            avs = it.additionalVendors
+            names += [avs[i].name for i in range(1, len(avs) + 1)]
+        if "Unknown Vendor" in names:
+            bad.append(decor_id)
+    assert bad == []

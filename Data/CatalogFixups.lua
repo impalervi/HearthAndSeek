@@ -74,6 +74,14 @@ local NPC_LOCATION = {
 -- table literal so it can reference the canonical entry).
 NPC_LOCATION[265581] = NPC_LOCATION[198166]
 
+-- Real names for vendor NPCs the scrape left as "Unknown Vendor" (or
+-- unnamed). Applied wherever the npcID appears: primary vendor,
+-- factionVendors and additionalVendors. Names from the NPCs' Wowhead pages.
+local NPC_NAMES = {
+    [256009] = "Rendron",            -- Silvermoon City (Midnight shop signs)
+    [224353] = "Mimzy Miscellanea",  -- Orgrimmar
+}
+
 -- Zone name -> uiMapID for zones the scraper never emitted (navigation +
 -- zone-alert resolution both key off these).
 local ZONE_MAPIDS = {
@@ -107,6 +115,28 @@ local function applyAddVendors(item, addVendors)
     end
 end
 
+-- A scraped placeholder name the NPC_NAMES table may replace.
+local function isPlaceholderName(name)
+    return name == nil or name == "" or name == "Unknown Vendor"
+end
+
+local function applyNpcNames(item)
+    local n = item.npcID and NPC_NAMES[item.npcID]
+    if n and isPlaceholderName(item.vendorName) then item.vendorName = n end
+    if type(item.factionVendors) == "table" then
+        for _, fv in pairs(item.factionVendors) do
+            n = type(fv) == "table" and fv.npcID and NPC_NAMES[fv.npcID]
+            if n and isPlaceholderName(fv.name) then fv.name = n end
+        end
+    end
+    if type(item.additionalVendors) == "table" then
+        for _, av in ipairs(item.additionalVendors) do
+            n = type(av) == "table" and av.npcID and NPC_NAMES[av.npcID]
+            if n and isPlaceholderName(av.name) then av.name = n end
+        end
+    end
+end
+
 --- Apply all curated fixups. Pure and idempotent — safe to call more than once.
 --- `items` (optional) targets a specific items table for unit tests; the zone-
 --- table fixups only run against the live catalog (the no-arg self-apply).
@@ -117,6 +147,7 @@ function CatalogFixups.Apply(items)
     if type(items) == "table" then
         for _, item in pairs(items) do
             if type(item) == "table" then
+                applyNpcNames(item)
                 local fix = item.npcID and NPC_LOCATION[item.npcID]
                 if fix then
                     -- Relocate the primary vendor.
