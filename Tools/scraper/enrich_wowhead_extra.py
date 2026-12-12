@@ -19,6 +19,7 @@ Usage:
 """
 
 import argparse
+import html as html_lib
 import json
 import logging
 import re
@@ -677,7 +678,8 @@ def extract_item_name(html: str) -> Optional[str]:
                   r"(?:Wowhead|World of Warcraft)\s*</title>",
                   html, re.IGNORECASE)
     if m:
-        name = m.group(1).strip()
+        # <title> is HTML-escaped ("&quot;Gnoma Lisa&quot; Painting")
+        name = html_lib.unescape(m.group(1)).strip()
         if name:
             return name
     return None

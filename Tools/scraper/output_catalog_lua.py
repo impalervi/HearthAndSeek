@@ -8,6 +8,7 @@ Reads from data/enriched_catalog.json and outputs to ../../Data/CatalogData.lua
 Output: HearthAndSeek/Data/CatalogData.lua
 """
 
+import html as html_lib
 import json
 import logging
 import re
@@ -130,10 +131,11 @@ def get_source_detail(item: dict[str, Any], source_type: str) -> str:
         if s.get("type") == source_type and s.get("value"):
             return s["value"]
     # "Other" items the in-game source text labels by game mode or creature
-    # (12.1.7: "Game Mode: Talebound", "Creature: Greatfeather Pepe")
+    # (12.1.7: "Game Mode: Talebound", "Creature: Greatfeather Pepe",
+    # "Gather: Argus")
     if source_type == "Other":
         for s in (item.get("sources") or []):
-            if s.get("type") in ("Game Mode", "Creature") and s.get("value"):
+            if s.get("type") in ("Game Mode", "Creature", "Gather") and s.get("value"):
                 return s["value"]
     # Last resort: return the first non-empty detail we can find
     for field in ("quest", "vendor", "achievement", "profession"):
@@ -425,6 +427,7 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "Bastion": "Shadowlands",
     "Maldraxxus": "Shadowlands",
     "Oribos": "Shadowlands",
+    "Dalaran (Northrend)": "Wrath of the Lich King",
     "Temple of Ula'tek": "Midnight",
     "The Labyrinth of Kindo'Jan": "Midnight",
 }
@@ -615,6 +618,7 @@ ZONE_TO_MAPID: dict[str, int] = {
     "Undercity": 90,
     # Zones first seen in the 12.1.7 scan
     "Shattrath City": 111,
+    "Dalaran (Northrend)": 125,
     "Timeless Isle": 554,
     "Vindicaar, Argus": 831,  # The Vindicaar (same map as Toraan the Revered)
     "Bastion": 1533,
@@ -765,6 +769,9 @@ VENDOR_COORDS: dict[str, dict] = {
     # 12.1.7 scan, positions confirmed by the user in-game (2026-12-12)
     "Kiatke":                  {"npcID": 101759, "x": 52.0, "y": 41.6, "mapID": 85,   "zone": "Orgrimmar"},
     "Sellemental":             {"npcID": 275126, "x": 38.8, "y": 41.6, "mapID": 627,  "zone": "Dalaran"},
+    # Wrath Timewalking vendor in Northrend Dalaran (Wowhead zone 4395); the
+    # bare "Dalaran" zone table entry is a different map.
+    "Auzin":                   {"npcID": 98690,  "x": 49.2, "y": 46.4, "mapID": 125,  "zone": "Dalaran (Northrend)"},
     # Upper deck next to Vindicator Jaelaana (same map and spot as her pin)
     "Adjutant Vortus":         {"npcID": 127518, "x": 42.8, "y": 66.4, "mapID": 831,  "zone": "Vindicaar, Argus"},
     "Delphine":                {"npcID": 252316, "x": 53.5, "y": 31.4, "mapID": 895,  "zone": "Tiragarde Sound"},
@@ -897,7 +904,10 @@ VENDOR_COORDS: dict[str, dict] = {
 # per-zone NPC data is added here automatically — no manual maintenance
 # required. Curated manual entries below take precedence over auto-loaded
 # ones (so you can still override a bad auto-pick if needed).
-VENDOR_COORDS_BY_ZONE: dict[tuple[str, str], dict] = {}
+VENDOR_COORDS_BY_ZONE: dict[tuple[str, str], dict] = {
+    # Kiatke stands in both capitals (one npcID); VENDOR_COORDS has Orgrimmar.
+    ("Kiatke", "Stormwind City"): {"npcID": 101759, "x": 76.0, "y": 17.4, "mapID": 84, "zone": "Stormwind City"},
+}
 
 
 def _autoload_vendor_zones() -> None:
@@ -1044,6 +1054,18 @@ MANUAL_ITEM_FIXUPS: dict[int, dict[str, Any]] = {
                       "(Alliance) or Agratha (Horde) for 10 Community Coupons.",
     },
 }
+
+# Kiatke (Cataclysm Timewalking) stands in both capitals; the in-game source
+# text lists "Zone: Stormwind City" and "Zone: Orgrimmar". Orgrimmar spot
+# confirmed in-game (2026-12-12); Stormwind from Wowhead (npc=101759).
+_KIATKE_FACTION_VENDORS = {
+    "Alliance": {"name": "Kiatke", "npcID": 101759,
+                 "zone": "Stormwind City", "x": 76.0, "y": 17.4},
+    "Horde":    {"name": "Kiatke", "npcID": 101759,
+                 "zone": "Orgrimmar", "x": 52.0, "y": 41.6},
+}
+for _did in (31693, 31694, 31695, 31696):
+    MANUAL_ITEM_FIXUPS[_did] = {"factionVendors": _KIATKE_FACTION_VENDORS}
 
 # ---------------------------------------------------------------------------
 # WoWDB vendor sources — the SOURCE OF TRUTH for item sources (CLAUDE.md).
@@ -1875,6 +1897,7 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     # Zones first seen in the 12.1.7 scan
     "Shattrath City": "Outland",
     "The Nexus": "Northrend",
+    "Dalaran (Northrend)": "Northrend",
     "Timeless Isle": "Pandaria",
     "The Everbloom": "Draenor",
     "Vindicaar, Argus": "Broken Isles",
@@ -2564,7 +2587,8 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
                     fv_y = rs_override["y"]
                     fv_zone = rs_override["zone"]
                 else:
-                    fvc = VENDOR_COORDS.get(fv_name)
+                    # Zone-aware: one npc can stand in two cities (Kiatke).
+                    fvc = resolve_vendor_override(fv_name, fv_zone)
                     if fvc:
                         fv_npc_id = fvc["npcID"]
                         # Don't override housing-zone entries with non-housing coords
@@ -2734,7 +2758,9 @@ def main() -> None:
         # name differs, prefer it. A manual override on `name` in
         # overrides.json still wins because it's already been merged
         # into the item dict by enrich_catalog before this step.
-        wh_name = extra.get("itemName")
+        # Unescape: itemName values cached before the extractor decoded
+        # entities hold "&quot;" / "&amp;".
+        wh_name = html_lib.unescape(extra.get("itemName") or "")
         if wh_name and item.get("name") and wh_name != item["name"]:
             if not item.get("_nameOverridden"):  # marker set by overrides.json merge
                 logger.info(
@@ -2907,6 +2933,14 @@ def main() -> None:
             if vr.get("unlockQuest"):
                 item["vendorUnlockQuest"] = vr["unlockQuest"]
             vr_applied += 1
+        # 12.1.7 source text can name the gate itself ("Required Achievement:
+        # Sojourner of Isle of Dorn"); use it when the scan found none.
+        if not item.get("vendorUnlockAchievement"):
+            for s in item.get("sources") or []:
+                if s.get("type") == "Required Achievement" and s.get("value"):
+                    item["vendorUnlockAchievement"] = s["value"]
+                    vr_applied += 1
+                    break
     if vr_applied:
         logger.info("Applied vendor unlock requirements to %d items", vr_applied)
 

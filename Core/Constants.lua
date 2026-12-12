@@ -262,7 +262,7 @@ NS.ThemeColors = {
     [31] = { 0.45, 0.25, 0.70 },  -- Void Rift — deep indigo
     [32] = { 0.80, 0.35, 0.30 },  -- War Room — crimson
     [33] = { 0.35, 0.72, 0.35 },  -- Wild Garden — forest green
-    -- Culture themes added later get the next ID (IDs never shift)
+    -- Themes added later (either group) get the next ID (IDs never shift)
     [34] = { 0.92, 0.62, 0.28 },  -- Vulpera — desert amber
     [35] = { 0.90, 0.25, 0.35 },  -- Holiday — festive red (Aesthetic)
 }

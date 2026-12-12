@@ -65,6 +65,16 @@ def test_every_vendor_item_zone_resolves_to_a_mapid(catalog):
         + "\n".join("  decorID=%d %r zone=%r" % r for r in sorted(broken)[:30]))
 
 
+def _faction_vendors_have_coords(it):
+    """Items with factionVendors keep no flat coords; the detail panel copies
+    the player's faction entry in (CatalogDetail ResolveFactionVendor)."""
+    fv = it.factionVendors
+    if fv is None:
+        return False
+    faces = [fv[f] for f in ("Alliance", "Horde") if fv[f] is not None]
+    return bool(faces) and all(f.x is not None and f.y is not None for f in faces)
+
+
 def test_non_neighborhood_vendor_items_have_coords(catalog):
     """A non-neighborhood vendor item that resolves to a map should also carry
     coords, else the map opens with no waypoint pin (Naigtal also had no coords)."""
@@ -74,7 +84,8 @@ def test_non_neighborhood_vendor_items_have_coords(catalog):
         if (it.sourceType == "Vendor" and it.zone
                 and str(it.zone) not in COORDLESS_ZONES
                 and _resolvable_map(it, z2m)
-                and (it.npcX is None or it.npcY is None)):
+                and (it.npcX is None or it.npcY is None)
+                and not _faction_vendors_have_coords(it)):
             broken.append((int(did), str(it.name), str(it.zone)))
     assert not broken, (
         "%d non-neighborhood vendor item(s) with no coords (map opens, no pin). "
@@ -125,4 +136,37 @@ def test_no_unknown_vendor_names(catalog):
             names += [avs[i].name for i in range(1, len(avs) + 1)]
         if "Unknown Vendor" in names:
             bad.append(decor_id)
+    assert bad == []
+
+
+def test_every_theme_has_a_color_and_one_group(catalog):
+    """Each generated theme ID belongs to exactly one theme group and has an
+    explicit color in NS.ThemeColors (else it silently renders default grey).
+    Theme IDs are append-only (saved filters store them), so a new theme from
+    a scan must also get a color in Core/Constants.lua."""
+    import re
+    with open(os.path.join(REPO, "Core/Constants.lua"), encoding="utf-8") as fh:
+        src = fh.read()
+    block = src.split("NS.ThemeColors = {", 1)[1].split("\n}", 1)[0]
+    colored = {int(m) for m in re.findall(r"^\s*\[(\d+)\]\s*=", block, re.M)}
+
+    names = catalog.ThemeNames
+    groups = catalog.ThemeGroupThemes
+    membership = {}
+    for gid in groups.keys():
+        ids = groups[gid]
+        for i in range(1, len(ids) + 1):
+            membership.setdefault(int(ids[i]), []).append(int(gid))
+    theme_ids = {int(t) for t in names.keys()}
+    assert {t: g for t, g in membership.items() if len(g) != 1} == {}
+    assert sorted(theme_ids - set(membership)) == []
+    assert sorted(theme_ids - colored) == []
+
+
+def test_item_names_have_no_html_entities(catalog):
+    """Wowhead <title> names are HTML-escaped; an unescaped one ships as
+    '&quot;Gnoma Lisa&quot; Painting' and breaks search."""
+    import re
+    bad = [(int(d), str(it.name)) for d, it in catalog.Items.items()
+           if it.name and re.search(r"&(quot|amp|lt|gt|apos|#\d+);", str(it.name))]
     assert bad == []
