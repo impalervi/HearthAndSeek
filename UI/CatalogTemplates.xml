@@ -21,9 +21,13 @@
         HearthAndSeekVendorPinTemplate — world-map pin for a housing decor
         vendor (Modules/MapVendorPins.lua). Mirrors how Blizzard's own map
         pins inherit MapCanvasPinMixin: a plain virtual Frame with the mixin
-        set in XML and its script hooks wired to like-named mixin methods
-        (the mixin global is only resolved at first Acquire, well after this
-        file loads).
+        set in XML (the mixin global is only resolved at first Acquire, well
+        after this file loads). Only OnLoad is wired here: the map canvas
+        wires mouse scripts itself on each new pin (to the mixin's
+        OnMouseEnter / OnMouseLeave / OnMouseUp) and ASSERTS that the
+        template defines no OnEnter/OnLeave -- declaring them made every new
+        pin's AcquirePin fail, aborting the pin loop (pins missing until
+        enough redraws had created all the frames).
     -->
     <Frame name="HearthAndSeekVendorPinTemplate" mixin="HearthAndSeekVendorPinMixin" virtual="true">
         <Size x="20" y="20"/>
@@ -37,9 +41,6 @@
         </Layers>
         <Scripts>
             <OnLoad method="OnLoad"/>
-            <OnEnter method="OnMouseEnter"/>
-            <OnLeave method="OnMouseLeave"/>
-            <OnMouseUp method="OnMouseUp"/>
         </Scripts>
     </Frame>
 
