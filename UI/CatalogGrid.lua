@@ -355,6 +355,7 @@ local achievementCacheNextID = 1
 local ACHIEVEMENT_MAX_ID = 65000
 local ACHIEVEMENT_BATCH_SIZE = 5000
 local bossEncounterCache = nil
+local ownershipListeners = {}  -- fn, fn, ... — see NS.UI.OnOwnershipChanged below
 
 -------------------------------------------------------------------------------
 -- Ownership cache (built from C_HousingCatalog runtime data)
@@ -375,12 +376,24 @@ local function PrimeHousingCatalog()
     if searcher.Release then pcall(searcher.Release, searcher) end
 end
 
+--- Notify every NS.UI.OnOwnershipChanged subscriber (e.g. MapVendorPins)
+--- that the cache was just (re)built. A bad listener can't break the others.
+local function FireOwnershipChanged()
+    for _, fn in ipairs(ownershipListeners) do
+        pcall(fn)
+    end
+end
+
 local function BuildOwnershipCache()
     if ownershipCacheBuilt then return end
     if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByRecordID then
         -- No housing system on this client: nothing to gate on. Mark ready so
-        -- consumers (the zone-alert notifier) don't retry forever.
+        -- consumers (the zone-alert notifier) don't retry forever, and built
+        -- so every IsCollected call doesn't re-fire the listeners (a listener
+        -- that reads ownership would recurse).
+        ownershipCacheBuilt = true
         ownershipReady = true
+        FireOwnershipChanged()
         return
     end
     if not NS.CatalogData or not NS.CatalogData.NameIndex then return end
@@ -439,6 +452,7 @@ local function BuildOwnershipCache()
         -- on this.
         ownershipReady = true
     end
+    FireOwnershipChanged()
 end
 
 --- Try the housing catalog API for the high-quality icon (same source as
@@ -558,6 +572,18 @@ end
 function NS.UI.CatalogGrid_IsOwnershipReady()
     BuildOwnershipCache()
     return ownershipReady
+end
+
+--- Register a callback to be invoked whenever the ownership cache is
+--- (re)built -- including once a cold-cache retry finally succeeds. The one
+--- signal for "collection state may have changed" shared by every module
+--- that needs to react to it (e.g. MapVendorPins' pins), so nothing else
+--- has to listen for the same collection events and rebuild the cache a
+--- second time.
+function NS.UI.OnOwnershipChanged(fn)
+    if type(fn) == "function" then
+        ownershipListeners[#ownershipListeners + 1] = fn
+    end
 end
 
 -------------------------------------------------------------------------------

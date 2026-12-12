@@ -202,3 +202,65 @@ New module `Modules/MapVendorPins.lua` (~250–350 lines) + pure index builder.
   not user waypoints, so they CAN be drawn on instance maps (class halls,
   Dalaran). Sub-map vendors still need projecting onto the parent zone map
   when that parent is being viewed.
+
+## Phase 2 — refined design (2026-09-30, supersedes older notes above)
+Branch `feature/map-pins-phase2` (off release/v2.2.1 after the vendor-data merge).
+- **Which pins on a map:** `MapVendorIndex.PinsForMap(index, mapID, C_Map,
+  CreateVector2D)` = the map's own pins + DESCENDANT maps' pins (city sub-maps,
+  floors) projected through world coords. Instance maps that don't project
+  (class halls) keep their pins; our pins are drawn by the addon, so unlike
+  user waypoints they DO render inside class halls / Dalaran.
+- **Map types:** pins on Zone / Dungeon / Micro / Orphan maps; none on
+  Continent / World / Cosmic (continent aggregation stays a later idea).
+- **Left-click:** opens the catalog restricted to EXACTLY the pin's decorIDs
+  (the alerts [View] item-set restriction, labelled with the vendor name) —
+  NOT a vendor-name search: search only matches an item's primary vendor, so
+  additional / faction vendors would show incomplete lists.
+- ~~**Ctrl+Left:** our own waypoint~~ — dropped: it didn't work from a pin
+  in-game (see "As built" below). No SetPropagateMouseClicks: a plain click
+  reaching the canvas would navigate the map away.
+- **Settings (defaults only; UI in Phase 3):** showMapVendorPins = true,
+  mapVendorPinsMissingOnly = false.
+
+## As built (2026-11-08, ships in v2.2.1)
+- **Core (pure, lupa-tested):** `Core/MapVendorIndex.lua` —
+  `VendorsForItem` (one vendor-list rule shared by the map and the detail
+  panel: normalized faction filter, Drop/Treasure primaries excluded,
+  same spot or same name within 2% on one map = one vendor, same NPC on
+  another map = another location, placeholder primary dropped when real
+  sellers exist), `DetailVendors` (the detail panel's list: primary as
+  ResolveFactionVendor left it, no "faction" faces, other sellers from
+  VendorsForItem minus repeats of the primary), `BuildVendorMapIndex`,
+  `PinsForMap` (npcID dedupe only for projected descendant pins),
+  `ChooseDefaultVendor`, `CardItems`.
+- **Pins:** `Modules/MapVendorPins.lua` — housing-decor-vendor atlas, greyed
+  when all collected; stacking per the "Stacking" note below. Index cached
+  per faction (rebuilt on a faction change). Redraws on the catalog's
+  ownership-changed signal; the ownership cache is built before drawing and
+  a redraw requested mid-draw runs once afterwards (no nesting). The pin
+  XML template wires ONLY OnLoad: MapCanvas AcquirePin asserts templates
+  define no OnEnter/OnLeave and wires mouse scripts to the mixin itself.
+- **Hover card** (own frame, not GameTooltip): vendor, faction, "N decor
+  items · M missing", up to 5 rows x 7 item slots (missing first; only
+  missing items when "Show already collected items" is off); beyond 35,
+  "Showing N of M - click the pin to see all". Item hover =
+  GameTooltip item tooltip + 3D preview + price; item click = catalog on that
+  item. Card/pin click = catalog filtered to the vendor's items.
+- **Catalog over the map:** `NS.UI.OpenCatalog{itemSet, label, focusItem,
+  overFrame}` (CatalogFrame) raises the catalog into the map's strata when
+  that is HIGH or below and restores it when either closes; otherwise closes
+  the map. Shared with the Housing Dashboard link.
+- **Waypoints:** right clicks pass through pins to the map; TomTom's
+  Ctrl+Right Click sets a waypoint there. The card shows that hint only when
+  TomTom is loaded.
+- **Toggles:** world map filter menu ("Hearth & Seek": Decor Vendors / Show
+  already collected items -- unticked hides
+  completed vendors and trims the card to missing items; stored inverted as
+  mapVendorPinsMissingOnly), mirrored in Settings -> World Map.
+- **Stacking:** each pin gets its own index in the vignette frame-level
+  range (UseFrameLevelType + ApplyFrameLevel) from a fixed order
+  (missing-items vendors on top, then south over north, then west to east),
+  so overlapping pins keep the same order across redraws and toggles.
+- **Detail panel:** vendor dropdown above Navigate for 2+ vendors (from
+  `VendorsForItem`), default = vendor on the player's map / its parent /
+  child; Navigate follows the selection via the vendor's own map.

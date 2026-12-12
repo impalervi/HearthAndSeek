@@ -5,7 +5,7 @@
 --   • Hovering a decor entry appends a branded tooltip hint line.
 --   • CTRL+Left-Click on a decor entry opens that item in Hearth & Seek.
 --
--- Wiring mirrors the proven Housing Decor Guide approach:
+-- Wiring:
 --   • Tooltip: Blizzard's extension event "HousingCatalogEntry.TooltipCreated"
 --     (fired by HousingCatalogEntryMixin:OnEnter right before GameTooltip:Show)
 --     — additive AddLine on the live GameTooltip; no hooks, no taint.
@@ -36,12 +36,9 @@ end
 -- clean filter slate + the item's name in the search box (grid shows just it),
 -- plus the detail panel.
 local function openInCatalog(item)
-    local cf = _G["HearthAndSeekCatalogFrame"]
-    if cf and not cf:IsShown() and NS.UI and NS.UI.ToggleCatalog then
-        NS.UI.ToggleCatalog()
+    if NS.UI and NS.UI.OpenCatalog then
+        NS.UI.OpenCatalog({})   -- show if hidden + close the alerts/collections managers
     end
-    if NS.UI and NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
-    if NS.UI and NS.UI.CloseCollectionsManager then NS.UI.CloseCollectionsManager() end
     if NS.UI and NS.UI.ResetAllFilters then NS.UI.ResetAllFilters() end
     local box = NS.UI and NS.UI._catalogSearchBox
     if box and item.name then
