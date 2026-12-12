@@ -28,17 +28,11 @@ import hashlib
 from pathlib import Path
 from typing import Any, Optional
 
-import requests
-
-# Wowhead sits behind Cloudflare, which rejects vanilla python-requests
-# calls with HTTP 403 by fingerprinting the TLS handshake. curl_cffi
-# impersonates Chrome's TLS/JA3 fingerprint so the request looks identical
-# to a real browser and Cloudflare lets it through.
-try:
-    from curl_cffi import requests as _CURL_CFFI  # type: ignore
-    _SCRAPER = _CURL_CFFI.Session(impersonate="chrome")
-except ImportError:
-    _SCRAPER = None
+# All Wowhead HTTP goes through wowhead_http: identified UA via plain
+# `requests`. (Browser UAs and curl_cffi Chrome impersonation now get an
+# HTTP 202 AWS-WAF bot-check page.) BLOCKED results must never be cached.
+import wowhead_http
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401  (HEADERS re-exported)
 
 # Shared Wowhead zone-id -> zone-name resolver (same one enrich_catalog uses).
 from wh_zone_resolver import resolve_zone_name
@@ -60,15 +54,6 @@ REQUEST_DELAY = 2.0  # seconds between requests
 # this many times, so a never-datamined item doesn't re-fetch forever.
 MAX_UNKNOWN_RECHECKS = 5
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
-}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -123,47 +108,21 @@ def cache_put(item_id: int, data: dict) -> None:
 _last_request_time = 0.0
 
 
-def _rate_limited_get(url: str) -> Optional[str]:
+def _rate_limited_get(url: str, expect_json: bool = False) -> Any:
+    """Throttled Wowhead GET. Returns text/JSON for a genuine 200, None for a
+    404/410, or BLOCKED for a 202 bot check / 403 / 429 / 5xx / network
+    error (callers must not cache BLOCKED)."""
     global _last_request_time
 
     elapsed = time.time() - _last_request_time
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
 
-    # Use curl_cffi's Chrome-impersonating session when available so
-    # Wowhead's Cloudflare TLS fingerprint check passes; fall back to
-    # plain requests if the dependency isn't installed.
-    client = _SCRAPER if _SCRAPER is not None else requests
-
     try:
-        resp = client.get(url, headers=HEADERS, timeout=30)
+        return wowhead_http.fetch(url, expect_json=expect_json, timeout=30,
+                                  retry_delays=(30,))
+    finally:
         _last_request_time = time.time()
-
-        if resp.status_code == 429:
-            logger.warning("Rate limited (429). Waiting 30 seconds...")
-            time.sleep(30)
-            resp = client.get(url, headers=HEADERS, timeout=30)
-            _last_request_time = time.time()
-
-        if resp.status_code == 404:
-            logger.debug("404 for %s", url)
-            return None
-
-        if resp.status_code != 200:
-            logger.warning("HTTP %d for %s", resp.status_code, url)
-            return None
-
-        return resp.text
-
-    except requests.RequestException as exc:
-        logger.error("Request failed for %s: %s", url, exc)
-        return None
-    except Exception as exc:
-        # curl_cffi raises its own exception hierarchy (TooManyRedirects, etc.)
-        # that isn't a subclass of RequestException. Treat any other fetch
-        # error as a transient failure and continue.
-        logger.warning("Fetch error for %s: %s", url, exc)
-        return None
 
 
 # ---------------------------------------------------------------------------
@@ -236,16 +195,9 @@ def _fetch_npc_coords_from_page(npc_id: int) -> Optional[dict]:
     This catches NPCs whose tooltip API (nether.wowhead.com/tooltip/npc/ID)
     returns an empty ``map`` object (seen on several recently-added
     housing vendors)."""
-    client = _SCRAPER if _SCRAPER is not None else requests
-    try:
-        resp = client.get(f"https://www.wowhead.com/npc={npc_id}",
-                          headers=HEADERS, timeout=20)
-        if resp.status_code != 200:
-            return None
-        html = resp.text
-    except Exception as exc:
-        logger.warning("NPC page fetch failed for npcID=%d: %s", npc_id, exc)
-        return None
+    html = _rate_limited_get(f"https://www.wowhead.com/npc={npc_id}")
+    if not html or html == BLOCKED:
+        return None  # BLOCKED is tracked by wowhead_http; caller won't cache
 
     # "coords":[[x,y]] or "coords":[[x,y],[x2,y2],...]
     m = re.search(r'"coords"\s*:\s*\[\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]', html)
@@ -282,16 +234,10 @@ def fetch_npc_tooltip_coords(npc_id: int) -> Optional[dict]:
         except Exception:
             pass
 
-    client = _SCRAPER if _SCRAPER is not None else requests
-    try:
-        resp = client.get(f"https://nether.wowhead.com/tooltip/npc/{npc_id}",
-                          headers=HEADERS, timeout=20)
-        if resp.status_code != 200:
-            data = None
-        else:
-            data = resp.json()
-    except Exception as exc:
-        logger.warning("NPC tooltip fetch failed for npcID=%d: %s", npc_id, exc)
+    block_mark = wowhead_http.block_marker()
+    data = _rate_limited_get(f"https://nether.wowhead.com/tooltip/npc/{npc_id}",
+                             expect_json=True)
+    if data == BLOCKED:
         data = None
 
     result = {"coords": None, "whZoneID": None}
@@ -309,6 +255,14 @@ def fetch_npc_tooltip_coords(npc_id: int) -> Optional[dict]:
         page_result = _fetch_npc_coords_from_page(npc_id)
         if page_result and page_result.get("coords"):
             result["coords"] = page_result["coords"]
+
+    if wowhead_http.blocked_since(block_mark):
+        # Tooltip or page fetch was a bot check / transient error: use what we
+        # got for this run, but never cache it as the NPC's (negative) result.
+        logger.warning("NPC %d lookup partly blocked by Wowhead — not cached", npc_id)
+        if result["coords"] is None and result["whZoneID"] is None:
+            return None
+        return result
 
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -669,7 +623,9 @@ def extract_recipe_source(html: str) -> Optional[dict]:
         result["recipeItemID"] = recipe_item_id
         result["recipeItemName"] = recipe_items[0].get("name")
         rhtml = _rate_limited_get(f"https://www.wowhead.com/item={recipe_item_id}")
-        if rhtml and _has_item_data_markers(rhtml):
+        # BLOCKED fails the markers check; process_item sees the block via
+        # wowhead_http.blocked_since() and won't cache this result.
+        if rhtml and rhtml != BLOCKED and _has_item_data_markers(rhtml):
             sold = _extract_listview_data(rhtml, "sold-by")
             dropped = _extract_listview_data(rhtml, "dropped-by")
             quests = _extract_listview_data(rhtml, "reward-from-q")
@@ -712,11 +668,13 @@ def extract_item_name(html: str) -> Optional[str]:
     item-page <title> mirrors the item-database name, so we use it as
     the authoritative source when it differs from the dump name.
 
-    Wowhead's <title> format is "{name} - Items - Wowhead". On a generic
+    Wowhead's <title> format is "{name} - Item - World of Warcraft" (older
+    pages: "{name} - Items - Wowhead"); both are accepted. On a generic
     error page or interstitial the tag may be missing or differently
     structured, so we tolerate a None return.
     """
-    m = re.search(r"<title>\s*([^<]+?)\s*-\s*Items\s*-\s*Wowhead\s*</title>",
+    m = re.search(r"<title>\s*([^<]+?)\s*-\s*Items?\s*-\s*"
+                  r"(?:Wowhead|World of Warcraft)\s*</title>",
                   html, re.IGNORECASE)
     if m:
         name = m.group(1).strip()
@@ -758,9 +716,15 @@ def process_item(item_id: int, force: bool = False) -> Optional[dict]:
         if cached is not None:
             return cached
 
+    block_mark = wowhead_http.block_marker()
     url = f"https://www.wowhead.com/item={item_id}"
     html = _rate_limited_get(url)
+    if html == BLOCKED:
+        # 202 bot check / 403 / 429 / 5xx / network: transient, never cached.
+        logger.warning("Wowhead blocked itemID=%d — skipping (not cached)", item_id)
+        return {"itemID": item_id, "error": "blocked"}
     if not html:
+        # Genuine 404: the item page doesn't exist (yet). Cacheable.
         result = {"itemID": item_id, "error": "fetch_failed"}
         cache_put(item_id, result)
         return result
@@ -897,6 +861,13 @@ def process_item(item_id: int, force: bool = False) -> Optional[dict]:
         "patchAdded": extract_patch_added(html),
         "recipeSource": extract_recipe_source(html),
     }
+
+    if wowhead_http.blocked_since(block_mark):
+        # A nested NPC-tooltip / recipe-item fetch was blocked: the result is
+        # usable for this run but incomplete, so don't persist it.
+        logger.warning("itemID=%d: part of the lookup was blocked by Wowhead — "
+                       "using result for this run, not caching", item_id)
+        return result
 
     cache_put(item_id, result)
     return result
@@ -1058,13 +1029,21 @@ def main() -> None:
 
         # Re-read for the error-fallback below (cached is None under --force).
         prior_cached = cached if cached is not None else cache_get(item_id)
+        block_mark = wowhead_http.block_marker()
         result = process_item(item_id, force=args.force or recipe_refetch)
+        partly_blocked = wowhead_http.blocked_since(block_mark)
+        if (partly_blocked and result and not result.get("error")
+                and prior_cached is not None and not prior_cached.get("error")):
+            # Incomplete (blocked) re-fetch of an item we already had: keep
+            # the prior good data rather than a hollow partial result.
+            result = prior_cached
 
         if result and not result.get("error"):
             # Count consecutive "Unknown" outcomes so the recheck above gives up
             # after MAX_UNKNOWN_RECHECKS; persist it (process_item cached the
             # result without the counter). A resolved recipe drops the counter.
-            if (result.get("recipeSource") or {}).get("type") == "Unknown":
+            if ((result.get("recipeSource") or {}).get("type") == "Unknown"
+                    and not partly_blocked):
                 result["recipeUnknownTries"] = unknown_tries + 1
                 cache_put(item_id, result)
             results[item_id] = result

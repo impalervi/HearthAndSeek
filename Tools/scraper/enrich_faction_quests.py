@@ -34,8 +34,6 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-import requests
-
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -48,14 +46,10 @@ OUTPUT_FILE = DATA_DIR / "faction_quest_overrides.json"
 
 REQUEST_DELAY = 2.0
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+# Identified pipeline UA via plain `requests` (wowhead_http). Browser UAs now
+# get an HTTP 202 AWS-WAF bot-check page from Wowhead.
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401
+import wowhead_http
 
 logging.basicConfig(
     level=logging.INFO,
@@ -139,43 +133,22 @@ _last_request_time = 0.0
 
 
 def _rate_limited_get(url: str) -> Optional[str]:
+    """
+    Fetch a Wowhead URL with rate limiting (identified UA).
+    Returns text for a genuine 200, None for a 404/410 (cacheable "not
+    found"), or BLOCKED for a 202 bot check / 403 / 429 / 5xx / network
+    error -- callers must log + skip and NOT cache.
+    """
     global _last_request_time
+
     elapsed = time.time() - _last_request_time
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
 
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=30)
-            _last_request_time = time.time()
-
-            if resp.status_code in (429, 403):
-                backoff = 30 * (attempt + 1)
-                if attempt < max_retries - 1:
-                    logger.warning(
-                        "HTTP %d for %s. Waiting %ds...",
-                        resp.status_code, url, backoff,
-                    )
-                    time.sleep(backoff)
-                    continue
-                return None
-
-            if resp.status_code in (404, 302):
-                logger.debug("Not found: %s", url)
-                return None
-
-            if resp.status_code != 200:
-                logger.warning("HTTP %d for %s", resp.status_code, url)
-                return None
-
-            return resp.text
-
-        except requests.RequestException as exc:
-            logger.error("Request failed: %s: %s", url, exc)
-            return None
-
-    return None
+    try:
+        return wowhead_http.fetch(url, timeout=30, retry_delays=(30, 60))
+    finally:
+        _last_request_time = time.time()
 
 
 # ---------------------------------------------------------------------------
@@ -269,7 +242,11 @@ def fetch_decor_sources(decor_id: int, name: str, force: bool = False) -> Option
     url = f"https://www.wowhead.com/decor/{slug}-{decor_id}"
     html = _rate_limited_get(url)
 
-    if not html:
+    if html == BLOCKED:
+        logger.warning("Wowhead blocked decor %d (%s) — skipping (not cached)", decor_id, name)
+        return None
+
+    if not html:  # genuine 404
         cache_put("decor_sources", cache_name, [])
         return []
 

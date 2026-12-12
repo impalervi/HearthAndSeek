@@ -20,8 +20,6 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-import requests
-
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("scan_vendor_requirements")
 
@@ -33,12 +31,10 @@ OUTPUT_FILE = DATA_DIR / "vendor_requirements.json"
 ENRICHED_CATALOG = DATA_DIR / "enriched_catalog.json"
 
 REQUEST_DELAY = 1.0  # seconds between requests
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    ),
-}
+# Identified pipeline UA via plain `requests` (wowhead_http). Browser UAs now
+# get an HTTP 202 AWS-WAF bot-check page from Wowhead.
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401
+import wowhead_http
 
 _last_request_time = 0.0
 
@@ -72,25 +68,22 @@ def cache_put(prefix: str, name: str, data: Any) -> None:
 
 
 def _rate_limited_get(url: str) -> Optional[str]:
+    """
+    Fetch a Wowhead URL with rate limiting (identified UA).
+    Returns text for a genuine 200, None for a 404/410 (cacheable "not
+    found"), or BLOCKED for a 202 bot check / 403 / 429 / 5xx / network
+    error -- callers must log + skip and NOT cache.
+    """
     global _last_request_time
+
     elapsed = time.time() - _last_request_time
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
+
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=20)
+        return wowhead_http.fetch(url, timeout=20, retry_delays=(30,))
+    finally:
         _last_request_time = time.time()
-        if resp.status_code == 429:
-            logger.warning("Rate limited (429). Waiting 30s...")
-            time.sleep(30)
-            resp = requests.get(url, headers=HEADERS, timeout=20)
-            _last_request_time = time.time()
-        if resp.status_code != 200:
-            logger.warning("HTTP %d for %s", resp.status_code, url)
-            return None
-        return resp.text
-    except requests.RequestException as exc:
-        logger.error("Request failed for %s: %s", url, exc)
-        return None
 
 
 # ---------------------------------------------------------------------------
@@ -129,7 +122,10 @@ def fetch_item_tooltip(item_id: int) -> Optional[str]:
 
     url = f"https://nether.wowhead.com/tooltip/item/{item_id}"
     html = _rate_limited_get(url)
-    if html is None:
+    if html == BLOCKED:
+        logger.warning("Wowhead blocked tooltip for item %d — skipping (not cached)", item_id)
+        return ""
+    if html is None:  # genuine 404
         cache_put("item_tooltip", str(item_id), {"html": "", "error": True})
         return ""
 

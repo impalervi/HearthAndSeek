@@ -31,9 +31,14 @@ from pathlib import Path
 from typing import Any, Optional
 
 try:
-    import requests
+    # Identified pipeline UA via plain `requests` (browser UAs now get an
+    # HTTP 202 AWS-WAF bot-check page from Wowhead).
+    import wowhead_http
 except ImportError:
-    requests = None  # type: ignore
+    wowhead_http = None  # type: ignore
+
+# Same value as wowhead_http.BLOCKED: transient fetch result, never cached.
+BLOCKED = "__BLOCKED__"
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("cleanup_quest_chains")
@@ -58,14 +63,6 @@ MIN_SERIES_TO_OVERLAY = 5
 # HTTP + cache helpers (mirrors enrich_quest_chains.py for shared cache)
 # ---------------------------------------------------------------------------
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/json,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-}
 
 REQUEST_DELAY = 0.75
 _last_request_time = 0.0
@@ -99,39 +96,25 @@ def cache_put(prefix: str, name: str, data: Any) -> None:
 
 
 def _rate_limited_get(url: str) -> Optional[str]:
-    """Fetch a URL with rate limiting."""
+    """Fetch a Wowhead URL with rate limiting (identified UA).
+
+    Returns text for a genuine 200, None for a 404/410, or BLOCKED for a 202
+    bot check / 403 / 429 / 5xx / network error (never cached by callers).
+    """
     global _last_request_time
 
-    if requests is None:
-        logger.warning("requests library not available, skipping fetch: %s", url)
-        return None
+    if wowhead_http is None:
+        logger.warning("requests/wowhead_http not available, skipping fetch: %s", url)
+        return BLOCKED
 
     elapsed = time.time() - _last_request_time
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
 
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=30)
+        return wowhead_http.fetch(url, timeout=30, retry_delays=(30,))
+    finally:
         _last_request_time = time.time()
-
-        if resp.status_code == 429:
-            logger.warning("Rate limited (429). Waiting 30 seconds...")
-            time.sleep(30)
-            resp = requests.get(url, headers=HEADERS, timeout=30)
-            _last_request_time = time.time()
-
-        if resp.status_code in (404, 403):
-            logger.warning("HTTP %d: %s", resp.status_code, url)
-            return None
-
-        if resp.status_code != 200:
-            logger.warning("HTTP %d for %s", resp.status_code, url)
-            return None
-
-        return resp.text
-    except Exception as exc:
-        logger.error("Request failed for %s: %s", url, exc)
-        return None
 
 
 # ---------------------------------------------------------------------------
@@ -240,7 +223,10 @@ def fetch_quest_series(quest_id: int) -> Optional[dict]:
 
     url = f"https://www.wowhead.com/quest={quest_id}"
     html = _rate_limited_get(url)
-    if not html:
+    if html == BLOCKED:
+        logger.warning("Wowhead blocked quest %d — skipping (not cached)", quest_id)
+        return None
+    if not html:  # genuine 404
         result = {
             "quest_id": quest_id,
             "name": None,

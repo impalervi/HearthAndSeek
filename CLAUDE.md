@@ -55,6 +55,12 @@ that collaborates with the user directly:
   `HearthAndSeek-DataPipeline/1.0` UA). A bare/generic browser UA gets a
   Cloudflare "Just a moment…" 403; the identified UA is served normally.
   WoWDB decor pages expose vendor `data-map-id` = a real uiMapID + coords.
+- **Wowhead needs the same identified UA** (2026-12): browser UAs and
+  curl_cffi Chrome impersonation get HTTP 202 + a ~2KB AWS-WAF bot-check
+  page. All Wowhead fetches go through `Tools/scraper/wowhead_http.fetch`
+  (plain `requests` + `scrape_wowdb.HEADERS`). 202/403/429/5xx/bot-check =
+  `BLOCKED`: log + skip, **never cache** (only a 404 or a real page lacking
+  the data may be cached as empty); 5 blocks in a row abort the stage.
 
 - Wowhead pages embed source data as JS `Listview`s (`id: 'sold-by'`,
   `'dropped-by'`); WebFetch's markdown conversion drops them — use local

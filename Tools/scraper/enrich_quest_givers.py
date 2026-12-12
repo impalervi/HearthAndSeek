@@ -45,8 +45,6 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-import requests
-
 from wh_zone_resolver import resolve_zone_name
 
 # ---------------------------------------------------------------------------
@@ -63,14 +61,10 @@ OUTPUT_FILE = DATA_DIR / "quest_givers.json"
 # Wowhead returns 403 for bulk scraping at lower delays
 REQUEST_DELAY = 1.5
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/json,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+# Identified pipeline UA via plain `requests` (wowhead_http). Browser UAs now
+# get an HTTP 202 AWS-WAF bot-check page from Wowhead.
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401
+import wowhead_http
 
 logging.basicConfig(
     level=logging.INFO,
@@ -119,11 +113,11 @@ _last_request_time = 0.0
 
 def _rate_limited_get(url: str) -> Optional[str]:
     """
-    Fetch a URL with rate limiting and error handling.
-    Returns raw response text or None.
-
-    Handles both 429 (explicit rate limit) and 403 (Wowhead's soft rate limit
-    that appears during bulk scraping) with backoff + retry.
+    Fetch a Wowhead URL with rate limiting (identified UA); 202/403/429 back
+    off 30s then 60s before giving up.
+    Returns text for a genuine 200, None for a 404/410 (cacheable "not
+    found"), or BLOCKED for a 202 bot check / 403 / 429 / 5xx / network
+    error -- callers must log + skip and NOT cache.
     """
     global _last_request_time
 
@@ -131,40 +125,10 @@ def _rate_limited_get(url: str) -> Optional[str]:
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
 
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=30)
-            _last_request_time = time.time()
-
-            if resp.status_code in (429, 403):
-                backoff = 30 * (attempt + 1)
-                if attempt < max_retries - 1:
-                    logger.warning(
-                        "HTTP %d for %s. Waiting %ds (attempt %d/%d)...",
-                        resp.status_code, url, backoff, attempt + 1, max_retries,
-                    )
-                    time.sleep(backoff)
-                    continue
-                else:
-                    logger.warning("HTTP %d for %s after %d retries.", resp.status_code, url, max_retries)
-                    return None
-
-            if resp.status_code == 404:
-                logger.debug("Quest page not found (404): %s", url)
-                return None
-
-            if resp.status_code != 200:
-                logger.warning("HTTP %d for %s", resp.status_code, url)
-                return None
-
-            return resp.text
-
-        except requests.RequestException as exc:
-            logger.error("Request failed for %s: %s", url, exc)
-            return None
-
-    return None
+    try:
+        return wowhead_http.fetch(url, timeout=30, retry_delays=(30, 60))
+    finally:
+        _last_request_time = time.time()
 
 
 # ---------------------------------------------------------------------------
@@ -365,7 +329,11 @@ def fetch_quest_giver(
     url = f"https://www.wowhead.com/quest={quest_id}"
     html = _rate_limited_get(url)
 
-    if not html:
+    if html == BLOCKED:
+        logger.warning("Wowhead blocked quest %d — skipping (not cached)", quest_id)
+        return None
+
+    if not html:  # genuine 404
         result = {
             "quest_id": quest_id,
             "npcId": None,

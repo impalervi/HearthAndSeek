@@ -32,15 +32,12 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote
 
-import requests
-
-# See enrich_wowhead_extra.py for rationale: curl_cffi impersonates
-# Chrome's TLS fingerprint so Cloudflare accepts our requests.
-try:
-    from curl_cffi import requests as _CURL_CFFI  # type: ignore
-    _SCRAPER = _CURL_CFFI.Session(impersonate="chrome")
-except ImportError:
-    _SCRAPER = None
+# All Wowhead HTTP goes through wowhead_http: identified UA via plain
+# `requests` (browser UAs / curl_cffi impersonation now get a 202 bot check),
+# and 202/403/429/5xx/network errors come back as the BLOCKED sentinel, which
+# callers must never cache. See wowhead_http.py.
+import wowhead_http
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401  (HEADERS re-exported)
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -60,23 +57,6 @@ MERGED_DECOR_FILE = DATA_DIR / "merged_decor.json"
 # Rate limiting: pause between Wowhead requests (in seconds)
 REQUEST_DELAY = 2.0
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
-    "sec-ch-ua": '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
-    "sec-ch-ua-mobile": "?0",
-    "sec-ch-ua-platform": '"Windows"',
-    "sec-fetch-dest": "document",
-    "sec-fetch-mode": "navigate",
-    "sec-fetch-site": "none",
-    "sec-fetch-user": "?1",
-    "upgrade-insecure-requests": "1",
-}
 
 # Generic / placeholder vendor names that should not be looked up on Wowhead
 SKIP_VENDORS = {
@@ -421,8 +401,12 @@ _last_request_time = 0.0
 
 def _rate_limited_get(url: str, expect_json: bool = False) -> Optional[Any]:
     """
-    Fetch a URL with rate limiting and error handling.
-    Returns parsed JSON if expect_json=True, else raw response text.
+    Fetch a Wowhead URL with rate limiting (identified UA, plain requests).
+
+    Returns parsed JSON if expect_json=True, else raw response text, for a
+    genuine 200; None for a 404/410 (safe to cache as "not found"); or the
+    BLOCKED sentinel ("__BLOCKED__") for a 202 bot check / 403 / 429 (after
+    30/60/120s back-off) / 5xx / network error -- callers must NOT cache that.
     """
     global _last_request_time
 
@@ -430,50 +414,11 @@ def _rate_limited_get(url: str, expect_json: bool = False) -> Optional[Any]:
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
 
-    client = _SCRAPER if _SCRAPER is not None else requests
     try:
-        resp = client.get(url, headers=HEADERS, timeout=20)
+        return wowhead_http.fetch(url, expect_json=expect_json, timeout=20,
+                                  retry_delays=(30, 60, 120))
+    finally:
         _last_request_time = time.time()
-
-        # Exponential backoff on rate limit (403/429)
-        if resp.status_code in (429, 403):
-            for attempt, delay in enumerate((30, 60, 120), 1):
-                logger.warning("Rate limited (%d). Retry %d/3 in %ds...",
-                               resp.status_code, attempt, delay)
-                time.sleep(delay)
-                resp = client.get(url, headers=HEADERS, timeout=20)
-                _last_request_time = time.time()
-                if resp.status_code not in (429, 403):
-                    break
-
-        if resp.status_code in (429, 403):
-            # Still blocked after 3 retries — return sentinel so caller can
-            # distinguish "blocked" from "not found" and avoid caching.
-            logger.warning("Still blocked (%d) after 3 retries for %s",
-                           resp.status_code, url)
-            return "__BLOCKED__"
-
-        if resp.status_code != 200:
-            logger.warning("HTTP %d for %s", resp.status_code, url)
-            return None
-
-        if expect_json:
-            return resp.json()
-        return resp.text
-
-    except requests.RequestException as exc:
-        logger.error("Request failed for %s: %s", url, exc)
-        return None
-    except json.JSONDecodeError:
-        logger.warning("Invalid JSON from %s", url)
-        return None
-    except Exception as exc:
-        # curl_cffi raises its own exception hierarchy (TooManyRedirects,
-        # ConnectTimeout, etc.) that isn't a subclass of RequestException.
-        # Treat any other fetch error as a transient failure so the pipeline
-        # can continue instead of crashing mid-run.
-        logger.warning("Fetch error for %s: %s", url, exc)
-        return None
 
 
 # ---------------------------------------------------------------------------
@@ -511,8 +456,8 @@ def _search_wowhead(query: str):
     """
     url = f"https://www.wowhead.com/search?q={quote(query)}"
     html = _rate_limited_get(url, expect_json=False)
-    if html == "__BLOCKED__":
-        return "__BLOCKED__"
+    if html == BLOCKED:
+        return BLOCKED
     if not html:
         return []
     return _extract_json_arrays_from_html(html)
@@ -608,7 +553,7 @@ def lookup_quest_by_name(quest_name: str) -> Optional[int]:
             return cached.get("id")
 
     arrays = _search_wowhead(quest_name)
-    if arrays == "__BLOCKED__":
+    if arrays == BLOCKED:
         logger.warning("Wowhead blocked lookup for quest '%s' — skipping (not cached)", quest_name)
         return None
     if not arrays:
@@ -691,6 +636,9 @@ def lookup_quest_by_item_reward(quest_name: str, item_id: int) -> Optional[int]:
     if cached_results is None:
         # Fetch from Wowhead and cache the raw quest results
         arrays = _search_wowhead(quest_name)
+        if arrays == BLOCKED:
+            logger.warning("Wowhead blocked quest search '%s' — skipping (not cached)", quest_name)
+            return None
         quest_lower = quest_name.lower().strip()
         all_matching_quests = []
         for arr in arrays:
@@ -761,6 +709,9 @@ def lookup_npc_id(vendor_name: str) -> Optional[dict]:
             return None
 
     arrays = _search_wowhead(vendor_name)
+    if arrays == BLOCKED:
+        logger.warning("Wowhead blocked NPC search '%s' — skipping (not cached)", vendor_name)
+        return None
     if not arrays:
         cache_put("npc_search", vendor_name, {"npc_id": None})
         return None
@@ -820,6 +771,9 @@ def lookup_npc_id_all(vendor_name: str) -> list[dict]:
         return cached
 
     arrays = _search_wowhead(vendor_name)
+    if arrays == BLOCKED:
+        logger.warning("Wowhead blocked NPC search '%s' — skipping (not cached)", vendor_name)
+        return []
     if not arrays:
         cache_put("npc_search_all", vendor_name, [])
         return []
@@ -922,6 +876,8 @@ def fetch_npc_coords(npc_id: int) -> Optional[dict]:
     url = f"https://nether.wowhead.com/tooltip/npc/{npc_id}"
     data = _rate_limited_get(url, expect_json=True)
 
+    if data == BLOCKED:
+        return None  # transient — not cached, a later run retries
     if not data or not isinstance(data, dict):
         cache_put("npc_tooltip", str(npc_id), {"coords": None, "whZoneID": None})
         return None
@@ -974,6 +930,8 @@ def fetch_npc_coords_from_page(npc_id: int) -> Optional[dict]:
     url = f"https://www.wowhead.com/npc={npc_id}"
     html = _rate_limited_get(url, expect_json=False)
 
+    if html == BLOCKED:
+        return None  # transient — not cached, a later run retries
     if not html:
         cache_put("npc_page_coords", str(npc_id), {"coords": None, "whZoneID": None})
         return None
@@ -1128,8 +1086,8 @@ def fetch_npc_zone_coords(npc_id: int) -> dict:
         return out
 
     html = _rate_limited_get(f"https://www.wowhead.com/npc={npc_id}", expect_json=False)
-    if not html:
-        return {}
+    if not html or html == BLOCKED:
+        return {}  # not found / transient — not cached
     result = parse_mapper_zone_coords(html)
     cache_put("npc_zone_coords", str(npc_id), {str(k): v for k, v in result.items()})
     return result
@@ -1188,10 +1146,10 @@ def fetch_item_quest_rewards(item_id: int) -> list[dict]:
     url = f"https://www.wowhead.com/item={item_id}"
     html = _rate_limited_get(url, expect_json=False)
 
-    if html == "__BLOCKED__":
+    if html == BLOCKED:
         logger.warning("Wowhead blocked item %d quest rewards — skipping (not cached)", item_id)
         return []
-    if not html:
+    if not html:  # genuine 404 only (BLOCKED handled above)
         cache_put("item_questreward", cache_key, [])
         return []
 
@@ -1220,10 +1178,10 @@ def fetch_item_sold_by(item_id: int) -> list[dict]:
     url = f"https://www.wowhead.com/item={item_id}/sold-by"
     html = _rate_limited_get(url, expect_json=False)
 
-    if html == "__BLOCKED__":
+    if html == BLOCKED:
         logger.warning("Wowhead blocked item %d sold-by — skipping (not cached)", item_id)
         return []
-    if not html:
+    if not html:  # genuine 404 only (BLOCKED handled above)
         cache_put("item_soldby", cache_key, [])
         return []
 
@@ -1372,11 +1330,22 @@ def lookup_npc_full(
             elif cached.get("npc_id") is None:
                 return None
 
+    # Any nested fetch (search / tooltip / page) that came back BLOCKED makes
+    # this result incomplete — return it for this run but don't cache it.
+    block_mark = wowhead_http.block_marker()
+
+    def _put_npc_full(data: dict) -> None:
+        if wowhead_http.blocked_since(block_mark):
+            logger.warning("  -> Wowhead blocked part of NPC lookup '%s' — result not cached",
+                           vendor_name)
+            return
+        cache_put("npc_full", vendor_name, data)
+
     # Step 1: Find NPC ID(s) — use zone-aware disambiguation when possible
     if hint_zones:
         all_candidates = lookup_npc_id_all(vendor_name)
         if not all_candidates:
-            cache_put("npc_full", vendor_name, {"npc_id": None})
+            _put_npc_full({"npc_id": None})
             return None
         if len(all_candidates) > 1:
             logger.info("  -> %d NPC matches for '%s', disambiguating by zone...",
@@ -1388,7 +1357,7 @@ def lookup_npc_full(
     else:
         npc_info = lookup_npc_id(vendor_name)
         if not npc_info or not npc_info.get("npc_id"):
-            cache_put("npc_full", vendor_name, {"npc_id": None})
+            _put_npc_full({"npc_id": None})
             return None
 
     npc_id = npc_info["npc_id"]
@@ -1413,7 +1382,7 @@ def lookup_npc_full(
         "react": react,
         "faction": faction,
     }
-    cache_put("npc_full", vendor_name, result)
+    _put_npc_full(result)
     return result
 
 
@@ -1431,6 +1400,9 @@ def lookup_item_id(item_name: str) -> Optional[int]:
         return cached.get("id")
 
     arrays = _search_wowhead(item_name)
+    if arrays == BLOCKED:
+        logger.warning("Wowhead blocked item search '%s' — skipping (not cached)", item_name)
+        return None
     if not arrays:
         cache_put("item", item_name, {"id": None})
         return None
