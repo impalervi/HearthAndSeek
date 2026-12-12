@@ -177,11 +177,12 @@ AESTHETIC_THEMES = {
     "Feast Hall",           # Pub, kitchen, feast hall, market stalls
     "War Room",             # War room, weapon racks, trophy hall
     "Sacred Temple",        # Chapel, shrine, temple, holy sanctum
+    "Holiday",              # Winter Veil, Hallow's End, Brewfest, ... festival decor
 }
 
 # Shipped theme IDs. Never renumber or reuse an ID: users' saved filters and
 # alert rules store them, and Core/Constants.lua keys NS.ThemeColors by them.
-# Append new themes with the next ID (Vulpera first appeared in 12.1.7).
+# Append new themes with the next ID (Vulpera and Holiday were added in 12.1.7).
 STABLE_THEME_IDS: dict[str, int] = {
     "Blood Elf": 1, "Dracthyr": 2, "Draenei": 3, "Dwarven": 4, "Elven": 5,
     "Gilnean": 6, "Gnomish": 7, "Goblin": 8, "Haranir": 9, "Human": 10,
@@ -193,6 +194,7 @@ STABLE_THEME_IDS: dict[str, int] = {
     "Seafarer's Haven": 29, "Tinker's Workshop": 30, "Void Rift": 31,
     "War Room": 32, "Wild Garden": 33,
     "Vulpera": 34,
+    "Holiday": 35,
 }
 
 for t in CULTURE_THEMES:

@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "generatedAt": "2026-12-12T18:26:13.896765+00:00",
+  "generatedAt": "2026-12-12T20:20:11.069647+00:00",
   "gameVersion": {
     "interface": "120107",
     "expansion": "Midnight"
@@ -24,13 +24,13 @@
       "Classic": 97,
       "Dragonflight": 56,
       "Legion": 210,
-      "Midnight": 397,
+      "Midnight": 401,
       "Mists of Pandaria": 39,
       "Neighborhoods": 662,
       "Shadowlands": 86,
       "The Burning Crusade": 6,
       "The War Within": 86,
-      "Unknown": 668,
+      "Unknown": 664,
       "Warlords of Draenor": 80,
       "Wrath of the Lich King": 7
     }
@@ -2461,6 +2461,7 @@
       "vendorName": "Telemancer Astrandis",
       "npcID": 186297,
       "hasCoords": true,
+      "expansion": "Midnight",
       "faction": "neutral"
     },
     "1433": {
@@ -13281,6 +13282,7 @@
       "vendorName": "Telemancer Astrandis",
       "npcID": 186297,
       "hasCoords": true,
+      "expansion": "Midnight",
       "faction": "neutral"
     },
     "15755": {
@@ -16044,7 +16046,8 @@
     },
     "25474": {
       "sourceType": "Drop",
-      "zone": "Temple of Ula'tek"
+      "zone": "Temple of Ula'tek",
+      "expansion": "Midnight"
     },
     "25546": {
       "sourceType": "Other",
@@ -17076,6 +17079,7 @@
       "vendorName": "Telemancer Astrandis",
       "npcID": 186297,
       "hasCoords": true,
+      "expansion": "Midnight",
       "faction": "neutral"
     },
     "27606": {

@@ -425,6 +425,8 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "Bastion": "Shadowlands",
     "Maldraxxus": "Shadowlands",
     "Oribos": "Shadowlands",
+    "Temple of Ula'tek": "Midnight",
+    "The Labyrinth of Kindo'Jan": "Midnight",
 }
 
 # ---------------------------------------------------------------------------
@@ -615,7 +617,6 @@ ZONE_TO_MAPID: dict[str, int] = {
     "Shattrath City": 111,
     "Timeless Isle": 554,
     "Vindicaar, Argus": 831,  # The Vindicaar (same map as Toraan the Revered)
-    "The Postmaster's Office, Dalaran": 627,  # inside Legion Dalaran
     "Bastion": 1533,
     "Maldraxxus": 1536,
     "Ardenweald": 1565,
@@ -761,6 +762,11 @@ VENDOR_COORDS: dict[str, dict] = {
     # dump says "Boralus Harbor"/"Tiragarde Sound", rezoned to "Boralus".
     "Churbro":                 {"npcID": 239840, "x": 70.8, "y": 16.4, "mapID": 1161, "zone": "Boralus"},
     "Victor Esquivias":        {"npcID": 143244, "x": 71.4, "y": 15.4, "mapID": 1161, "zone": "Boralus"},
+    # 12.1.7 scan, positions confirmed by the user in-game (2026-12-12)
+    "Kiatke":                  {"npcID": 101759, "x": 52.0, "y": 41.6, "mapID": 85,   "zone": "Orgrimmar"},
+    "Sellemental":             {"npcID": 275126, "x": 38.8, "y": 41.6, "mapID": 627,  "zone": "Dalaran"},
+    # Upper deck next to Vindicator Jaelaana (same map and spot as her pin)
+    "Adjutant Vortus":         {"npcID": 127518, "x": 42.8, "y": 66.4, "mapID": 831,  "zone": "Vindicaar, Argus"},
     "Delphine":                {"npcID": 252316, "x": 53.5, "y": 31.4, "mapID": 895,  "zone": "Tiragarde Sound"},
     "Provisioner Lija":        {"npcID": 135459, "x": 39.2, "y": 79.6, "mapID": 863,  "zone": "Nazmir"},
     "Provisioner Mukra":       {"npcID": 148924, "x": 51.3, "y": 95.2, "mapID": 1165, "zone": "Dazar'alor"},
@@ -1879,6 +1885,8 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     "Bastion": "The Shadowlands",
     "Maldraxxus": "The Shadowlands",
     "Oribos": "The Shadowlands",
+    "Temple of Ula'tek": "Quel'Thalas",
+    "The Labyrinth of Kindo'Jan": "Quel'Thalas",
 }
 
 CONTINENT_ORDER = [

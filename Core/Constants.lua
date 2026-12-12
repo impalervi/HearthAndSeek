@@ -222,7 +222,8 @@ NS.ProfessionIcons = {
 -- theme tags use it for both Aesthetic and Culture chips.
 --   IDs  1-18 = Culture themes   (NS.CatalogData.ThemeGroupThemes[1])
 --   IDs 19-33 = Aesthetic themes (NS.CatalogData.ThemeGroupThemes[2])
---   IDs 34+   = themes added later (e.g. 34 Vulpera, Culture); IDs never shift
+--   IDs 34+   = themes added later (34 Vulpera, Culture; 35 Holiday, Aesthetic);
+--               IDs never shift
 -- Names live in NS.CatalogData.ThemeNames (generated). Keep the two in sync.
 -------------------------------------------------------------------------------
 NS.ThemeColors = {
@@ -263,6 +264,7 @@ NS.ThemeColors = {
     [33] = { 0.35, 0.72, 0.35 },  -- Wild Garden — forest green
     -- Culture themes added later get the next ID (IDs never shift)
     [34] = { 0.92, 0.62, 0.28 },  -- Vulpera — desert amber
+    [35] = { 0.90, 0.25, 0.35 },  -- Holiday — festive red (Aesthetic)
 }
 
 -- Fallback for any theme without an explicit color.

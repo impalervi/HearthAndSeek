@@ -6755,11 +6755,12 @@
       "decorID": 4157,
       "name": "Traditional Brewfest Stein",
       "aesthetics": [
-        "Feast Hall"
+        "Feast Hall",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "12.1 visual classification"
+      "notes": "12.1 visual classification; Holiday: Brewfest"
     },
     {
       "decorID": 4159,
@@ -17767,33 +17768,36 @@
       "decorID": 17297,
       "name": "Pristine Winter Veil Pine Tree",
       "aesthetics": [
-        "Wild Garden"
+        "Wild Garden",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Winter Veil"
     },
     {
       "decorID": 17298,
       "name": "Sparsely Decorated Winter Veil Pine Tree",
       "aesthetics": [
         "Wild Garden",
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Winter Veil"
     },
     {
       "decorID": 17299,
       "name": "Star-Touched Winter Veil Pine Tree",
       "aesthetics": [
         "Wild Garden",
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Winter Veil"
     },
     {
       "decorID": 17358,
@@ -19710,44 +19714,58 @@
       "notes": "Lightforged control console"
     },
     {
+      "decorID": 25666,
+      "name": "Traditional Brewfest Banner",
+      "aesthetics": [
+        "Holiday"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Holiday: Brewfest"
+    },
+    {
       "decorID": 25672,
       "name": "Brewfest Fence",
       "aesthetics": [
-        "Feast Hall"
+        "Feast Hall",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "12.1 visual classification"
+      "notes": "12.1 visual classification; Holiday: Brewfest"
     },
     {
       "decorID": 25673,
       "name": "Brewfest Fencepost",
       "aesthetics": [
-        "Feast Hall"
+        "Feast Hall",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "12.1 visual classification"
+      "notes": "12.1 visual classification; Holiday: Brewfest"
     },
     {
       "decorID": 25674,
       "name": "Hanging Brewfest Wreath",
       "aesthetics": [
-        "Feast Hall"
+        "Feast Hall",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "12.1 visual classification"
+      "notes": "12.1 visual classification; Holiday: Brewfest"
     },
     {
       "decorID": 25675,
       "name": "Brewfest Crate",
       "aesthetics": [
-        "Feast Hall"
+        "Feast Hall",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "12.1 visual classification"
+      "notes": "12.1 visual classification; Holiday: Brewfest"
     },
     {
       "decorID": 25812,
@@ -19783,164 +19801,180 @@
       "decorID": 26009,
       "name": "Simple Hallow's End Candle",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26010,
       "name": "Candlelit Smiling Jack-o'-Lantern",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26011,
       "name": "Candlelit Shrieking Jack-o'-Lantern",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26012,
       "name": "Candlelit Ogre Jack-o'-Lantern",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26013,
       "name": "Scarecrow Pepe",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Cute scarecrow-hat bird"
+      "notes": "Cute scarecrow-hat bird; Holiday: Hallow's End"
     },
     {
       "decorID": 26015,
       "name": "Apple Bobbing Bucket",
       "aesthetics": [
         "Feast Hall",
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Wooden tub with apples, Hallow's End"
+      "notes": "Wooden tub with apples, Hallow's End; Holiday: Hallow's End"
     },
     {
       "decorID": 26016,
       "name": "Filled Candy Bucket",
       "aesthetics": [
         "Haunted Manor",
-        "Feast Hall"
+        "Feast Hall",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26017,
       "name": "Spidery Witch Hat",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26018,
       "name": "Eternally Powered Glowskull",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26019,
       "name": "Spooky Scarecrow",
       "aesthetics": [
         "Haunted Manor",
-        "Wild Garden"
+        "Wild Garden",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26020,
       "name": "Buckled Witch Hat",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26050,
       "name": "Enchanted Hallow's End Candle",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26051,
       "name": "Unlit Smiling Jack-o'-Lantern",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26052,
       "name": "Unlit Shrieking Jack-o'-Lantern",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26053,
       "name": "Unlit Ogre Jack-o'-Lantern",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26054,
       "name": "Horrific Head of the Horseman",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Green-flame skull; Hallow's End, not fel"
+      "notes": "Green-flame skull; Hallow's End, not fel; Holiday: Hallow's End"
     },
     {
       "decorID": 26197,
@@ -20436,107 +20470,117 @@
       "name": "Looming Heartsbane Effigy",
       "aesthetics": [
         "Haunted Manor",
-        "Primal Camp"
+        "Primal Camp",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": "Drustvar witch effigy of thorns and antlers"
+      "notes": "Drustvar witch effigy of thorns and antlers; Holiday: Hallow's End"
     },
     {
       "decorID": 26881,
       "name": "Elaborate Heartsbane Ritual Markings",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26882,
       "name": "Heartsbane Ritual Markings",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26883,
       "name": "Heartsbane Stone Circle",
       "aesthetics": [
         "Haunted Manor",
-        "Primal Camp"
+        "Primal Camp",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Ring of small stones for witch ritual"
+      "notes": "Ring of small stones for witch ritual; Holiday: Hallow's End"
     },
     {
       "decorID": 26884,
       "name": "Heartsbane Banner",
       "aesthetics": [
         "Haunted Manor",
-        "Primal Camp"
+        "Primal Camp",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26885,
       "name": "Ominous Heartsbane Shrine",
       "aesthetics": [
         "Haunted Manor",
-        "Primal Camp"
+        "Primal Camp",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26886,
       "name": "Ominous Heartsbane Banner",
       "aesthetics": [
         "Haunted Manor",
-        "Primal Camp"
+        "Primal Camp",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26887,
       "name": "Elaborate Heartsbane Doom Catcher",
       "aesthetics": [
         "Haunted Manor",
-        "Primal Camp"
+        "Primal Camp",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26888,
       "name": "Heartsbane Doom Catcher",
       "aesthetics": [
         "Haunted Manor",
-        "Primal Camp"
+        "Primal Camp",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26889,
       "name": "Heartsbane Candle",
       "aesthetics": [
-        "Haunted Manor"
+        "Haunted Manor",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Hallow's End"
     },
     {
       "decorID": 26890,
@@ -23353,21 +23397,23 @@
       "decorID": 31353,
       "name": "Gift Bow",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Winter Veil gift decor; cozy holiday"
+      "notes": "Winter Veil gift decor; cozy holiday; Holiday: Winter Veil"
     },
     {
       "decorID": 31434,
       "name": "Strand of Winter Veil Lights",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Holiday string lights; cozy festive"
+      "notes": "Holiday string lights; cozy festive; Holiday: Winter Veil"
     },
     {
       "decorID": 31435,
@@ -23443,183 +23489,202 @@
       "decorID": 31570,
       "name": "Long Strand of Winter Veil Lights",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Holiday string lights; cozy festive"
+      "notes": "Holiday string lights; cozy festive; Holiday: Winter Veil"
     },
     {
       "decorID": 31574,
       "name": "The Ornament of Midnight",
       "aesthetics": [
-        "Arcane Sanctum"
+        "Arcane Sanctum",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Purple-blue orb ornament with gold"
+      "notes": "Purple-blue orb ornament with gold; Holiday: Winter Veil"
     },
     {
       "decorID": 31580,
       "name": "Winter Veil Mistletoe",
       "aesthetics": [
         "Cottage Hearth",
-        "Wild Garden"
+        "Wild Garden",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Holiday greenery"
+      "notes": "Holiday greenery; Holiday: Winter Veil"
     },
     {
       "decorID": 31581,
       "name": "Large White Winter Veil Gift",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Winter Veil gift; cozy holiday"
+      "notes": "Winter Veil gift; cozy holiday; Holiday: Winter Veil"
     },
     {
       "decorID": 31582,
       "name": "Stitched Winter Veil Stocking",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Winter Veil"
     },
     {
       "decorID": 31583,
       "name": "Small Candy Cane",
       "aesthetics": [
-        "Feast Hall"
+        "Feast Hall",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Candy"
+      "notes": "Candy; Holiday: Winter Veil"
     },
     {
       "decorID": 31584,
       "name": "Festive Red Candle",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Winter Veil"
     },
     {
       "decorID": 31617,
       "name": "Greatfeather Pepe",
-      "aesthetics": [],
+      "aesthetics": [
+        "Holiday"
+      ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Plush bird with Santa hat; no clear aesthetic"
+      "notes": "Plush bird with Santa hat; no clear aesthetic; Holiday: Winter Veil"
     },
     {
       "decorID": 31618,
       "name": "Small Green Winter Veil Gift",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Winter Veil gift; cozy holiday"
+      "notes": "Winter Veil gift; cozy holiday; Holiday: Winter Veil"
     },
     {
       "decorID": 31619,
       "name": "Large Red Winter Veil Gift",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Winter Veil gift; cozy holiday"
+      "notes": "Winter Veil gift; cozy holiday; Holiday: Winter Veil"
     },
     {
       "decorID": 31620,
       "name": "Gilded Red Wrapped Gift",
       "aesthetics": [
         "Cottage Hearth",
-        "Royal Court"
+        "Royal Court",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Gift with gold ribbon"
+      "notes": "Gift with gold ribbon; Holiday: Winter Veil"
     },
     {
       "decorID": 31621,
       "name": "Small Red Winter Veil Gift",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Winter Veil gift; cozy holiday"
+      "notes": "Winter Veil gift; cozy holiday; Holiday: Winter Veil"
     },
     {
       "decorID": 31622,
       "name": "Small Green Wrapped Gift",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Winter Veil gift; cozy holiday"
+      "notes": "Winter Veil gift; cozy holiday; Holiday: Winter Veil"
     },
     {
       "decorID": 31623,
       "name": "Candy Cane Rope Pole",
       "aesthetics": [
-        "Royal Court"
+        "Royal Court",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Gilded stanchion post"
+      "notes": "Gilded stanchion post; Holiday: Winter Veil"
     },
     {
       "decorID": 31624,
       "name": "Striped Winter Veil Stocking",
       "aesthetics": [
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "high",
       "unclear": false,
-      "notes": ""
+      "notes": "Holiday: Winter Veil"
     },
     {
       "decorID": 31625,
       "name": "Ornate Winter Sled",
       "aesthetics": [
         "Royal Court",
-        "Cottage Hearth"
+        "Cottage Hearth",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Wooden sled with red plush seat and gold fittings"
+      "notes": "Wooden sled with red plush seat and gold fittings; Holiday: Winter Veil"
     },
     {
       "decorID": 31626,
       "name": "Winter Veil Wreath",
       "aesthetics": [
         "Cottage Hearth",
-        "Wild Garden"
+        "Wild Garden",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Evergreen holiday wreath"
+      "notes": "Evergreen holiday wreath; Holiday: Winter Veil"
     },
     {
       "decorID": 31627,
       "name": "Candy Cane Rope Line",
       "aesthetics": [
-        "Royal Court"
+        "Royal Court",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Gilded stanchion with velvet rope"
+      "notes": "Gilded stanchion with velvet rope; Holiday: Winter Veil"
     },
     {
       "decorID": 31685,
@@ -24017,31 +24082,34 @@
       "decorID": 31824,
       "name": "Gilded Black Wrapped Gift",
       "aesthetics": [
-        "Royal Court"
+        "Royal Court",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Black gift with gold filigree"
+      "notes": "Black gift with gold filigree; Holiday: Winter Veil"
     },
     {
       "decorID": 31825,
       "name": "Gilded Black Gift Box",
       "aesthetics": [
-        "Royal Court"
+        "Royal Court",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Black gift box with gold filigree"
+      "notes": "Black gift box with gold filigree; Holiday: Winter Veil"
     },
     {
       "decorID": 31826,
       "name": "Purple Gift Bow",
       "aesthetics": [
-        "Royal Court"
+        "Royal Court",
+        "Holiday"
       ],
       "confidence": "medium",
       "unclear": false,
-      "notes": "Purple bow with gold edging"
+      "notes": "Purple bow with gold edging; Holiday: Winter Veil"
     },
     {
       "decorID": 31936,
@@ -24221,6 +24289,6 @@
     }
   ],
   "metadata": {
-    "total_items": 2330
+    "total_items": 2331
   }
 }

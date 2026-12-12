@@ -22,6 +22,7 @@ Theme IDs reference:
                26=Royal Court, 27=Sacred Temple, 28=Scholar's Archive,
                29=Seafarer's Haven, 30=Tinker's Workshop, 31=Void Rift,
                32=War Room, 33=Wild Garden
+    Added later: 34=Vulpera (Culture), 35=Holiday (Aesthetic)
 """
 
 import json
@@ -44,6 +45,7 @@ THEME_NAMES = {
     26: "Royal Court", 27: "Sacred Temple", 28: "Scholar's Archive",
     29: "Seafarer's Haven", 30: "Tinker's Workshop", 31: "Void Rift",
     32: "War Room", 33: "Wild Garden",
+    34: "Vulpera", 35: "Holiday",
 }
 
 
