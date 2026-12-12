@@ -222,7 +222,7 @@ Branch `feature/map-pins-phase2` (off release/v2.2.1 after the vendor-data merge
 - **Settings (defaults only; UI in Phase 3):** showMapVendorPins = true,
   mapVendorPinsMissingOnly = false.
 
-## As built (2026-11-08, ships in v2.2.1)
+## As built (2026-11-08, ships in v2.3.0)
 - **Core (pure, lupa-tested):** `Core/MapVendorIndex.lua` —
   `VendorsForItem` (one vendor-list rule shared by the map and the detail
   panel: normalized faction filter, Drop/Treasure primaries excluded,
