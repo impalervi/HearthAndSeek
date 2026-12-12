@@ -247,10 +247,11 @@ Branch `feature/map-pins-phase2` (off release/v2.2.1 after the vendor-data merge
   Ctrl+Right Click sets a waypoint there. The card shows that hint only when
   TomTom is loaded.
 - **Toggles:** world map filter menu ("Hearth & Seek": Decor Vendors / Show
-  already collected items when inspecting vendors -- unticked hides
+  already collected items -- unticked hides
   completed vendors and trims the card to missing items; stored inverted as
   mapVendorPinsMissingOnly), mirrored in Settings -> World Map.
-- **Stacking:** each pin gets its own frame level from a fixed order
+- **Stacking:** each pin gets its own index in the vignette frame-level
+  range (UseFrameLevelType + ApplyFrameLevel) from a fixed order
   (missing-items vendors on top, then south over north, then west to east),
   so overlapping pins keep the same order across redraws and toggles.
 - **Detail panel:** vendor dropdown above Navigate for 2+ vendors (from

@@ -284,7 +284,7 @@ local function ShowCard(pin)
     end
     local decorIDs = pin.decorIDs or {}
     local items = NS.CatalogData and NS.CatalogData.Items or {}
-    -- With "Show already collected items when inspecting vendors" OFF
+    -- With "Show already collected items" OFF
     -- (mapVendorPinsMissingOnly) the grid shows just the missing items; the counts line below always reflects the
     -- vendor's FULL list regardless (CardItems' total/missing are computed
     -- before that filter, only `list`/`hidden` are affected by it).
@@ -494,10 +494,14 @@ function Provider:RefreshAllData()
 
     for rank, v in ipairs(visible) do
         local pin = map:AcquirePin(PIN_TEMPLATE, v.data)
-        -- The base level is recorded once: pooled pins are reused.
-        if pin and pin.GetFrameLevel then
-            pin.baseFrameLevel = pin.baseFrameLevel or pin:GetFrameLevel()
-            pin:SetFrameLevel(pin.baseFrameLevel + rank)
+        -- Register the rank as this pin's index within the vignette frame-
+        -- level range (the canvas's own per-pin ordering mechanism), so the
+        -- order survives the canvas re-applying pin frame levels later. A
+        -- plain SetFrameLevel was overwritten by that re-apply, putting all
+        -- pins back on one level in arbitrary order.
+        if pin and pin.UseFrameLevelType and pin.ApplyFrameLevel then
+            pin:UseFrameLevelType("PIN_FRAME_LEVEL_VIGNETTE", rank)
+            pin:ApplyFrameLevel()
         end
     end
 end
@@ -561,7 +565,7 @@ if Menu and Menu.ModifyMenu then
         -- hide fully-collected vendors' pins and trim the hover card's grid
         -- to the missing items (setting mapVendorPinsMissingOnly = true).
         local missing = rootDescription:CreateCheckbox(
-            "Show already collected items when inspecting vendors",
+            "Show already collected items",
             function() return not MapVendorPins.IsMissingOnly() end,
             function() MapVendorPins.SetMissingOnly(not MapVendorPins.IsMissingOnly()) end)
         -- Meaningless while pins are off. Function form: re-evaluated when a

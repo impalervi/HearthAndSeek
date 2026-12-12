@@ -3419,7 +3419,7 @@ function NS.UI.InitCatalog()
     mapMissingLabel:SetPoint("RIGHT", settingsPanel, "RIGHT", -12, 0)
     mapMissingLabel:SetJustifyH("LEFT")
     mapMissingLabel:SetWordWrap(true)
-    mapMissingLabel:SetText("Show already collected items when inspecting vendors")
+    mapMissingLabel:SetText("Show already collected items")
     mapMissingLabel:SetTextColor(0.9, 0.9, 0.9, 1)
 
     local function SyncMapPinSettings()
