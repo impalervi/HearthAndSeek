@@ -1396,6 +1396,10 @@ FP_ONLY_VENDORS: dict[str, dict] = {
     "Balen Starfinder":    {"npcID": 255216, "zone": "Founder's Point"},
     "Argan Hammerfist":    {"npcID": 255218, "zone": "Founder's Point"},
     "Klasa":               {"npcID": 256750, "zone": "Founder's Point"},
+    # Holiday vendors (12.1.7 scan); Horde counterparts in RS_ONLY_VENDORS
+    "Burlee Jinglepocket": {"npcID": 277593, "zone": "Founder's Point"},  # Winter Veil
+    "Kay Stouthammer":     {"npcID": 271603, "zone": "Founder's Point"},  # Brewfest
+    "Holly Twinklebright": {"npcID": 271604, "zone": "Founder's Point"},
 }
 RS_ONLY_VENDORS: dict[str, dict] = {
     "Gronthul":            {"npcID": 255278, "zone": "Razorwind Shores"},
@@ -1404,6 +1408,10 @@ RS_ONLY_VENDORS: dict[str, dict] = {
     "Jehzar Starfall":     {"npcID": 255298, "zone": "Razorwind Shores"},
     "Lefton Farrer":       {"npcID": 255299, "zone": "Razorwind Shores"},
     "Lonomia":             {"npcID": 240465, "zone": "Razorwind Shores"},
+    # Holiday vendors (12.1.7 scan); Alliance counterparts in FP_ONLY_VENDORS
+    "Roz Copperpinch":     {"npcID": 277592, "zone": "Razorwind Shores"},  # Winter Veil
+    "Fizz Alechux":        {"npcID": 271372, "zone": "Razorwind Shores"},  # Brewfest
+    "Jolli Maxiboom":      {"npcID": 271366, "zone": "Razorwind Shores"},
 }
 # Covenant-locked vendors (Shadowlands) — maps vendor name to covenant ID.
 # 1=Kyrian, 2=Venthyr, 3=Night Fae, 4=Necrolord
