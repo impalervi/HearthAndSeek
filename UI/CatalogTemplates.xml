@@ -25,7 +25,7 @@
         after this file loads). Only OnLoad is wired here: the map canvas
         wires mouse scripts itself on each new pin (to the mixin's
         OnMouseEnter / OnMouseLeave / OnMouseUp) and ASSERTS that the
-        template defines no OnEnter/OnLeave -- declaring them made every new
+        template defines no OnEnter/OnLeave; declaring them made every new
         pin's AcquirePin fail, aborting the pin loop (pins missing until
         enough redraws had created all the frames).
     -->
