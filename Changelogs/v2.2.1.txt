@@ -2,8 +2,8 @@ v2.2.1
 
 New Features
 - Decor vendors on the world map — every housing decor vendor gets a pin on the zone, city and dungeon maps, so you can window-shop while you fly. Vendors inside a city also show on the surrounding zone's map, and pins turn grey once you own everything that vendor sells.
-- Hover a vendor pin to see everything they sell as item icons, missing items first, with collected ones checked off. Hover an item for its tooltip, price and 3D preview; click it (or the pin) to open that vendor's items in Hearth & Seek without closing the map. With TomTom installed, Ctrl+Right-Click a pin to set a waypoint.
-- Map filter — the world map's filter menu (top-right) has a new Hearth & Seek section: turn the decor vendor pins on or off, or show only vendors you still need something from. The same options are in Settings -> World Map.
+- Hover a vendor pin to see what they sell as item icons (up to 35, missing items first), with collected ones checked off. Hover an item for its tooltip, price and 3D preview; click it (or the pin) to open that vendor's items in Hearth & Seek without closing the map. With TomTom installed, Ctrl+Right-Click a pin to set a waypoint.
+- Map filter — the world map's filter menu (top-right) has a new Hearth & Seek section: turn the decor vendor pins on or off, and choose whether to show items you already own (turn it off to see only vendors - and items - you still need). The same options are in Settings -> World Map.
 - Choose your vendor — items sold by more than one vendor get a vendor dropdown above the Navigate button. It picks a vendor in your current zone when there is one, and Navigate takes you to whichever vendor you choose.
 
 Improvements

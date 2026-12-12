@@ -5,7 +5,7 @@
 --   • Hovering a decor entry appends a branded tooltip hint line.
 --   • CTRL+Left-Click on a decor entry opens that item in Hearth & Seek.
 --
--- Wiring mirrors the proven Housing Decor Guide approach:
+-- Wiring:
 --   • Tooltip: Blizzard's extension event "HousingCatalogEntry.TooltipCreated"
 --     (fired by HousingCatalogEntryMixin:OnEnter right before GameTooltip:Show)
 --     — additive AddLine on the live GameTooltip; no hooks, no taint.

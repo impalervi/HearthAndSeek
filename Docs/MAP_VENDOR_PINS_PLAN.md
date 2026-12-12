@@ -235,7 +235,7 @@ Branch `feature/map-pins-phase2` (off release/v2.2.1 after the vendor-data merge
   per faction (rebuilt on a faction change). Redraws on the catalog's
   ownership-changed signal.
 - **Hover card** (own frame, not GameTooltip): vendor, faction, "N decor
-  items · M missing", up to 10 rows x 7 item slots (missing first; only
+  items · M missing", up to 5 rows x 7 item slots (35; "Showing N of M - click the pin to see all" beyond that) (missing first; only
   missing when the missing-only filter is on), "+N more". Item hover =
   GameTooltip item tooltip + 3D preview + price; item click = catalog on that
   item. Card/pin click = catalog filtered to the vendor's items.
@@ -246,8 +246,13 @@ Branch `feature/map-pins-phase2` (off release/v2.2.1 after the vendor-data merge
 - **Waypoints:** right clicks pass through pins to the map; TomTom's
   Ctrl+Right Click sets a waypoint there. The card shows that hint only when
   TomTom is loaded.
-- **Toggles:** world map filter menu ("Hearth & Seek": Decor Vendors / Only
-  Vendors With Missing Items), mirrored in Settings -> World Map.
+- **Toggles:** world map filter menu ("Hearth & Seek": Decor Vendors / Show
+  already collected items when inspecting vendors -- unticked hides
+  completed vendors and trims the card to missing items; stored inverted as
+  mapVendorPinsMissingOnly), mirrored in Settings -> World Map.
+- **Stacking:** each pin gets its own frame level from a fixed order
+  (missing-items vendors on top, then south over north, then west to east),
+  so overlapping pins keep the same order across redraws and toggles.
 - **Detail panel:** vendor dropdown above Navigate for 2+ vendors (from
   `VendorsForItem`), default = vendor on the player's map / its parent /
   child; Navigate follows the selection via the vendor's own map.

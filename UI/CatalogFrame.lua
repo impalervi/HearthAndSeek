@@ -3407,12 +3407,19 @@ function NS.UI.InitCatalog()
     local mapMissingCheck = CreateFrame("CheckButton", nil, settingsPanel, "UICheckButtonTemplate")
     mapMissingCheck:SetSize(22, 22)
     mapMissingCheck:SetPoint("TOPLEFT", mapPinsCheck, "BOTTOMLEFT", 0, 2)
+    -- Ticked = show everything (default); unticked = missing-only: hides
+    -- fully-collected vendors' pins and trims the hover card to missing items.
     mapMissingCheck:SetScript("OnClick", function(self)
-        if NS.MapVendorPins then NS.MapVendorPins.SetMissingOnly(self:GetChecked()) end
+        if NS.MapVendorPins then NS.MapVendorPins.SetMissingOnly(not self:GetChecked()) end
     end)
     local mapMissingLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
-    mapMissingLabel:SetPoint("LEFT", mapMissingCheck, "RIGHT", 2, 0)
-    mapMissingLabel:SetText("Only vendors with missing items")
+    -- Long label: wraps to two lines within the panel (see the separator
+    -- below, which anchors under the label rather than the checkbox).
+    mapMissingLabel:SetPoint("TOPLEFT", mapMissingCheck, "TOPRIGHT", 2, -4)
+    mapMissingLabel:SetPoint("RIGHT", settingsPanel, "RIGHT", -12, 0)
+    mapMissingLabel:SetJustifyH("LEFT")
+    mapMissingLabel:SetWordWrap(true)
+    mapMissingLabel:SetText("Show already collected items when inspecting vendors")
     mapMissingLabel:SetTextColor(0.9, 0.9, 0.9, 1)
 
     local function SyncMapPinSettings()
@@ -3420,7 +3427,7 @@ function NS.UI.InitCatalog()
         if not mvp then return end
         local on = mvp.IsEnabled()
         mapPinsCheck:SetChecked(on)
-        mapMissingCheck:SetChecked(mvp.IsMissingOnly())
+        mapMissingCheck:SetChecked(not mvp.IsMissingOnly())
         mapMissingCheck:SetEnabled(on)
         mapMissingLabel:SetTextColor(on and 0.9 or 0.5, on and 0.9 or 0.5, on and 0.9 or 0.5, 1)
     end
@@ -3428,7 +3435,8 @@ function NS.UI.InitCatalog()
     NS.UI._SyncMapPinSettings = SyncMapPinSettings
 
     -- === COLLECTIONS section ===
-    local collectionsSep = CreateSettingsSep(settingsPanel, mapMissingCheck, -10, 2)
+    -- Under the (two-line) label, re-aligned to the checkbox column.
+    local collectionsSep = CreateSettingsSep(settingsPanel, mapMissingLabel, -8, -22)
 
     local collectionsHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     collectionsHeader:SetPoint("TOPLEFT", collectionsSep, "BOTTOMLEFT", 0, -8)

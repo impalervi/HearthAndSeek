@@ -107,7 +107,10 @@ local CARD_PAD      = 10
 local SLOT_SIZE     = 32
 local SLOT_GAP      = 4
 local GRID_COLS     = 7
-local GRID_MAX_ROWS = 10  -- 70 slots; real vendors carry up to 66 items
+-- 5 rows x 7 = 35 slots. Bigger vendors (up to 66 items) would make the
+-- card taller than most of the map; the rest is one click away (pin click
+-- opens the full list in the catalog), and the card says so.
+local GRID_MAX_ROWS = 5
 local CARD_W        = CARD_PAD * 2 + GRID_COLS * SLOT_SIZE + (GRID_COLS - 1) * SLOT_GAP
 local TITLE_H       = 18
 local LINE_H        = 14
@@ -281,8 +284,8 @@ local function ShowCard(pin)
     end
     local decorIDs = pin.decorIDs or {}
     local items = NS.CatalogData and NS.CatalogData.Items or {}
-    -- "Only Vendors With Missing Items" also trims the card's own grid to
-    -- just the missing items; the counts line below always reflects the
+    -- With "Show already collected items when inspecting vendors" OFF
+    -- (mapVendorPinsMissingOnly) the grid shows just the missing items; the counts line below always reflects the
     -- vendor's FULL list regardless (CardItems' total/missing are computed
     -- before that filter, only `list`/`hidden` are affected by it).
     local missingOnly = NS.db and NS.db.settings and NS.db.settings.mapVendorPinsMissingOnly
@@ -326,7 +329,8 @@ local function ShowCard(pin)
         y = y - rows * SLOT_SIZE - (rows - 1) * SLOT_GAP
     end
     if cards.hidden > 0 then
-        card.more:SetText(string.format("+%d more", cards.hidden))
+        card.more:SetText(string.format("Showing %d of %d - click the pin to see all",
+            shown, shown + cards.hidden))
         card.more:SetPoint("TOPLEFT", CARD_PAD, y - 4)
         card.more:Show()
         y = y - 4 - LINE_H
@@ -458,31 +462,42 @@ function Provider:RefreshAllData()
     if #pins == 0 then return end
 
     local missingOnly = NS.db and NS.db.settings and NS.db.settings.mapVendorPinsMissingOnly
-    local isCollected = NS.UI and NS.UI.CatalogGrid_IsCollected
 
+    -- Which pins to draw, and whether each has something missing.
+    local visible = {}
     for _, p in ipairs(pins) do
-        local skip = false
-        if missingOnly and isCollected then
-            local anyMissing = false
-            for _, decorID in ipairs(p.decorIDs) do
-                if not isCollected(decorID) then
-                    anyMissing = true
-                    break
-                end
+        local anyMissing = false
+        for _, decorID in ipairs(p.decorIDs) do
+            if not IsCollected(decorID) then
+                anyMissing = true
+                break
             end
-            skip = not anyMissing
         end
-        if not skip then
-            local pin = map:AcquirePin(PIN_TEMPLATE, p)
-            -- Vendors with something missing draw one level above fully-
-            -- collected ones, so where pins overlap (a city's pins projected
-            -- onto its zone map) a greyed pin never buries a useful one.
-            -- The base level is recorded once: pooled pins are reused.
-            if pin and pin.GetFrameLevel then
-                pin.baseFrameLevel = pin.baseFrameLevel or pin:GetFrameLevel()
-                pin:SetFrameLevel(pin.baseFrameLevel
-                    + (((pin.missingCount or 0) > 0) and 1 or 0))
-            end
+        if anyMissing or not missingOnly then
+            visible[#visible + 1] = { data = p, missing = anyMissing }
+        end
+    end
+
+    -- Stable stacking: every pin gets its own frame level from a fixed order,
+    -- so overlapping pins keep the same one on top across redraws (pooled
+    -- frames are handed out in arbitrary order, and same-level siblings draw
+    -- in frame order). Vendors with something missing go above fully-
+    -- collected ones (a greyed pin never buries a useful one); otherwise
+    -- southern pins over northern ones, then west to east. Hiding pins (the
+    -- collected-items toggle) only removes entries, never reorders the rest.
+    table.sort(visible, function(a, b)
+        if a.missing ~= b.missing then return b.missing end
+        if a.data.y ~= b.data.y then return a.data.y < b.data.y end
+        if a.data.x ~= b.data.x then return a.data.x < b.data.x end
+        return (a.data.npcID or 0) < (b.data.npcID or 0)
+    end)
+
+    for rank, v in ipairs(visible) do
+        local pin = map:AcquirePin(PIN_TEMPLATE, v.data)
+        -- The base level is recorded once: pooled pins are reused.
+        if pin and pin.GetFrameLevel then
+            pin.baseFrameLevel = pin.baseFrameLevel or pin:GetFrameLevel()
+            pin:SetFrameLevel(pin.baseFrameLevel + rank)
         end
     end
 end
@@ -542,8 +557,12 @@ if Menu and Menu.ModifyMenu then
         rootDescription:CreateCheckbox("Decor Vendors",
             MapVendorPins.IsEnabled,
             function() MapVendorPins.SetEnabled(not MapVendorPins.IsEnabled()) end)
-        local missing = rootDescription:CreateCheckbox("Only Vendors With Missing Items",
-            MapVendorPins.IsMissingOnly,
+        -- Ticked = the default (show everything). Unticked = missing-only:
+        -- hide fully-collected vendors' pins and trim the hover card's grid
+        -- to the missing items (setting mapVendorPinsMissingOnly = true).
+        local missing = rootDescription:CreateCheckbox(
+            "Show already collected items when inspecting vendors",
+            function() return not MapVendorPins.IsMissingOnly() end,
             function() MapVendorPins.SetMissingOnly(not MapVendorPins.IsMissingOnly()) end)
         -- Meaningless while pins are off. Function form: re-evaluated when a
         -- checkbox click refreshes the open menu.
