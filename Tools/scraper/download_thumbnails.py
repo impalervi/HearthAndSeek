@@ -26,7 +26,7 @@ CACHE_DIR = SCRIPT_DIR / "data" / "wowdb_cache"
 THUMB_DIR = SCRIPT_DIR / "data" / "thumbnails"
 
 OG_IMAGE_RE = re.compile(
-    r'<meta\s+property="og:image"\s+content="(https://housing-media\.wowdb\.com/decor/thumb/\d+\.png)"',
+    r'<meta\s+property="og:image"\s+content="(https://housing-media\.wowdb\.com/decor/thumb/\d+\.png(?:\?[^"]*)?)"',
 )
 DECOR_ID_RE = re.compile(r"housing_wowdb_com_decor_(\d+)__")
 

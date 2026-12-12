@@ -158,6 +158,7 @@ NS.ZidormiZones = {
 NS.ContinentColors = {
     ["Eastern Kingdoms"]    = "CC8800",
     ["Kalimdor"]            = "CC8800",
+    ["Outland"]             = "4CB34C",
     ["Northrend"]           = "69CCF0",
     ["Pandaria"]            = "00FF96",
     ["Draenor"]             = "B32D2D",
@@ -221,6 +222,7 @@ NS.ProfessionIcons = {
 -- theme tags use it for both Aesthetic and Culture chips.
 --   IDs  1-18 = Culture themes   (NS.CatalogData.ThemeGroupThemes[1])
 --   IDs 19-33 = Aesthetic themes (NS.CatalogData.ThemeGroupThemes[2])
+--   IDs 34+   = themes added later (e.g. 34 Vulpera, Culture); IDs never shift
 -- Names live in NS.CatalogData.ThemeNames (generated). Keep the two in sync.
 -------------------------------------------------------------------------------
 NS.ThemeColors = {
@@ -259,6 +261,8 @@ NS.ThemeColors = {
     [31] = { 0.45, 0.25, 0.70 },  -- Void Rift — deep indigo
     [32] = { 0.80, 0.35, 0.30 },  -- War Room — crimson
     [33] = { 0.35, 0.72, 0.35 },  -- Wild Garden — forest green
+    -- Culture themes added later get the next ID (IDs never shift)
+    [34] = { 0.92, 0.62, 0.28 },  -- Vulpera — desert amber
 }
 
 -- Fallback for any theme without an explicit color.

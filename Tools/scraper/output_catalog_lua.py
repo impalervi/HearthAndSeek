@@ -129,6 +129,12 @@ def get_source_detail(item: dict[str, Any], source_type: str) -> str:
     for s in (item.get("sources") or []):
         if s.get("type") == source_type and s.get("value"):
             return s["value"]
+    # "Other" items the in-game source text labels by game mode or creature
+    # (12.1.7: "Game Mode: Talebound", "Creature: Greatfeather Pepe")
+    if source_type == "Other":
+        for s in (item.get("sources") or []):
+            if s.get("type") in ("Game Mode", "Creature") and s.get("value"):
+                return s["value"]
     # Last resort: return the first non-empty detail we can find
     for field in ("quest", "vendor", "achievement", "profession"):
         if item.get(field):
@@ -402,6 +408,23 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "K'aresh": "The War Within",
     "Undermine": "The War Within",
     "Liberation of Undermine": "The War Within",
+
+    # Zones first seen in the 12.1.7 scan (decor vendors added to old zones)
+    "Shattrath City": "The Burning Crusade",
+    "The Nexus": "Wrath of the Lich King",
+    "Timeless Isle": "Mists of Pandaria",
+    "Nagrand": "Warlords of Draenor",
+    "The Everbloom": "Warlords of Draenor",
+    "Vindicaar, Argus": "Legion",
+    "Vault of the Wardens": "Legion",
+    "The Postmaster's Office, Dalaran": "Legion",
+    "Boralus Harbor": "Battle for Azeroth",
+    "Drustvar": "Battle for Azeroth",
+    "Vol'dun": "Battle for Azeroth",
+    "Ardenweald": "Shadowlands",
+    "Bastion": "Shadowlands",
+    "Maldraxxus": "Shadowlands",
+    "Oribos": "Shadowlands",
 }
 
 # ---------------------------------------------------------------------------
@@ -588,6 +611,14 @@ ZONE_TO_MAPID: dict[str, int] = {
     # Class halls / special
     "Acherus: The Ebon Hold": 647,
     "Undercity": 90,
+    # Zones first seen in the 12.1.7 scan
+    "Shattrath City": 111,
+    "Timeless Isle": 554,
+    "Vindicaar, Argus": 831,  # The Vindicaar (same map as Toraan the Revered)
+    "The Postmaster's Office, Dalaran": 627,  # inside Legion Dalaran
+    "Bastion": 1533,
+    "Maldraxxus": 1536,
+    "Ardenweald": 1565,
 }
 
 # Midnight zone mapIDs that are real navigable zones despite being nested
@@ -726,6 +757,10 @@ VENDOR_COORDS: dict[str, dict] = {
     "Provisioner Fray":        {"npcID": 135808, "x": 67.7, "y": 22.0, "mapID": 1161, "zone": "Boralus"},
     "Pearl Barlow":            {"npcID": 252345, "x": 70.8, "y": 15.8, "mapID": 1161, "zone": "Boralus"},
     "Janey Forrest":           {"npcID": 246721, "x": 56.4, "y": 46.0, "mapID": 1161, "zone": "Boralus"},
+    # 12.1.7 scan: Wowhead coords are on the Boralus map (whZone 8568); the
+    # dump says "Boralus Harbor"/"Tiragarde Sound", rezoned to "Boralus".
+    "Churbro":                 {"npcID": 239840, "x": 70.8, "y": 16.4, "mapID": 1161, "zone": "Boralus"},
+    "Victor Esquivias":        {"npcID": 143244, "x": 71.4, "y": 15.4, "mapID": 1161, "zone": "Boralus"},
     "Delphine":                {"npcID": 252316, "x": 53.5, "y": 31.4, "mapID": 895,  "zone": "Tiragarde Sound"},
     "Provisioner Lija":        {"npcID": 135459, "x": 39.2, "y": 79.6, "mapID": 863,  "zone": "Nazmir"},
     "Provisioner Mukra":       {"npcID": 148924, "x": 51.3, "y": 95.2, "mapID": 1165, "zone": "Dazar'alor"},
@@ -875,6 +910,9 @@ def _autoload_vendor_zones() -> None:
                 key = (vendor_name, zone)
                 if key in VENDOR_COORDS_BY_ZONE:
                     continue  # manual override wins
+                curated = VENDOR_COORDS.get(vendor_name)
+                if curated and curated.get("zone") == zone:
+                    continue  # curated name entry for this zone wins too
                 npc_id = info.get("npcID")
                 if not npc_id:
                     continue
@@ -1828,11 +1866,25 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     # Neighborhoods (player housing)
     "Founder's Point": "Neighborhoods",
     "Razorwind Shores": "Neighborhoods",
+    # Zones first seen in the 12.1.7 scan
+    "Shattrath City": "Outland",
+    "The Nexus": "Northrend",
+    "Timeless Isle": "Pandaria",
+    "The Everbloom": "Draenor",
+    "Vindicaar, Argus": "Broken Isles",
+    "Vault of the Wardens": "Broken Isles",
+    "The Postmaster's Office, Dalaran": "Broken Isles",
+    "Boralus Harbor": "Kul Tiras",
+    "Ardenweald": "The Shadowlands",
+    "Bastion": "The Shadowlands",
+    "Maldraxxus": "The Shadowlands",
+    "Oribos": "The Shadowlands",
 }
 
 CONTINENT_ORDER = [
     "Eastern Kingdoms",
     "Kalimdor",
+    "Outland",
     "Northrend",
     "Pandaria",
     "Draenor",

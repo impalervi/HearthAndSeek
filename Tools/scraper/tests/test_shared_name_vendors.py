@@ -97,6 +97,9 @@ class TestAutoloadVendorZones:
             for zone, info in zone_map.items():
                 if zone not in ocl.ZONE_TO_MAPID:
                     continue
+                curated = ocl.VENDOR_COORDS.get(name)
+                if curated and curated.get("zone") == zone:
+                    continue  # curated name entry for this zone wins
                 key = (name, zone)
                 loaded = ocl.VENDOR_COORDS_BY_ZONE.get(key)
                 assert loaded is not None, (
@@ -123,6 +126,31 @@ class TestAutoloadVendorZones:
             assert ocl.VENDOR_COORDS_BY_ZONE[key]["npcID"] == 1
         finally:
             ocl.VENDOR_COORDS_BY_ZONE.pop(key, None)
+
+    def test_curated_name_entry_wins_for_its_zone(self, tmp_path, monkeypatch):
+        """A curated VENDOR_COORDS entry beats an auto-loaded one for the same
+        zone. Regression: a Wowhead name lookup picked the wrong same-named
+        "Telemancer Astrandis" (another expansion's NPC) and the auto-loaded
+        zoned entry overrode the curated Silvermoon one."""
+        name = "Curated Wins Vendor"
+        zones = tmp_path / "data"
+        zones.mkdir()
+        (zones / "vendor_zones.json").write_text(json.dumps({name: {
+            "Stormwind City": {"npcID": 999, "x": 1, "y": 1},
+            "Ironforge": {"npcID": 998, "x": 2, "y": 2},
+        }}), encoding="utf-8")
+        monkeypatch.setattr(ocl, "__file__", str(tmp_path / "output_catalog_lua.py"))
+        monkeypatch.setitem(ocl.VENDOR_COORDS, name, {
+            "npcID": 5, "x": 50, "y": 50, "mapID": 84, "zone": "Stormwind City"})
+        try:
+            ocl._autoload_vendor_zones()
+            assert (name, "Stormwind City") not in ocl.VENDOR_COORDS_BY_ZONE
+            assert ocl.resolve_vendor_override(name, "Stormwind City")["npcID"] == 5
+            # Other zones of the same name still auto-load.
+            assert ocl.VENDOR_COORDS_BY_ZONE[(name, "Ironforge")]["npcID"] == 998
+        finally:
+            ocl.VENDOR_COORDS_BY_ZONE.pop((name, "Stormwind City"), None)
+            ocl.VENDOR_COORDS_BY_ZONE.pop((name, "Ironforge"), None)
 
 
 # ======================================================================

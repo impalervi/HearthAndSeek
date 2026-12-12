@@ -9,7 +9,8 @@ New Features
 Improvements
 - Vendor data now comes from WoWDB, with coordinates for nearly every decor seller and many items that previously had no vendor at all.
 - Vendor waypoints open the vendor's own map (e.g. Dalaran or Dazar'alor) instead of the continent around it. Where WoW doesn't allow map pins (class halls), the coordinates are printed in chat instead.
-- 8 new decor items.
+- 438 new decor items through patch 12.1.7 (Collections -> Recently Added), each sorted into Aesthetic and Culture themes. New Vulpera culture theme.
+- New items from older zones (Argus, Shadowlands, Kul Tiras, Outland, Timeless Isle) now show the right expansion and continent in the Location filter.
 
 Fixes
 - Corrected vendor locations for several items, including Shadowmoon Valley, Nagrand and The Maelstrom vendors that pointed at the wrong expansion's map, Morta Gage in Arcantina, and Sergeant Crowler in Lunarfall.

@@ -2927,6 +2927,50 @@
       "notes": "Ornate Zandalari wall-mounted shelf with gold/teal decoration"
     },
     {
+      "decorID": 1429,
+      "name": "Broken Amani Ritual Urn",
+      "aesthetics": [
+        "Primal Camp",
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Weathered Amani stone ritual urn; matches Forgotten Amani Urn"
+    },
+    {
+      "decorID": 1431,
+      "name": "Cracked Amani Funerary Urn",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Funerary urn, dark weathered stone"
+    },
+    {
+      "decorID": 1432,
+      "name": "Ruined Amani Ritual Urn",
+      "aesthetics": [
+        "Primal Camp",
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 1433,
+      "name": "Shattered Amani Ritual Urn",
+      "aesthetics": [
+        "Primal Camp",
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 1434,
       "name": "Sturdy Wall Rack",
       "aesthetics": [
@@ -9789,6 +9833,28 @@
       "notes": "Mechanical espresso/coffee machine, tavern item with tinker elements"
     },
     {
+      "decorID": 8991,
+      "name": "Amani Horn Beaker",
+      "aesthetics": [
+        "Primal Camp",
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 8992,
+      "name": "Amani Horn Cup",
+      "aesthetics": [
+        "Primal Camp",
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 9035,
       "name": "Admiralty's Upholstered Chair",
       "aesthetics": [
@@ -15919,6 +15985,16 @@
       "notes": "Rope-wrapped woven troll basket, handmade rustic container"
     },
     {
+      "decorID": 15161,
+      "name": "Frayed Amani Offering Basket",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 15229,
       "name": "Corked Bottle of Liquid Mystery",
       "aesthetics": [
@@ -15927,6 +16003,17 @@
       "confidence": "medium",
       "unclear": false,
       "notes": "Corked bottle with mysterious liquid, could be potion or drink"
+    },
+    {
+      "decorID": 15254,
+      "name": "Quillgrave Craftsman's Workmill",
+      "aesthetics": [
+        "Tinker's Workshop",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Crafting station with grinding wheel and teal crystal"
     },
     {
       "decorID": 15260,
@@ -15997,6 +16084,39 @@
       "confidence": "high",
       "unclear": false,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 15294,
+      "name": "Quillgrave Talebound Shadowtome",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Arcane Sanctum"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 15295,
+      "name": "Quillgrave Arcanist's Alembic",
+      "aesthetics": [
+        "Arcane Sanctum",
+        "Scholar's Archive"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Alchemy station with glowing green flasks"
+    },
+    {
+      "decorID": 15296,
+      "name": "Quillgrave Scribe's Gemstation",
+      "aesthetics": [
+        "Arcane Sanctum",
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Gem-cutting station with large teal crystal"
     },
     {
       "decorID": 15399,
@@ -16357,6 +16477,17 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Troll trophy frame for displaying weapons/trophies, tribal wood construction"
+    },
+    {
+      "decorID": 15491,
+      "name": "Wall-Mounted Amani Animal Trophy",
+      "aesthetics": [
+        "Primal Camp",
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
     },
     {
       "decorID": 15492,
@@ -16846,6 +16977,36 @@
       "notes": "Campfire burning with void/cosmic purple energy"
     },
     {
+      "decorID": 15748,
+      "name": "Blue Amani Tapestry",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 15749,
+      "name": "Green Amani Tapestry",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 15750,
+      "name": "Brown Amani Tapestry",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 15755,
       "name": "Voidbound Holding Cell",
       "aesthetics": [
@@ -17235,6 +17396,28 @@
       "notes": "Troll hex ward/totem, dark spiritual protection item with skull-like appearance"
     },
     {
+      "decorID": 16095,
+      "name": "Amani Fishing Canoe",
+      "aesthetics": [
+        "Primal Camp",
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 16096,
+      "name": "Worn Amani Oar",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 16219,
       "name": "Arakkoan Alchemist's Concoction",
       "aesthetics": [
@@ -17377,6 +17560,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Food platter with grub/meal, clearly food/dining item"
+    },
+    {
+      "decorID": 16754,
+      "name": "Draenei Holo-Junction",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Glowing purple holographic draenei tech"
     },
     {
       "decorID": 16811,
@@ -17569,6 +17762,38 @@
       "confidence": "high",
       "unclear": false,
       "notes": "Stuffed toy murloc in ochre/yellow-brown color"
+    },
+    {
+      "decorID": 17297,
+      "name": "Pristine Winter Veil Pine Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 17298,
+      "name": "Sparsely Decorated Winter Veil Pine Tree",
+      "aesthetics": [
+        "Wild Garden",
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 17299,
+      "name": "Star-Touched Winter Veil Pine Tree",
+      "aesthetics": [
+        "Wild Garden",
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
     },
     {
       "decorID": 17358,
@@ -18528,6 +18753,16 @@
       "notes": "Silver/argent victory trophy from the Voidspire"
     },
     {
+      "decorID": 20171,
+      "name": "Boulder Springs Chaise",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Earthen stone furniture; matches other Boulder Springs items"
+    },
+    {
       "decorID": 20679,
       "name": "Bartender Bob's \"No Weapons Allowed\" Rack",
       "aesthetics": [
@@ -18538,6 +18773,47 @@
       "notes": "Tavern weapon-check rack/bar fixture"
     },
     {
+      "decorID": 20878,
+      "name": "Zuldazar Palm Sprout",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 20879,
+      "name": "Mature Zuldazar Palm",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 20880,
+      "name": "Growing Zuldazar Palm",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 20937,
+      "name": "Quillgrave Storyteller's Lectern",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Arcane Sanctum"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 21102,
       "name": "Serpent-Caller Spike",
       "aesthetics": [
@@ -18546,6 +18822,17 @@
       "confidence": "medium",
       "unclear": false,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 21103,
+      "name": "Quillgrave Outfitter's Loom",
+      "aesthetics": [
+        "Tinker's Workshop",
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Loom with gears and teal glow"
     },
     {
       "decorID": 21324,
@@ -18650,6 +18937,16 @@
       "notes": "Large tome/book"
     },
     {
+      "decorID": 21878,
+      "name": "Watchman's Iron Torch",
+      "aesthetics": [
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Plain iron watch torch"
+    },
+    {
       "decorID": 21947,
       "name": "Orchestrion of Echoing Atonement",
       "aesthetics": [
@@ -18728,6 +19025,16 @@
       "confidence": "high",
       "unclear": false,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 22399,
+      "name": "\"Gnoma Lisa\" Painting",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Framed portrait painting (witch-hat parody)"
     },
     {
       "decorID": 22775,
@@ -18832,6 +19139,17 @@
       "confidence": "medium",
       "unclear": true,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 23552,
+      "name": "Tusked Amani Canoe",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
     },
     {
       "decorID": 23553,
@@ -19096,6 +19414,17 @@
       "notes": "12.1 visual classification"
     },
     {
+      "decorID": 25129,
+      "name": "Corroded Amani Sconce",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Amani stone sconce with green hex glow"
+    },
+    {
       "decorID": 25137,
       "name": "Venomous Thread",
       "aesthetics": [],
@@ -19122,6 +19451,16 @@
       "notes": "12.1 visual classification"
     },
     {
+      "decorID": 25272,
+      "name": "Ancient Uldaman Tome",
+      "aesthetics": [
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 25300,
       "name": "Blue Tortollan Signpost",
       "aesthetics": [
@@ -19130,6 +19469,69 @@
       "confidence": "medium",
       "unclear": false,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25301,
+      "name": "Nourished Clutch of Brood Eggs",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Organic insectoid egg cluster with orange glow; no clear aesthetic"
+    },
+    {
+      "decorID": 25302,
+      "name": "Nourished Brood Egg Cluster",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Organic insectoid egg cluster with orange glow; no clear aesthetic"
+    },
+    {
+      "decorID": 25303,
+      "name": "Nourished Brood Eggs",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Organic insectoid eggs with orange glow; no clear aesthetic"
+    },
+    {
+      "decorID": 25304,
+      "name": "Dormant Clutch of Brood Eggs",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Dormant stony insectoid eggs; no clear aesthetic"
+    },
+    {
+      "decorID": 25305,
+      "name": "Dormant Brood Egg",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Dormant stony insectoid egg; no clear aesthetic"
+    },
+    {
+      "decorID": 25306,
+      "name": "Dormant Brood Egg Cluster",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Dormant stony insectoid eggs; no clear aesthetic"
     },
     {
       "decorID": 25307,
@@ -19142,6 +19544,57 @@
       "notes": "Blood elf arcane simulacrum device"
     },
     {
+      "decorID": 25308,
+      "name": "Symbol of Halazzi, Loa of the Hunt",
+      "aesthetics": [
+        "Primal Camp",
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Loa symbol, stone disc with teal runes"
+    },
+    {
+      "decorID": 25323,
+      "name": "Small Shadowmoon Shadebrush",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 25324,
+      "name": "Overgrown Valuun Shrub",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 25325,
+      "name": "Verdant Mire Scale-Leaf",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 25326,
+      "name": "Everbloom Forest Floor",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 25336,
       "name": "Yellowed Kelp Pile",
       "aesthetics": [
@@ -19150,6 +19603,48 @@
       "confidence": "medium",
       "unclear": false,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 25360,
+      "name": "Dreamgrove Statue of Ferocity",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Druidic statue with blue moon glyphs"
+    },
+    {
+      "decorID": 25361,
+      "name": "Dreamgrove Statue of Regrowth",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 25402,
+      "name": "Dreamgrove Statue of Balance",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 25474,
+      "name": "Kith'ix's Seal",
+      "aesthetics": [
+        "Sacred Temple",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Carved stone temple seal panel with teal inlay"
     },
     {
       "decorID": 25546,
@@ -19285,6 +19780,169 @@
       "notes": "12.1 visual classification"
     },
     {
+      "decorID": 26009,
+      "name": "Simple Hallow's End Candle",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26010,
+      "name": "Candlelit Smiling Jack-o'-Lantern",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26011,
+      "name": "Candlelit Shrieking Jack-o'-Lantern",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26012,
+      "name": "Candlelit Ogre Jack-o'-Lantern",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26013,
+      "name": "Scarecrow Pepe",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Cute scarecrow-hat bird"
+    },
+    {
+      "decorID": 26015,
+      "name": "Apple Bobbing Bucket",
+      "aesthetics": [
+        "Feast Hall",
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Wooden tub with apples, Hallow's End"
+    },
+    {
+      "decorID": 26016,
+      "name": "Filled Candy Bucket",
+      "aesthetics": [
+        "Haunted Manor",
+        "Feast Hall"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26017,
+      "name": "Spidery Witch Hat",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26018,
+      "name": "Eternally Powered Glowskull",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26019,
+      "name": "Spooky Scarecrow",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26020,
+      "name": "Buckled Witch Hat",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26050,
+      "name": "Enchanted Hallow's End Candle",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26051,
+      "name": "Unlit Smiling Jack-o'-Lantern",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26052,
+      "name": "Unlit Shrieking Jack-o'-Lantern",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26053,
+      "name": "Unlit Ogre Jack-o'-Lantern",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26054,
+      "name": "Horrific Head of the Horseman",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Green-flame skull; Hallow's End, not fel"
+    },
+    {
       "decorID": 26197,
       "name": "Hanging Yellowed Kelp",
       "aesthetics": [
@@ -19301,6 +19959,16 @@
       "confidence": "medium",
       "unclear": true,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26200,
+      "name": "Broken Uldaman Statue",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Broken titan/earthen stone statue head"
     },
     {
       "decorID": 26201,
@@ -19443,6 +20111,17 @@
       "notes": "12.1 visual classification"
     },
     {
+      "decorID": 26385,
+      "name": "Amani Hex Candle",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Amani hex candle with eerie teal glow"
+    },
+    {
       "decorID": 26387,
       "name": "Sea Glass Lamp Post",
       "aesthetics": [
@@ -19479,6 +20158,16 @@
       "confidence": "medium",
       "unclear": false,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26479,
+      "name": "Beloved Murloc Plushie",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Toy plushie"
     },
     {
       "decorID": 26481,
@@ -19631,6 +20320,37 @@
       "notes": "12.1 visual classification"
     },
     {
+      "decorID": 26709,
+      "name": "Beloved Ottuk Plushie",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Toy plushie"
+    },
+    {
+      "decorID": 26710,
+      "name": "Beloved Ottuuuuuuk Plushie",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Toy plushie"
+    },
+    {
+      "decorID": 26711,
+      "name": "Beloved Plush Doll",
+      "aesthetics": [
+        "Cottage Hearth",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Stitched burlap doll with button eyes, voodoo-like"
+    },
+    {
       "decorID": 26785,
       "name": "Large Warrens Candle",
       "aesthetics": [
@@ -19681,6 +20401,17 @@
       "notes": "12.1 visual classification"
     },
     {
+      "decorID": 26872,
+      "name": "Ominous Ritual Wall Scroll",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
       "decorID": 26878,
       "name": "Tuskarr Fire Pit",
       "aesthetics": [
@@ -19699,6 +20430,123 @@
       "confidence": "medium",
       "unclear": false,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 26880,
+      "name": "Looming Heartsbane Effigy",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Drustvar witch effigy of thorns and antlers"
+    },
+    {
+      "decorID": 26881,
+      "name": "Elaborate Heartsbane Ritual Markings",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26882,
+      "name": "Heartsbane Ritual Markings",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26883,
+      "name": "Heartsbane Stone Circle",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Ring of small stones for witch ritual"
+    },
+    {
+      "decorID": 26884,
+      "name": "Heartsbane Banner",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26885,
+      "name": "Ominous Heartsbane Shrine",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26886,
+      "name": "Ominous Heartsbane Banner",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26887,
+      "name": "Elaborate Heartsbane Doom Catcher",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26888,
+      "name": "Heartsbane Doom Catcher",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26889,
+      "name": "Heartsbane Candle",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 26890,
+      "name": "Zhevraskin Rug",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
     },
     {
       "decorID": 27042,
@@ -19739,9 +20587,3640 @@
       "confidence": "high",
       "unclear": false,
       "notes": "12.1 visual classification"
+    },
+    {
+      "decorID": 27216,
+      "name": "Aqir Hunter's Trophy",
+      "aesthetics": [
+        "Primal Camp",
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Insect carapace trophy on Amani frame"
+    },
+    {
+      "decorID": 27217,
+      "name": "\"Pride of Stormwind\" Statue",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Stone lion statue on pedestal"
+    },
+    {
+      "decorID": 27218,
+      "name": "Shadowmoon Clan Dark Star Rune",
+      "aesthetics": [
+        "Void Rift",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Glowing blue-purple Shadowmoon dark star rune"
+    },
+    {
+      "decorID": 27219,
+      "name": "Arcanist's Research Board",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Arcane Sanctum"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27220,
+      "name": "Lillistrasza's Lucky Duck Plushie",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Toy plushie"
+    },
+    {
+      "decorID": 27255,
+      "name": "Caravan Smith's Anvil",
+      "aesthetics": [
+        "Tinker's Workshop",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Anvil on rough stump"
+    },
+    {
+      "decorID": 27458,
+      "name": "Ancient Amani Mural",
+      "aesthetics": [
+        "Primal Camp",
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27606,
+      "name": "Mature Star Lily",
+      "aesthetics": [
+        "Wild Garden",
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27607,
+      "name": "Suramar Arclight Planter",
+      "aesthetics": [
+        "Wild Garden",
+        "Arcane Sanctum"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27608,
+      "name": "Shielded Lightforged Pylon",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27609,
+      "name": "Nomad's Round Cushion",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27610,
+      "name": "Ornate Vulpera Caravan",
+      "aesthetics": [
+        "Primal Camp",
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Vulpera covered wagon with lanterns"
+    },
+    {
+      "decorID": 27611,
+      "name": "Zuldazar Crestbloom",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27612,
+      "name": "Nathrian Reaching Briar",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27613,
+      "name": "Large Nathrian Bladebush",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27614,
+      "name": "Starseed Sapling",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27615,
+      "name": "Windyfin Screaming Totem",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27616,
+      "name": "Illuminated Undermine Shield Sign",
+      "aesthetics": [
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Goblin Undermine sign; matches other Undermine items"
+    },
+    {
+      "decorID": 27617,
+      "name": "Kyrian Waymarker Plaque",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27682,
+      "name": "Zen Fountain of Pandaria",
+      "aesthetics": [
+        "Wild Garden",
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27683,
+      "name": "Embaari Beech Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27684,
+      "name": "Sinfall Dining Table",
+      "aesthetics": [
+        "Haunted Manor",
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Dark Venthyr dining table"
+    },
+    {
+      "decorID": 27685,
+      "name": "Explorer's League Supply Crates",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Generic stacked wooden crates"
+    },
+    {
+      "decorID": 27822,
+      "name": "Wardens' Pool of Judgment",
+      "aesthetics": [
+        "Arcane Sanctum",
+        "Enchanted Grove"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Glowing blue pool with moon glyphs, Warden/night elf"
+    },
+    {
+      "decorID": 27823,
+      "name": "Dalaran Grand Chandelier",
+      "aesthetics": [
+        "Arcane Sanctum",
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27824,
+      "name": "Hanging Lightforged Standard",
+      "aesthetics": [
+        "Sacred Temple",
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27825,
+      "name": "Stormsong Kraken Sconce",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 27913,
+      "name": "Grimtide Coffee Table",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Grimtide set (anchor/tentacle/candles): cursed nautical manor; weathered wood with teal metal"
+    },
+    {
+      "decorID": 27914,
+      "name": "Grimtide Dining Chair",
+      "aesthetics": [
+        "Haunted Manor",
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Gothic chair with plush red seat, Grimtide set"
+    },
+    {
+      "decorID": 27915,
+      "name": "Grimtide Floor Hatch",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Ship-style floor hatch with teal glow, Grimtide set"
+    },
+    {
+      "decorID": 27975,
+      "name": "Grimtide Rug",
+      "aesthetics": [
+        "Royal Court",
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Ornate rug with gold border, Grimtide set"
+    },
+    {
+      "decorID": 27976,
+      "name": "Small Grimtide Rug",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Ornate teal rug with gold pattern; Grimtide set may be nautical"
+    },
+    {
+      "decorID": 27977,
+      "name": "Grimtide Side Table",
+      "aesthetics": [
+        "Haunted Manor",
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Dark green stone table with gold trim; Grimtide set (anchor, green candles) reads as haunted-nautical"
+    },
+    {
+      "decorID": 27982,
+      "name": "Vulpera War Banner",
+      "aesthetics": [
+        "War Room",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28106,
+      "name": "Lightforged Holo-Tower",
+      "aesthetics": [
+        "Sacred Temple",
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Golden translucent Lightforged hologram defense piece"
+    },
+    {
+      "decorID": 28107,
+      "name": "Lightforged Holo-Barricade",
+      "aesthetics": [
+        "Sacred Temple",
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged hologram barricade"
+    },
+    {
+      "decorID": 28108,
+      "name": "Lightforged Holo-Parapet",
+      "aesthetics": [
+        "Sacred Temple",
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged hologram parapet"
+    },
+    {
+      "decorID": 28109,
+      "name": "Lightforged Holo-Shield",
+      "aesthetics": [
+        "Sacred Temple",
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged hologram shield"
+    },
+    {
+      "decorID": 28110,
+      "name": "Mysterious Imported Piranha",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Fish in a glass bowl; no strong aesthetic, aquatic at best"
+    },
+    {
+      "decorID": 28111,
+      "name": "Obsidian Lava Pool",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Molten lava pool; no category fits well (not fel)"
+    },
+    {
+      "decorID": 28113,
+      "name": "Gathering Goblins Game Deck",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Card deck - tavern game"
+    },
+    {
+      "decorID": 28114,
+      "name": "Goblins & Grummles Four-Sided Die",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Game die - tavern game"
+    },
+    {
+      "decorID": 28115,
+      "name": "Goblins & Grummles Dice Set",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Dice set - tavern game"
+    },
+    {
+      "decorID": 28316,
+      "name": "Azure Mage Hunter's Rune Circle",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28317,
+      "name": "Pale Shadowmoon Willow",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Pale glowing moonlit willow"
+    },
+    {
+      "decorID": 28318,
+      "name": "Huddled Nightmarsh Blossom",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28319,
+      "name": "Curved Karabor Hedge",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28320,
+      "name": "Elaborate Karabor Hedge",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28321,
+      "name": "Karabor Hedge",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28322,
+      "name": "Shadow Lily Bloom",
+      "aesthetics": [
+        "Wild Garden",
+        "Enchanted Grove"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "White lily with faint blue glow"
+    },
+    {
+      "decorID": 28323,
+      "name": "Gloomshade Glowpod",
+      "aesthetics": [
+        "Wild Garden",
+        "Void Rift"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Dark tentacle-like stalk with glowing red pod; Shadowmoon flora"
+    },
+    {
+      "decorID": 28324,
+      "name": "Karabor Beech Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28325,
+      "name": "Verdant Shadowmoon Willow",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28326,
+      "name": "Nagrand Clover Cluster",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28327,
+      "name": "Nagrand Wild Wheat",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28328,
+      "name": "Young Sentinel Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28329,
+      "name": "Highmaul Sentinel Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28330,
+      "name": "Wandering Sentinel Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28331,
+      "name": "Mature Spiritwood Oak",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28332,
+      "name": "Spiritwood Oak Stump",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28333,
+      "name": "Sentinel Tree Root",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28334,
+      "name": "Stonecrag Sentinel Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28335,
+      "name": "Kalandrios Lily",
+      "aesthetics": [
+        "Wild Garden",
+        "Enchanted Grove"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lily pads with glowing blue buds"
+    },
+    {
+      "decorID": 28336,
+      "name": "Aborius Pod Plant",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28337,
+      "name": "Gordawg Mossy Rock",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Mossy landscaping rock"
+    },
+    {
+      "decorID": 28338,
+      "name": "Nagrand Heart Ivy",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28339,
+      "name": "Origin of the Silver Hand",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Golden Silver Hand tome"
+    },
+    {
+      "decorID": 28340,
+      "name": "Tale of the First Warchief",
+      "aesthetics": [
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28341,
+      "name": "Small Darkhaven Window",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Revendreth gothic window"
+    },
+    {
+      "decorID": 28342,
+      "name": "Shadowmoon Clan Felfire Rune",
+      "aesthetics": [
+        "Fel Forge"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28343,
+      "name": "Nathrian Window",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Revendreth gothic window"
+    },
+    {
+      "decorID": 28344,
+      "name": "Maldraxxi Shielding Lattice",
+      "aesthetics": [
+        "Haunted Manor",
+        "War Room"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Maldraxxi bone frame with green energy"
+    },
+    {
+      "decorID": 28353,
+      "name": "Endmire Anima Blossom",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Dark spiky Revendreth anima plant"
+    },
+    {
+      "decorID": 28354,
+      "name": "Ceremonial Kyrian Standard",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Kyrian ceremonial banner"
+    },
+    {
+      "decorID": 28367,
+      "name": "Ossified Maldraxxi Spike",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Bone spike, Maldraxxi"
+    },
+    {
+      "decorID": 28403,
+      "name": "Grimtide Display Anchor",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Dark ornate anchor"
+    },
+    {
+      "decorID": 28404,
+      "name": "Grimtide Enchanted Candles",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Candles with ghostly green flames"
+    },
+    {
+      "decorID": 28427,
+      "name": "Decorative Lightforged Holo-Screen",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged golden hologram screen"
+    },
+    {
+      "decorID": 28428,
+      "name": "Gilded Stonework Altar",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28429,
+      "name": "Gleaming Lightforge",
+      "aesthetics": [
+        "Sacred Temple",
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged forge / crafting station"
+    },
+    {
+      "decorID": 28430,
+      "name": "Hanging Argunite Lamp",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Draenei golden lamp"
+    },
+    {
+      "decorID": 28431,
+      "name": "Argunite Sconce",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Draenei golden sconce"
+    },
+    {
+      "decorID": 28432,
+      "name": "Standing Argunite Lamp",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Draenei golden lamp"
+    },
+    {
+      "decorID": 28433,
+      "name": "Eredath Artisan's Workbench",
+      "aesthetics": [
+        "Sacred Temple",
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Draenei crafting workbench"
+    },
+    {
+      "decorID": 28434,
+      "name": "Argunite Crystal Storage",
+      "aesthetics": [
+        "Sacred Temple",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Golden frame holding glowing crystals"
+    },
+    {
+      "decorID": 28435,
+      "name": "Raw Argunite Supply",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Golden crystal pile"
+    },
+    {
+      "decorID": 28436,
+      "name": "Carved Argunite Supply",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Golden crystal on gilded tray"
+    },
+    {
+      "decorID": 28437,
+      "name": "Shimmering Lightforged Canister",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged golden canister"
+    },
+    {
+      "decorID": 28438,
+      "name": "Gleaming Lightforged Grindstone",
+      "aesthetics": [
+        "Sacred Temple",
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged grindstone"
+    },
+    {
+      "decorID": 28439,
+      "name": "Lightforged Recall Beacon",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28440,
+      "name": "Lightforged Control Console",
+      "aesthetics": [
+        "Sacred Temple",
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Lightforged console"
+    },
+    {
+      "decorID": 28441,
+      "name": "Replica Crown of the Triumvirate",
+      "aesthetics": [
+        "Arcane Sanctum",
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Pink/purple crystals on golden draenei base"
+    },
+    {
+      "decorID": 28442,
+      "name": "Golden Argunite Crystal",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Golden crystal"
+    },
+    {
+      "decorID": 28443,
+      "name": "Celadon Argunite Crystal",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Pale green crystal; not fel, generic magical crystal"
+    },
+    {
+      "decorID": 28444,
+      "name": "Amethyst Argunite Crystal",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Purple crystal"
+    },
+    {
+      "decorID": 28445,
+      "name": "Reinforced Empyrium Tile",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Golden draenei floor tile"
+    },
+    {
+      "decorID": 28446,
+      "name": "Decorative Lightweave Bolt",
+      "aesthetics": [
+        "Sacred Temple",
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Glowing luxurious cloth bolt"
+    },
+    {
+      "decorID": 28448,
+      "name": "Ceremonial Lightforged Standard",
+      "aesthetics": [
+        "Sacred Temple",
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28449,
+      "name": "Ayada's Candillusions",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Floating magical candles"
+    },
+    {
+      "decorID": 28450,
+      "name": "Skysong Sentinel Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28451,
+      "name": "Dreamgrove Statue of Tenacity",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Druidic bear statue with glowing runes"
+    },
+    {
+      "decorID": 28452,
+      "name": "Premium Parcel, Postage Paid",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Plain parcel box"
+    },
+    {
+      "decorID": 28453,
+      "name": "Suramar Banquet Platter",
+      "aesthetics": [
+        "Feast Hall",
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Elegant Suramar serving platter"
+    },
+    {
+      "decorID": 28455,
+      "name": "Zuldazar Groundbloom Assortment",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28456,
+      "name": "Withered Crimson Oak",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Bare withered Drustvar tree"
+    },
+    {
+      "decorID": 28457,
+      "name": "Closed Vulpera Scroll",
+      "aesthetics": [
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28458,
+      "name": "Drustvar Leaf Clump",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28459,
+      "name": "Palm of Pa'ku",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28460,
+      "name": "Flowering Zuldazar Palm",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28461,
+      "name": "Zuldazar Banner Ivy",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28462,
+      "name": "Zuldazar Bursting Blossom",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28463,
+      "name": "Wooden Vulpera Caravan",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28464,
+      "name": "Damaged Nomad's Makeshift Barricade",
+      "aesthetics": [
+        "Primal Camp",
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28465,
+      "name": "Fortified Nomad's Makeshift Barricade",
+      "aesthetics": [
+        "Primal Camp",
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28466,
+      "name": "Nomad's Wooden Lamppost",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28467,
+      "name": "Nomad's Warped Water Gourd",
+      "aesthetics": [
+        "Primal Camp",
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Water gourd"
+    },
+    {
+      "decorID": 28468,
+      "name": "Nomad's Worn Water Gourd",
+      "aesthetics": [
+        "Primal Camp",
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Water gourd"
+    },
+    {
+      "decorID": 28469,
+      "name": "Nomad's Water Gourd",
+      "aesthetics": [
+        "Primal Camp",
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Water gourd"
+    },
+    {
+      "decorID": 28470,
+      "name": "Nomad's Wooden Table",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28471,
+      "name": "Nomad's Steel Lantern",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28472,
+      "name": "Nomad's Campfire Grill",
+      "aesthetics": [
+        "Feast Hall",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28473,
+      "name": "Nomad's Mortar and Pestle",
+      "aesthetics": [
+        "Primal Camp",
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28474,
+      "name": "Nomad's Covered Serving Bowl",
+      "aesthetics": [
+        "Feast Hall",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28475,
+      "name": "Nomad's Serving Bowl",
+      "aesthetics": [
+        "Feast Hall",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28476,
+      "name": "Nomad's Stone Pitcher",
+      "aesthetics": [
+        "Feast Hall",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28477,
+      "name": "Nomad's Stone Urn",
+      "aesthetics": [
+        "Primal Camp",
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Stone vessel resembling a pitcher"
+    },
+    {
+      "decorID": 28478,
+      "name": "Nomad's Refreshment Set",
+      "aesthetics": [
+        "Feast Hall",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28479,
+      "name": "Nomad's Bowl Set",
+      "aesthetics": [
+        "Feast Hall",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28480,
+      "name": "Nomad's Serving Sundries",
+      "aesthetics": [
+        "Feast Hall",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28481,
+      "name": "Reinforced Nomad's Makeshift Barricade",
+      "aesthetics": [
+        "Primal Camp",
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28482,
+      "name": "Blue Vulpera Cushion",
+      "aesthetics": [
+        "Primal Camp",
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tasseled nomad floor cushion"
+    },
+    {
+      "decorID": 28483,
+      "name": "Black Vulpera Cushion",
+      "aesthetics": [
+        "Primal Camp",
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tasseled nomad floor cushion"
+    },
+    {
+      "decorID": 28484,
+      "name": "Long Red Vulpera Cushion",
+      "aesthetics": [
+        "Primal Camp",
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tasseled nomad floor cushion"
+    },
+    {
+      "decorID": 28485,
+      "name": "Withered Barrow-weed",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Withered Drustvar weed"
+    },
+    {
+      "decorID": 28486,
+      "name": "Scarlet Drustvar Thornwood",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28487,
+      "name": "Lush Drustvar Witchfern",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28488,
+      "name": "Scarlet Drustvar Oak",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28489,
+      "name": "Drustvar Glowcap Cluster",
+      "aesthetics": [
+        "Wild Garden",
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Glowing blue mushrooms"
+    },
+    {
+      "decorID": 28490,
+      "name": "Twisted Crimson Root",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Twisted dark root"
+    },
+    {
+      "decorID": 28491,
+      "name": "Short Crimson Oak Stump",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28492,
+      "name": "Short Drustvar Oak Stump",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28493,
+      "name": "Drustvar Shelfcap",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28494,
+      "name": "Snowbound Highroad Pine",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28495,
+      "name": "Boralus Swill Bottle",
+      "aesthetics": [
+        "Feast Hall",
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Boralus grog bottle"
+    },
+    {
+      "decorID": 28496,
+      "name": "Tome of the Sea",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28497,
+      "name": "Drustvar Leaf Patch",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28498,
+      "name": "Vacant Buzzard Roost",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "rough timber post with noose and hanging trinkets"
+    },
+    {
+      "decorID": 28499,
+      "name": "Arching Crimson Ivy",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28500,
+      "name": "Zuldazar Thorncrown Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28501,
+      "name": "Zuldazar Pitcher Plant",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28502,
+      "name": "Spiraling Zuldazar Rootvine",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28503,
+      "name": "Zuldazar Trapper Plant",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28504,
+      "name": "Zuldazar Ambush Vine",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28505,
+      "name": "Grasping Zuldazar Rootvine",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28506,
+      "name": "Loa-Blessed Fan Palm",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28507,
+      "name": "Zanchuli Wall Moss",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28508,
+      "name": "Vulpera Postbox",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "vulpera rough wood and hide"
+    },
+    {
+      "decorID": 28509,
+      "name": "Nathrian Sinstain Oak",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Revendreth dark foliage"
+    },
+    {
+      "decorID": 28510,
+      "name": "Nathrian Forked Briar",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "bare dead branches"
+    },
+    {
+      "decorID": 28511,
+      "name": "Large Nathrian Briar Root",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "twisted dark root"
+    },
+    {
+      "decorID": 28512,
+      "name": "Small Nathrian Briar Root",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "twisted dark root"
+    },
+    {
+      "decorID": 28513,
+      "name": "Nathrian Leafy Briar",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28514,
+      "name": "Nathrian Sinstain Bush",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28515,
+      "name": "Nathrian Sinstain Ivy Cluster",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28516,
+      "name": "Windswept Elysian Grass",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28517,
+      "name": "Nathrian Fungal Rotcap",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "rotten fungus"
+    },
+    {
+      "decorID": 28518,
+      "name": "Lonely Banewood Pine",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "dark blue Revendreth pine"
+    },
+    {
+      "decorID": 28519,
+      "name": "Verdant Elysian Crownblossom",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28520,
+      "name": "Sparse Elysian Pondweed",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28521,
+      "name": "Windswept Elysian Willow",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28522,
+      "name": "Elysian Skyfrond",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28523,
+      "name": "Lush Elysian Lily",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28524,
+      "name": "Nathrian Rubyroot Growth",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "dark gothic growth"
+    },
+    {
+      "decorID": 28525,
+      "name": "Brightburned Nathrian Clawbush",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "withered claw-like plant"
+    },
+    {
+      "decorID": 28526,
+      "name": "Windswept Elysian Skyplume",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28527,
+      "name": "Lush Elysian Lotus",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28528,
+      "name": "Windswept Elysian Shrub",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28529,
+      "name": "Elysian Bulbflower",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28530,
+      "name": "Brightburned Nathrian Root",
+      "aesthetics": [
+        "Haunted Manor",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "dead burnt root"
+    },
+    {
+      "decorID": 28531,
+      "name": "Sinner's Gibbet",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28532,
+      "name": "Revendreth Sinner's Prison",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28533,
+      "name": "Nathrian Thicket Hedge",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28534,
+      "name": "Venthyr Fence",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "gothic wrought-iron fence"
+    },
+    {
+      "decorID": 28535,
+      "name": "Venthyr Fencepost",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28536,
+      "name": "Kyrian Waymarker",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Kyrian pillar"
+    },
+    {
+      "decorID": 28537,
+      "name": "Dormant Wildseed",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "glowing fae seed"
+    },
+    {
+      "decorID": 28538,
+      "name": "Leaning Wildgrove Tree",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28539,
+      "name": "Hanging Wildseed",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28540,
+      "name": "Fae Anima Wall Lantern",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28541,
+      "name": "Fae Moonbough Table",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28542,
+      "name": "Anima-Infused Dreamcatcher",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28543,
+      "name": "Fae Moonbough Gate",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28544,
+      "name": "Open Bonewood Barrel",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Maldraxxus bonewood"
+    },
+    {
+      "decorID": 28545,
+      "name": "Highback Bonewood Chair",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Maldraxxus bonewood"
+    },
+    {
+      "decorID": 28546,
+      "name": "Suspended Lich Scroll",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "necromantic scroll with bone frame"
+    },
+    {
+      "decorID": 28547,
+      "name": "Fae Lantern Blossom",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28548,
+      "name": "Maldraxxi Horned Beast Skull",
+      "aesthetics": [
+        "Primal Camp",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28549,
+      "name": "Levitating Lich Library",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "floating lich pages/tomes"
+    },
+    {
+      "decorID": 28550,
+      "name": "Lush Wildgrove Fern",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28551,
+      "name": "Hanging Wildgrove Ivy",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28552,
+      "name": "Pale Nathrian Rose",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28553,
+      "name": "Radiant Elysian Water Lily",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28554,
+      "name": "Winged Elysian Spiralbloom",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28555,
+      "name": "Celestial Grovebush",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28556,
+      "name": "Lush Celestial Moonbough",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28557,
+      "name": "Leaning Celestial Orchid",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28558,
+      "name": "Endmire Sinsticker Bush",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28559,
+      "name": "Maldraxxi Anima Crystal",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "green anima crystal, Maldraxxus; magical crystal rather than fel"
+    },
+    {
+      "decorID": 28560,
+      "name": "Hanging Elysian Skyvy",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28561,
+      "name": "Lush Elysian Bellflower Bush",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28562,
+      "name": "Fae Animashroom Circle",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28563,
+      "name": "Spherical Nathrian Topiary",
+      "aesthetics": [
+        "Wild Garden",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "dark Revendreth topiary"
+    },
+    {
+      "decorID": 28564,
+      "name": "Narrow Kyrian Drapes",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "pale Kyrian drapes"
+    },
+    {
+      "decorID": 28565,
+      "name": "Small Shimmering Moonvine",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28566,
+      "name": "Venthyr Alchemy Rack",
+      "aesthetics": [
+        "Haunted Manor",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "gothic alchemy rack with potions"
+    },
+    {
+      "decorID": 28567,
+      "name": "Wildgrove Leaf Pile",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "plain leaf pile"
+    },
+    {
+      "decorID": 28568,
+      "name": "Confessor's Anima Jar",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "gothic lantern"
+    },
+    {
+      "decorID": 28569,
+      "name": "Runic Kyrian Reliquary",
+      "aesthetics": [
+        "Sacred Temple",
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "gold/blue Kyrian chest"
+    },
+    {
+      "decorID": 28570,
+      "name": "Fae Moonbough Cocoon",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28571,
+      "name": "Kyrian Steward Effigy",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28572,
+      "name": "Restored Night Fae Sigil",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28573,
+      "name": "Elysian Heart-Lotus",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28574,
+      "name": "Anima-Powered Anvil",
+      "aesthetics": [
+        "Arcane Sanctum",
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Bastion-style anvil with glowing blue anima; crafting item"
+    },
+    {
+      "decorID": 28575,
+      "name": "Fae Moonbough Scroll",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28576,
+      "name": "Sinfall Arched Bookcase",
+      "aesthetics": [
+        "Haunted Manor",
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28577,
+      "name": "Fae Animashroom",
+      "aesthetics": [
+        "Enchanted Grove"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28578,
+      "name": "Ornate Kyrian Glass Platform",
+      "aesthetics": [
+        "Sacred Temple",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "ornate blue Kyrian glass floor"
+    },
+    {
+      "decorID": 28579,
+      "name": "Anima-Powered Kyrian Oven",
+      "aesthetics": [
+        "Feast Hall",
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28580,
+      "name": "Explorer's League Globe",
+      "aesthetics": [
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28581,
+      "name": "Explorer's League Canteen",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "explorer travel gear; no strong aesthetic"
+    },
+    {
+      "decorID": 28582,
+      "name": "A Brief History of the Titans",
+      "aesthetics": [
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28583,
+      "name": "Explorer's League Inspection Lens",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28584,
+      "name": "Explorer's League Coiled Rope",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28585,
+      "name": "Onyx Experimenter's Mortar and Pestle",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "alchemy mortar; could also be Feast Hall"
+    },
+    {
+      "decorID": 28586,
+      "name": "Empty Cartel Supply Bin",
+      "aesthetics": [
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "goblin cartel bin; fairly generic"
+    },
+    {
+      "decorID": 28628,
+      "name": "Twilight Citadel Lamppost",
+      "aesthetics": [
+        "Void Rift"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Twilight's Hammer purple lamppost"
+    },
+    {
+      "decorID": 28629,
+      "name": "Lunarfall Beech Tree",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28630,
+      "name": "Ayada's Enchanted Worktable",
+      "aesthetics": [
+        "Arcane Sanctum",
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "rune-glowing chest, candles, books"
+    },
+    {
+      "decorID": 28631,
+      "name": "Levitating Suramar Candlelight Lantern",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Suramar nightborne"
+    },
+    {
+      "decorID": 28632,
+      "name": "Eredath Worktable",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "gold Lightforged worktable"
+    },
+    {
+      "decorID": 28633,
+      "name": "Nomad's Steel Forge",
+      "aesthetics": [
+        "War Room",
+        "Tinker's Workshop"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "metal smithing forge with lava"
+    },
+    {
+      "decorID": 28634,
+      "name": "Blooming Celestial Dreamleaf",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28693,
+      "name": "Incineratus Grass Patch",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28694,
+      "name": "Tall Crimson Oak",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 28718,
+      "name": "Grimtide Grand Table",
+      "aesthetics": [
+        "Haunted Manor",
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Grimtide set: dark ornate furniture"
+    },
+    {
+      "decorID": 29099,
+      "name": "Grimtide Grand Piano",
+      "aesthetics": [
+        "Haunted Manor",
+        "Void Rift"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "piano wrapped by tentacle"
+    },
+    {
+      "decorID": 29100,
+      "name": "Grimtide Bookcase",
+      "aesthetics": [
+        "Haunted Manor",
+        "Scholar's Archive"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 29117,
+      "name": "Amani Open Fire Grill",
+      "aesthetics": [
+        "Feast Hall",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 29278,
+      "name": "Counterspiral Wooden Stairs",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 29506,
+      "name": "Grimtide Couch",
+      "aesthetics": [
+        "Haunted Manor",
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "dark Victorian couch"
+    },
+    {
+      "decorID": 29507,
+      "name": "Grimtide Tentacle",
+      "aesthetics": [
+        "Void Rift",
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "sea tentacle, cosmic horror"
+    },
+    {
+      "decorID": 29508,
+      "name": "Grimtide Sconce",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "ghostly green flame"
+    },
+    {
+      "decorID": 29509,
+      "name": "Grimtide Candelabra",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "ghostly green flame"
+    },
+    {
+      "decorID": 29525,
+      "name": "Grimtide Chandelier",
+      "aesthetics": [
+        "Haunted Manor",
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "ship-wheel chandelier"
+    },
+    {
+      "decorID": 29976,
+      "name": "Grimtide Enchanted Candle",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "ghostly green flame"
+    },
+    {
+      "decorID": 29977,
+      "name": "Grimtide Small Enchanted Candle",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Ghostly green-flame wax candle"
+    },
+    {
+      "decorID": 29978,
+      "name": "Grimtide Tall Enchanted Candle",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Ghostly green-flame wax candle"
+    },
+    {
+      "decorID": 29999,
+      "name": "Shifty Chest",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Mimic chest with fangs; spooky"
+    },
+    {
+      "decorID": 30255,
+      "name": "Ritual Embaari Arch",
+      "aesthetics": [
+        "Sacred Temple",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Draenei ritual arch, dark wood, purple drape, blue crystal"
+    },
+    {
+      "decorID": 30834,
+      "name": "Nighttime Grimtide Window",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Gothic dark stone window"
+    },
+    {
+      "decorID": 30835,
+      "name": "Daytime Grimtide Window",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Gothic dark stone window"
+    },
+    {
+      "decorID": 30929,
+      "name": "Improvised Theater Curtains",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Simple plain blue drape"
+    },
+    {
+      "decorID": 30930,
+      "name": "Light Theater Curtains",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Plain pale drape"
+    },
+    {
+      "decorID": 30931,
+      "name": "Striped Theater Curtains",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 30932,
+      "name": "Admiralty Theater Curtains",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Green velvet with gold trim"
+    },
+    {
+      "decorID": 31353,
+      "name": "Gift Bow",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Winter Veil gift decor; cozy holiday"
+    },
+    {
+      "decorID": 31434,
+      "name": "Strand of Winter Veil Lights",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Holiday string lights; cozy festive"
+    },
+    {
+      "decorID": 31435,
+      "name": "Regal Theater Curtains",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31436,
+      "name": "Student's Theater Curtains",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Simple white drape"
+    },
+    {
+      "decorID": 31437,
+      "name": "Tattered Theater Curtains",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Tattered grey cloth"
+    },
+    {
+      "decorID": 31438,
+      "name": "Ruined Theater Curtains",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Tattered grey cloth"
+    },
+    {
+      "decorID": 31439,
+      "name": "Glorious Theater Curtains",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31511,
+      "name": "Traditional Theater Curtains",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31514,
+      "name": "Elegant Tied-Left Curtain",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31570,
+      "name": "Long Strand of Winter Veil Lights",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Holiday string lights; cozy festive"
+    },
+    {
+      "decorID": 31574,
+      "name": "The Ornament of Midnight",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Purple-blue orb ornament with gold"
+    },
+    {
+      "decorID": 31580,
+      "name": "Winter Veil Mistletoe",
+      "aesthetics": [
+        "Cottage Hearth",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Holiday greenery"
+    },
+    {
+      "decorID": 31581,
+      "name": "Large White Winter Veil Gift",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Winter Veil gift; cozy holiday"
+    },
+    {
+      "decorID": 31582,
+      "name": "Stitched Winter Veil Stocking",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31583,
+      "name": "Small Candy Cane",
+      "aesthetics": [
+        "Feast Hall"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Candy"
+    },
+    {
+      "decorID": 31584,
+      "name": "Festive Red Candle",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31617,
+      "name": "Greatfeather Pepe",
+      "aesthetics": [],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Plush bird with Santa hat; no clear aesthetic"
+    },
+    {
+      "decorID": 31618,
+      "name": "Small Green Winter Veil Gift",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Winter Veil gift; cozy holiday"
+    },
+    {
+      "decorID": 31619,
+      "name": "Large Red Winter Veil Gift",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Winter Veil gift; cozy holiday"
+    },
+    {
+      "decorID": 31620,
+      "name": "Gilded Red Wrapped Gift",
+      "aesthetics": [
+        "Cottage Hearth",
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Gift with gold ribbon"
+    },
+    {
+      "decorID": 31621,
+      "name": "Small Red Winter Veil Gift",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Winter Veil gift; cozy holiday"
+    },
+    {
+      "decorID": 31622,
+      "name": "Small Green Wrapped Gift",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Winter Veil gift; cozy holiday"
+    },
+    {
+      "decorID": 31623,
+      "name": "Candy Cane Rope Pole",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Gilded stanchion post"
+    },
+    {
+      "decorID": 31624,
+      "name": "Striped Winter Veil Stocking",
+      "aesthetics": [
+        "Cottage Hearth"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31625,
+      "name": "Ornate Winter Sled",
+      "aesthetics": [
+        "Royal Court",
+        "Cottage Hearth"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Wooden sled with red plush seat and gold fittings"
+    },
+    {
+      "decorID": 31626,
+      "name": "Winter Veil Wreath",
+      "aesthetics": [
+        "Cottage Hearth",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Evergreen holiday wreath"
+    },
+    {
+      "decorID": 31627,
+      "name": "Candy Cane Rope Line",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Gilded stanchion with velvet rope"
+    },
+    {
+      "decorID": 31685,
+      "name": "Karazhan Library Stacks",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tall dark Karazhan bookshelf"
+    },
+    {
+      "decorID": 31686,
+      "name": "Tuskarr Carved Anvil",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Carved fish-shaped stone anvil with rope"
+    },
+    {
+      "decorID": 31687,
+      "name": "Scarlet Cathedral Altar",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31688,
+      "name": "Scarlet Crusade Banner",
+      "aesthetics": [
+        "War Room",
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31689,
+      "name": "Argent Crusade Field Tent",
+      "aesthetics": [
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31690,
+      "name": "Scarlet Crusade Cannon",
+      "aesthetics": [
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31691,
+      "name": "Scarlet Crusader's Shield",
+      "aesthetics": [
+        "War Room",
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31692,
+      "name": "Argent Crusade Command Tent",
+      "aesthetics": [
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": ""
+    },
+    {
+      "decorID": 31693,
+      "name": "Ramkahen Pyramid Fountain",
+      "aesthetics": [
+        "Sacred Temple",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tol'vir sandstone fountain"
+    },
+    {
+      "decorID": 31694,
+      "name": "Anub'ari Jackal Statue",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tol'vir purple-and-gold temple statue"
+    },
+    {
+      "decorID": 31695,
+      "name": "Rajh'ari Falcon Statue",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tol'vir purple-and-gold temple statue"
+    },
+    {
+      "decorID": 31696,
+      "name": "Ammun'ari Ram Statue",
+      "aesthetics": [
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Tol'vir purple-and-gold temple statue"
+    },
+    {
+      "decorID": 31697,
+      "name": "Pearlfin Fisher's Font",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Jinyu fish fountain"
+    },
+    {
+      "decorID": 31698,
+      "name": "Jinyu Lotus Fountain",
+      "aesthetics": [
+        "Wild Garden",
+        "Sacred Temple"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Stone lotus fountain"
+    },
+    {
+      "decorID": 31699,
+      "name": "Jinyu Mail Post",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Scholar's Archive"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Curved pole with hanging scroll tubes"
+    },
+    {
+      "decorID": 31700,
+      "name": "Eternal Palace Serving Platter",
+      "aesthetics": [
+        "Feast Hall",
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Naga serving platter"
+    },
+    {
+      "decorID": 31701,
+      "name": "Kyrian Aspirant's Training Dummy",
+      "aesthetics": [
+        "War Room",
+        "Sacred Temple"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Kyrian training dummy"
+    },
+    {
+      "decorID": 31702,
+      "name": "Decorative Blue Dragon Egg",
+      "aesthetics": [
+        "Primal Camp",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Spiked scaled dragon egg; blue sheen"
+    },
+    {
+      "decorID": 31703,
+      "name": "Decorative Red Dragon Egg",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Spiked scaled dragon egg"
+    },
+    {
+      "decorID": 31704,
+      "name": "Decorative Green Dragon Egg",
+      "aesthetics": [
+        "Primal Camp",
+        "Enchanted Grove"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Spiked scaled dragon egg; green"
+    },
+    {
+      "decorID": 31705,
+      "name": "Decorative Black Dragon Egg",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Spiked scaled dragon egg"
+    },
+    {
+      "decorID": 31706,
+      "name": "Decorative Bronze Dragon Egg",
+      "aesthetics": [
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Spiked scaled dragon egg"
+    },
+    {
+      "decorID": 31707,
+      "name": "Valdrakken Dragon Egg Cradle",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Gilded Valdrakken stone cradle"
+    },
+    {
+      "decorID": 31708,
+      "name": "Azsh'ari Treasure Chest",
+      "aesthetics": [
+        "Royal Court",
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Gold naga treasure chest with purple glow"
+    },
+    {
+      "decorID": 31709,
+      "name": "Coralvine Nazjatari Lamppost",
+      "aesthetics": [
+        "Seafarer's Haven",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Coral naga lamppost"
+    },
+    {
+      "decorID": 31710,
+      "name": "Maldraxxian Necrolord Arch",
+      "aesthetics": [
+        "Haunted Manor",
+        "War Room"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Bone arch with skull"
+    },
+    {
+      "decorID": 31711,
+      "name": "Runed Night Fae Font",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Arcane Sanctum"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Basin with glowing blue runes"
+    },
+    {
+      "decorID": 31712,
+      "name": "Anima-Infused Venthyr Lamppost",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Dark stone lamppost with red lantern"
+    },
+    {
+      "decorID": 31713,
+      "name": "Valdrakken Walkway Arch",
+      "aesthetics": [
+        "Royal Court",
+        "Wild Garden"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Gilded arch with vines"
+    },
+    {
+      "decorID": 31714,
+      "name": "Gardens of Unity Glass Arch",
+      "aesthetics": [
+        "Royal Court",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Gold-framed glass garden arch"
+    },
+    {
+      "decorID": 31715,
+      "name": "Romulo and Julianne Backdrop",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Painted starry stage backdrop; theater"
+    },
+    {
+      "decorID": 31716,
+      "name": "Red Riding Hood Backdrop",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Painted forest stage backdrop"
+    },
+    {
+      "decorID": 31717,
+      "name": "Dorothee's Journey Backdrop",
+      "aesthetics": [
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Painted landscape stage backdrop"
+    },
+    {
+      "decorID": 31718,
+      "name": "Replica Stone Elder",
+      "aesthetics": [
+        "Primal Camp",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Standing stone"
+    },
+    {
+      "decorID": 31719,
+      "name": "Pearlfin Bubble Lampvine",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Wild Garden"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Vine with glowing bubble lamp"
+    },
+    {
+      "decorID": 31720,
+      "name": "Eternal Palace Library Pillar",
+      "aesthetics": [
+        "Scholar's Archive",
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Naga library tower"
+    },
+    {
+      "decorID": 31739,
+      "name": "Heartsbane Hex Catcher",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Drustvar witch hex charm of bones/sticks"
+    },
+    {
+      "decorID": 31824,
+      "name": "Gilded Black Wrapped Gift",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Black gift with gold filigree"
+    },
+    {
+      "decorID": 31825,
+      "name": "Gilded Black Gift Box",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Black gift box with gold filigree"
+    },
+    {
+      "decorID": 31826,
+      "name": "Purple Gift Bow",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Purple bow with gold edging"
+    },
+    {
+      "decorID": 31936,
+      "name": "Heartsbane Runestone Ring",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Drust runestone circle"
+    },
+    {
+      "decorID": 31937,
+      "name": "Heartsbane Hex Etchings",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "No WoWDB thumbnail; classified by name (Drustvar witch hex markings), same family as Elaborate Heartsbane Ritual Markings"
+    },
+    {
+      "decorID": 31938,
+      "name": "Heartsbane Hex Markings",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Dark hex cracks with blue glow"
+    },
+    {
+      "decorID": 31939,
+      "name": "Sealight Sconce",
+      "aesthetics": [
+        "Haunted Manor",
+        "Seafarer's Haven"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Dark iron sconce with dripping candles; Kul Tiran"
+    },
+    {
+      "decorID": 31940,
+      "name": "Tidesage's Right Copper Mascaron",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Copper anglerfish mascaron"
+    },
+    {
+      "decorID": 31941,
+      "name": "Tidesage's Left Copper Mascaron",
+      "aesthetics": [
+        "Seafarer's Haven"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Copper anglerfish mascaron"
+    },
+    {
+      "decorID": 31942,
+      "name": "Heartsbane Wicker Effigy",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "high",
+      "unclear": false,
+      "notes": "Antlered wicker effigy"
+    },
+    {
+      "decorID": 31943,
+      "name": "Drust-Carved Rune Pillar",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Drust stone with glowing rune"
+    },
+    {
+      "decorID": 31944,
+      "name": "Drust-Carved Rune Marker",
+      "aesthetics": [
+        "Haunted Manor",
+        "Primal Camp"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Drust stone with glowing rune"
+    },
+    {
+      "decorID": 31945,
+      "name": "Heartsbane Hex Scar",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Dark hex scar with blue glow"
+    },
+    {
+      "decorID": 32033,
+      "name": "Heartsbane Waxlight",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Candle with eerie blue flame"
+    },
+    {
+      "decorID": 32489,
+      "name": "Storyteller's Cursed Looking Glass",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "No WoWDB thumbnail; classified by name (cursed mirror)"
+    },
+    {
+      "decorID": 32490,
+      "name": "Storyteller's Looking Glass",
+      "aesthetics": [
+        "Royal Court"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "No WoWDB thumbnail; classified by name (ornate mirror)"
+    },
+    {
+      "decorID": 32491,
+      "name": "Eldritch Looking Glass",
+      "aesthetics": [
+        "Void Rift"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "No WoWDB thumbnail; classified by name (eldritch = void/cosmic horror)"
+    },
+    {
+      "decorID": 32492,
+      "name": "Sanguine Looking Glass",
+      "aesthetics": [
+        "Haunted Manor"
+      ],
+      "confidence": "medium",
+      "unclear": true,
+      "notes": "Red glowing rift shard"
+    },
+    {
+      "decorID": 32493,
+      "name": "Hexed Looking Glass",
+      "aesthetics": [
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Pink-purple glowing rift shard"
+    },
+    {
+      "decorID": 32494,
+      "name": "Fae Looking Glass",
+      "aesthetics": [
+        "Enchanted Grove",
+        "Arcane Sanctum"
+      ],
+      "confidence": "medium",
+      "unclear": false,
+      "notes": "Blue glowing rift shard"
     }
   ],
   "metadata": {
-    "total_items": 1900
+    "total_items": 2330
   }
 }

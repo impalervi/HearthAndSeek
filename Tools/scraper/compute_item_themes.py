@@ -179,6 +179,22 @@ AESTHETIC_THEMES = {
     "Sacred Temple",        # Chapel, shrine, temple, holy sanctum
 }
 
+# Shipped theme IDs. Never renumber or reuse an ID: users' saved filters and
+# alert rules store them, and Core/Constants.lua keys NS.ThemeColors by them.
+# Append new themes with the next ID (Vulpera first appeared in 12.1.7).
+STABLE_THEME_IDS: dict[str, int] = {
+    "Blood Elf": 1, "Dracthyr": 2, "Draenei": 3, "Dwarven": 4, "Elven": 5,
+    "Gilnean": 6, "Gnomish": 7, "Goblin": 8, "Haranir": 9, "Human": 10,
+    "Night Elf": 11, "Nightborne": 12, "Orcish": 13, "Pandaren": 14,
+    "Tauren": 15, "Troll": 16, "Undead": 17, "Void Elf": 18,
+    "Arcane Sanctum": 19, "Cottage Hearth": 20, "Enchanted Grove": 21,
+    "Feast Hall": 22, "Fel Forge": 23, "Haunted Manor": 24, "Primal Camp": 25,
+    "Royal Court": 26, "Sacred Temple": 27, "Scholar's Archive": 28,
+    "Seafarer's Haven": 29, "Tinker's Workshop": 30, "Void Rift": 31,
+    "War Room": 32, "Wild Garden": 33,
+    "Vulpera": 34,
+}
+
 for t in CULTURE_THEMES:
     THEME_GROUPS[t] = "Culture"
 for t in AESTHETIC_THEMES:
@@ -710,9 +726,12 @@ def compute_themes() -> None:
     # Build output structure
     # ---------------------------------------------------------------------------
 
-    # Assign numeric IDs to themes (sorted within groups)
+    # Assign numeric IDs to themes. IDs are persisted in SavedVariables
+    # (saved filters, alert rules) and keyed in NS.ThemeColors, so a theme
+    # keeps its ID forever; a theme seen for the first time gets the next
+    # unused ID and must then be added to STABLE_THEME_IDS.
     theme_id_map: dict[str, int] = {}
-    next_id = 1
+    next_id = max(STABLE_THEME_IDS.values()) + 1
 
     # Recount after merging
     final_counts: dict[str, int] = defaultdict(int)
@@ -730,8 +749,13 @@ def compute_themes() -> None:
 
     for group_name in ("Culture", "Aesthetic"):
         for theme in sorted(group_themes[group_name]):
-            theme_id_map[theme] = next_id
-            next_id += 1
+            if theme in STABLE_THEME_IDS:
+                theme_id_map[theme] = STABLE_THEME_IDS[theme]
+            else:
+                theme_id_map[theme] = next_id
+                logger.warning("New theme %r assigned ID %d; add it to "
+                               "STABLE_THEME_IDS and NS.ThemeColors", theme, next_id)
+                next_id += 1
 
     # Build per-item output
     items_output: dict[str, dict] = {}
