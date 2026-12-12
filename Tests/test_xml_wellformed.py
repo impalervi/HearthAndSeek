@@ -14,9 +14,12 @@ import pytest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+_SKIP_DIRS = {"tools", "libs"}   # third-party / dev-only, not ours to police
+
 XML_FILES = sorted(
     p for p in glob.glob(os.path.join(REPO, "**", "*.xml"), recursive=True)
-    if os.sep + "Tools" + os.sep not in p and os.sep + "Libs" + os.sep not in p
+    if not _SKIP_DIRS & {part.lower() for part in
+                         os.path.relpath(p, REPO).split(os.sep)[:-1]}
 )
 
 
@@ -25,3 +28,20 @@ XML_FILES = sorted(
 def test_xml_is_well_formed(path):
     with open(path, "rb") as fh:
         xml.dom.minidom.parseString(fh.read())
+
+
+def test_vendor_pin_template_wires_only_onload():
+    """MapCanvasMixin:AcquirePin asserts a pin template defines no
+    OnEnter/OnLeave (the canvas wires mouse scripts to the mixin itself);
+    declaring them aborted the pin loop and dropped pins."""
+    path = os.path.join(REPO, "UI", "CatalogTemplates.xml")
+    with open(path, "rb") as fh:
+        dom = xml.dom.minidom.parseString(fh.read())
+    for frame in dom.getElementsByTagName("Frame"):
+        if frame.getAttribute("name") != "HearthAndSeekVendorPinTemplate":
+            continue
+        scripts = [n.tagName for s in frame.getElementsByTagName("Scripts")
+                   for n in s.childNodes if n.nodeType == n.ELEMENT_NODE]
+        assert scripts == ["OnLoad"]
+        return
+    pytest.fail("HearthAndSeekVendorPinTemplate not found")

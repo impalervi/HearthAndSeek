@@ -3479,9 +3479,20 @@ local VendorKey = NS.MapVendorIndex.VendorKey
 --- @param rootDescription table  Menu root description
 --- @param vendors table  Array of vendor descriptors
 local function BuildVendorMenu(rootDescription, vendors)
+    -- "Name - Zone" labels; when two entries would read the same (one NPC
+    -- listed at two spots in one zone), add the coordinates to tell them apart.
+    local labelCount = {}
     for _, v in ipairs(vendors) do
         local zoneText = (v.zone and v.zone ~= "") and v.zone or "Unknown"
-        rootDescription:CreateRadio((v.icon or "") .. v.name .. " - " .. zoneText,
+        v._label = v.name .. " - " .. zoneText
+        labelCount[v._label] = (labelCount[v._label] or 0) + 1
+    end
+    for _, v in ipairs(vendors) do
+        local label = v._label
+        if labelCount[label] > 1 and v.x and v.y then
+            label = label .. string.format(" (%.1f, %.1f)", v.x, v.y)
+        end
+        rootDescription:CreateRadio((v.icon or "") .. label,
             function()
                 return v.key == detailPanel._vendorDropdownKey
             end,
@@ -4308,45 +4319,16 @@ function NS.UI.CatalogDetail_ShowItem(item)
         local altKey = (altFv and altFv.name and altFv.name ~= "")
             and VendorKey(altFv.npcID, altFv.name, altFv.mapID, altFv.zone) or nil
 
-        -- The dropdown's vendor set: ONE shared rule (MapVendorIndex.
-        -- VendorsForItem) decides faces/dedupe/faction filter for both this
-        -- dropdown and the world-map pins -- e.g. First Arcanist Thalyssra
-        -- (npcID 97140 + 115736, listed a fraction of a percent apart) is
-        -- one seller here exactly like it's one pin there, and an
-        -- additionalVendors entry tagged for the OTHER faction no longer
-        -- gets offered (or defaulted to) this faction's player.
-        local nonFactionVendors = NS.MapVendorIndex.VendorsForItem(item, { faction = playerFaction })
-        for i = #nonFactionVendors, 1, -1 do
-            local v = nonFactionVendors[i]
-            -- Some items (e.g. Tusked Candleholder, decorID 2454) list the
-            -- same NPC in both factionVendors[altFaction] and
-            -- additionalVendors -- the latter untagged, so the faction
-            -- filter above doesn't catch it. Drop it; the faction-alt line
-            -- below already covers it. A nameless faction/additional face
-            -- (BuildVendorMapIndex allows one -- a map pin needs no label)
-            -- can't render a "Purchase from" line; drop that too.
-            local dupOfAlt = altKey and v.key == altKey
-            local unnamed = v.kind ~= "primary" and (not v.name or v.name == "")
-            if dupOfAlt or unnamed then
-                table.remove(nonFactionVendors, i)
-            end
-        end
-
-        -- The primary face shows the display name/note fallbacks computed
-        -- above (vendorName), not VendorsForItem's own vendorName/sourceDetail
-        -- rule -- keep them in lockstep. Also guarantees a primary entry
-        -- even if an item-level faction tag made VendorsForItem filter its
-        -- own primary face out (this file never faction-filters the "Purchase
-        -- from" line itself) or the altKey removal above emptied the list.
-        if nonFactionVendors[1] and nonFactionVendors[1].kind == "primary" then
-            nonFactionVendors[1].name = vendorName
-        else
-            table.insert(nonFactionVendors, 1, {
-                kind = "primary", name = vendorName, npcID = item.npcID,
-                x = item.npcX, y = item.npcY, zone = item.zone, mapID = item.mapID,
-                key = VendorKey(item.npcID, vendorName, item.mapID, item.zone),
-            })
-        end
+        -- The dropdown's vendor set (MapVendorIndex.DetailVendors, tested):
+        -- the shared VendorsForItem rule for the OTHER sellers (faction
+        -- filter, merging -- e.g. First Arcanist Thalyssra's two NPC IDs are
+        -- one seller, as on the map), plus this item's primary exactly as
+        -- ResolveFactionVendor left it. No separate "faction" faces (the
+        -- player's one is the primary; the other faction's has its own line
+        -- below, excluded via altKey), so a vendor is never listed twice.
+        local nonFactionVendors = NS.MapVendorIndex.DetailVendors(item, {
+            faction = playerFaction, primaryName = vendorName, excludeKey = altKey,
+        })
 
         -- Zone color + faction icon (FormatVendorZoneAndIcon): the primary
         -- face's icon reflects the PLAYER's own faction whenever the item
@@ -4397,9 +4379,9 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._vendorHit._isRotatingVendor = item.isRotatingVendor
         showVendorLine = true
 
-        -- Additional vendors: the faction-alt vendor always gets its own
-        -- pooled line; additionalVendors entries get pooled lines too
-        -- UNLESS folded into the dropdown above.
+        -- Additional lines: the faction-alt vendor gets its own pooled line.
+        -- Every other seller is in the dropdown above (2+ vendors always
+        -- means a dropdown).
         HideAllAdditionalVendors()
         -- When the primary/dropdown vendor's zone wrapped to a second row,
         -- anchor to _vendorZoneIn (left edge of that row) rather than
@@ -4423,22 +4405,6 @@ function NS.UI.CatalogDetail_ShowItem(item)
             altAnchor = bottomAnchor
         end
 
-        if not dropdownActive then
-            -- Additional vendors from multi-zone vendor discovery (already
-            -- deduped above while building nonFactionVendors)
-            for i = 2, #nonFactionVendors do
-                local av = nonFactionVendors[i]
-                avIdx = avIdx + 1
-                local e = EnsureAdditionalVendorEntry(avIdx)
-                local _, bottomAnchor = ShowPurchaseFromLine(
-                    e, altAnchor, -1,
-                    av.icon .. av.name,
-                    av.name, av.npcID, av.x, av.y, av.zone,
-                    av.zoneDisplay, nil, av.mapID
-                )
-                altAnchor = bottomAnchor
-            end
-        end
         detailPanel._additionalVendorCount = avIdx
 
         -- Note below vendor line (e.g. "available after completing the quest")

@@ -227,6 +227,72 @@ function MapVendorIndex.VendorsForItem(item, opts)
     return faces
 end
 
+--- DetailVendors(item, opts) -> faces for the catalog detail panel's vendor
+--- list / dropdown (face 1 = the default "Purchase from" vendor).
+--- The detail panel has ALREADY copied the player's factionVendors entry
+--- into the item's primary fields (ResolveFactionVendor) before calling
+--- this, which is why it can't use VendorsForItem as-is:
+---   * the primary comes from the item's primary fields as they are now --
+---     never faction-filtered (the item-level tag describes the item, not
+---     this resolved vendor);
+---   * "faction" faces are left out: the player's one IS the primary, and
+---     the other faction's is shown on its own line (opts.excludeKey);
+---   * other sellers are VendorsForItem's "additional" faces (faction-
+---     filtered, merged), minus any that are the primary again (same key,
+---     same spot, or same name within SAME_NAME_RADIUS on the same map --
+---     coordless neighborhood vendors only match by key) or opts.excludeKey;
+---   * a placeholder primary (no NPC, no coords, e.g. "World Vendors") is
+---     dropped when a real seller remains.
+--- @param item table  The (faction-resolved) catalog item
+--- @param opts table|nil  { faction, zoneToMapID, primaryName, excludeKey }
+---   primaryName: the panel's display name for the primary (its own
+---   fallbacks); excludeKey: VendorKey of the opposite-faction vendor line.
+--- @return table faces  Same shape as VendorsForItem's.
+function MapVendorIndex.DetailVendors(item, opts)
+    opts = opts or {}
+    local out = {}
+    if type(item) ~= "table" then return out end
+
+    local pname = opts.primaryName or item.vendorName
+    local primary = {
+        kind = "primary", name = pname, npcID = item.npcID,
+        x = item.npcX, y = item.npcY, zone = item.zone,
+        mapID = resolve_map(item.mapID, item.zone, opts.zoneToMapID),
+        faction = norm_faction(item.faction),
+        key = vendor_key(item.npcID, pname, item.mapID, item.zone),
+    }
+    out[1] = primary
+
+    local function same_vendor(a, b)
+        if a.key == b.key then return true end
+        if not (a.mapID and a.mapID == b.mapID and a.x and a.y and b.x and b.y) then
+            return false
+        end
+        if math.floor(a.x * COORD_QUANTUM + 0.5) == math.floor(b.x * COORD_QUANTUM + 0.5)
+                and math.floor(a.y * COORD_QUANTUM + 0.5) == math.floor(b.y * COORD_QUANTUM + 0.5) then
+            return true
+        end
+        return a.name ~= nil and a.name == b.name
+            and math.abs(a.x - b.x) <= SAME_NAME_RADIUS
+            and math.abs(a.y - b.y) <= SAME_NAME_RADIUS
+    end
+
+    for _, f in ipairs(MapVendorIndex.VendorsForItem(item, opts)) do
+        if f.kind == "additional" and f.name and f.key ~= opts.excludeKey then
+            local dup = false
+            for _, e in ipairs(out) do
+                if same_vendor(e, f) then dup = true break end
+            end
+            if not dup then out[#out + 1] = f end
+        end
+    end
+
+    if #out >= 2 and not primary.npcID and not primary.x then
+        table.remove(out, 1)
+    end
+    return out
+end
+
 -- Add / merge one pinnable vendor face into the cross-item accumulator.
 local function add_pin(by_map, map_id, x, y, name, npc_id, faction, decor_id)
     local list = by_map[map_id]
@@ -399,8 +465,8 @@ end
 -- present both on this map and on a descendant keeps its DIRECT position,
 -- and different vendors landing on one spot (0.1% grid) merge; decorIDs
 -- are unioned either way. Two DIRECT pins of the same npcID (two separate
--- spots BuildVendorMapIndex kept apart, e.g. Morta Gage 252873 selling a
--- 1-item outlier stock at one spot and his main 14-item stock at another)
+-- spots BuildVendorMapIndex kept apart, e.g. a stray second location in the
+-- data, as Morta Gage 252873 had before her CatalogFixups correction)
 -- stay separate too — the npcID shortcut below only absorbs a PROJECTED
 -- descendant pin into a vendor already on this map, never one direct pin
 -- into another.

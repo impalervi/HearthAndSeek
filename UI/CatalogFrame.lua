@@ -4074,12 +4074,18 @@ local function ShowCatalogOverFrame(cf, overFrame)
     end
     cf:Raise()
     -- The dropdown click-catcher (HIGH strata, level 100 -- see
-    -- InitFilterBar) normally sits above the catalog by strata alone (the
-    -- catalog is usually MEDIUM); once the catalog is raised into HIGH too,
-    -- pull the click-catcher's level above it so it still wins.
-    if clickCatcher then
-        cf._clickCatcherLevelBefore = cf._clickCatcherLevelBefore or clickCatcher:GetFrameLevel()
-        clickCatcher:SetFrameLevel(cf:GetFrameLevel() + 1)
+    -- InitFilterBar) normally sits above the whole catalog by strata alone
+    -- (the catalog is usually MEDIUM). Once the catalog is raised into HIGH,
+    -- a level just above the catalog frame isn't enough (its grid, detail
+    -- widgets and resize grip sit on higher levels), so move the catcher up
+    -- a strata: DIALOG at level 1, still below the DIALOG dropdown panels.
+    if clickCatcher and not cf._clickCatcherBefore then
+        cf._clickCatcherBefore = {
+            strata = clickCatcher:GetFrameStrata(),
+            level = clickCatcher:GetFrameLevel(),
+        }
+        clickCatcher:SetFrameStrata("DIALOG")
+        clickCatcher:SetFrameLevel(1)
     end
     if not cf._overFrameStrataHooked then
         cf._overFrameStrataHooked = true
@@ -4088,9 +4094,10 @@ local function ShowCatalogOverFrame(cf, overFrame)
                 cf:SetFrameStrata(cf._strataBeforeOverFrame)
                 cf._strataBeforeOverFrame = nil
             end
-            if clickCatcher and cf._clickCatcherLevelBefore then
-                clickCatcher:SetFrameLevel(cf._clickCatcherLevelBefore)
-                cf._clickCatcherLevelBefore = nil
+            if clickCatcher and cf._clickCatcherBefore then
+                clickCatcher:SetFrameStrata(cf._clickCatcherBefore.strata)
+                clickCatcher:SetFrameLevel(cf._clickCatcherBefore.level)
+                cf._clickCatcherBefore = nil
             end
         end
         cf:HookScript("OnHide", restore)

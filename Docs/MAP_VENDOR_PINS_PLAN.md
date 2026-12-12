@@ -228,15 +228,22 @@ Branch `feature/map-pins-phase2` (off release/v2.2.1 after the vendor-data merge
   panel: normalized faction filter, Drop/Treasure primaries excluded,
   same spot or same name within 2% on one map = one vendor, same NPC on
   another map = another location, placeholder primary dropped when real
-  sellers exist), `BuildVendorMapIndex`, `PinsForMap` (npcID dedupe only
-  for projected descendant pins), `ChooseDefaultVendor`, `CardItems`.
+  sellers exist), `DetailVendors` (the detail panel's list: primary as
+  ResolveFactionVendor left it, no "faction" faces, other sellers from
+  VendorsForItem minus repeats of the primary), `BuildVendorMapIndex`,
+  `PinsForMap` (npcID dedupe only for projected descendant pins),
+  `ChooseDefaultVendor`, `CardItems`.
 - **Pins:** `Modules/MapVendorPins.lua` — housing-decor-vendor atlas, greyed
-  when all collected, missing-item pins one frame level higher. Index cached
+  when all collected; stacking per the "Stacking" note below. Index cached
   per faction (rebuilt on a faction change). Redraws on the catalog's
-  ownership-changed signal.
+  ownership-changed signal; the ownership cache is built before drawing and
+  a redraw requested mid-draw runs once afterwards (no nesting). The pin
+  XML template wires ONLY OnLoad: MapCanvas AcquirePin asserts templates
+  define no OnEnter/OnLeave and wires mouse scripts to the mixin itself.
 - **Hover card** (own frame, not GameTooltip): vendor, faction, "N decor
-  items · M missing", up to 5 rows x 7 item slots (35; "Showing N of M - click the pin to see all" beyond that) (missing first; only
-  missing when the missing-only filter is on), "+N more". Item hover =
+  items · M missing", up to 5 rows x 7 item slots (missing first; only
+  missing items when "Show already collected items" is off); beyond 35,
+  "Showing N of M - click the pin to see all". Item hover =
   GameTooltip item tooltip + 3D preview + price; item click = catalog on that
   item. Card/pin click = catalog filtered to the vendor's items.
 - **Catalog over the map:** `NS.UI.OpenCatalog{itemSet, label, focusItem,

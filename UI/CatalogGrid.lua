@@ -388,7 +388,10 @@ local function BuildOwnershipCache()
     if ownershipCacheBuilt then return end
     if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByRecordID then
         -- No housing system on this client: nothing to gate on. Mark ready so
-        -- consumers (the zone-alert notifier) don't retry forever.
+        -- consumers (the zone-alert notifier) don't retry forever, and built
+        -- so every IsCollected call doesn't re-fire the listeners (a listener
+        -- that reads ownership would recurse).
+        ownershipCacheBuilt = true
         ownershipReady = true
         FireOwnershipChanged()
         return

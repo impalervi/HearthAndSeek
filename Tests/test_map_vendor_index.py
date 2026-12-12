@@ -578,8 +578,9 @@ class TestPinsForMap:
         assert pins_for_map(env, idx(env, self.INDEX), 12345) == []
 
     def test_direct_vendors_same_npcid_stay_separate(self, env):
-        # Morta Gage (npcID 252873) is listed as two DIRECT pins on one map:
-        # a 1-item outlier stock and his real, 14-item stock. BuildVendorMap
+        # Shape taken from Morta Gage (npcID 252873) before her data fixup:
+        # two DIRECT pins on one map, a 1-item stray spot and the real
+        # 14-item one. BuildVendorMap
         # Index already keeps direct-vs-direct pins apart when they're
         # farther than SAME_NAME_RADIUS (see TestDedupe); PinsForMap's npcID
         # shortcut must not re-collapse them onto whichever came first when
@@ -655,6 +656,101 @@ class TestChooseDefaultVendor:
 # ---------------------------------------------------------------------------
 # CardItems: the map hover card's missing/collected decor summary.
 # ---------------------------------------------------------------------------
+def detail(env, item_lua, **opts):
+    """MapVendorIndex.DetailVendors -> list of (name, kind) for an item that
+    is already faction-resolved the way the detail panel leaves it."""
+    opts_tbl = env.L("{}")
+    for k, v in opts.items():
+        opts_tbl[k] = v
+    faces = env.MVI.DetailVendors(env.L(item_lua), opts_tbl)
+    return [(faces[i].name, faces[i].kind) for i in range(1, len(faces) + 1)]
+
+
+class TestDetailVendors:
+    """The detail panel's vendor list: primary taken as resolved, no
+    duplicate of it, opposite-faction line excluded, placeholder dropped."""
+
+    def test_coordless_faction_vendor_not_listed_twice(self, env):
+        # Grummle Kafa Refinery shape: ResolveFactionVendor has copied the
+        # coordless neighborhood vendor into the primary fields, and it's
+        # still in factionVendors -> must appear once (was twice).
+        item = """{
+            sourceType="Vendor", vendorName="Brother Dovetail", npcID=500,
+            zone="Founder's Point",
+            factionVendors = {
+                Alliance = { name="Brother Dovetail", npcID=500, zone="Founder's Point" },
+                Horde    = { name="Agra", npcID=501, zone="Razorwind Shores" },
+            },
+        }"""
+        got = detail(env, item, faction="Alliance", primaryName="Brother Dovetail",
+                     excludeKey="501@Razorwind Shores")
+        assert got == [("Brother Dovetail", "primary")]
+
+    def test_item_faction_mismatch_keeps_one_primary(self, env):
+        # Item tagged alliance, viewed by a Horde player whose faction vendor
+        # was resolved into the primary: one entry, not primary + faction.
+        item = """{
+            sourceType="Vendor", faction="alliance", vendorName="Den", npcID=600,
+            mapID=2393, npcX=50, npcY=50,
+            factionVendors = { Horde = { name="Den", npcID=600, mapID=2393, x=50, y=50 } },
+        }"""
+        got = detail(env, item, faction="Horde", primaryName="Den")
+        assert got == [("Den", "primary")]
+
+    def test_additional_same_vendor_as_primary_dropped(self, env):
+        # Same NPC on the same map listed again as an additional vendor
+        # (coordless, so only the key can match it).
+        item = """{
+            sourceType="Vendor", vendorName="Ana", npcID=10, mapID=84,
+            additionalVendors = {
+                { name="Ana", npcID=10, mapID=84 },
+                { name="Bo", npcID=11, mapID=85, x=1, y=1 },
+            },
+        }"""
+        got = detail(env, item, faction="Alliance", primaryName="Ana")
+        assert got == [("Ana", "primary"), ("Bo", "additional")]
+
+    def test_placeholder_primary_dropped_when_real_sellers_exist(self, env):
+        item = """{
+            sourceType="Achievement", vendorName="World Vendors",
+            additionalVendors = {
+                { name="Lyna", npcID=243350, mapID=2393, x=47.9, y=53.4 },
+                { name="Nashua", npcID=258503, mapID=2413, x=51.4, y=50.6 },
+            },
+        }"""
+        got = detail(env, item, faction="Horde", primaryName="World Vendors")
+        assert got == [("Lyna", "additional"), ("Nashua", "additional")]
+
+    def test_placeholder_primary_kept_when_alone(self, env):
+        item = """{ sourceType="Achievement", vendorName="World Vendors" }"""
+        got = detail(env, item, faction="Horde", primaryName="World Vendors")
+        assert got == [("World Vendors", "primary")]
+
+    def test_opposite_faction_and_exclude_key(self, env):
+        item = """{
+            sourceType="Vendor", vendorName="Ana", npcID=10, mapID=84, npcX=1, npcY=1,
+            additionalVendors = {
+                { name="Hordie", npcID=20, mapID=85, x=5, y=5, faction="Horde" },
+                { name="Alt",    npcID=30, mapID=86, x=5, y=5 },
+                { name="Keep",   npcID=40, mapID=87, x=5, y=5 },
+            },
+        }"""
+        got = detail(env, item, faction="Alliance", primaryName="Ana",
+                     excludeKey="30@86")
+        assert got == [("Ana", "primary"), ("Keep", "additional")]
+
+    def test_two_npc_ids_one_seller(self, env):
+        # Thalyssra: additional face under the other NPC ID ~0.7 away.
+        item = """{
+            sourceType="Vendor", vendorName="Thal", npcID=97140, mapID=680,
+            npcX=37.1, npcY=46.5, faction="neutral",
+            additionalVendors = {
+                { name="Thal", npcID=115736, mapID=680, x=36.5, y=45.8, faction="Alliance" },
+            },
+        }"""
+        assert detail(env, item, faction="Alliance", primaryName="Thal") == [("Thal", "primary")]
+
+
 def card(env, decor_ids_lua, items_lua, is_collected_lua, opts=None):
     opts_tbl = env.L("{}")
     if opts:
@@ -698,9 +794,20 @@ class TestCardItems:
 
     def test_max_truncates_and_reports_hidden(self, env):
         res = card(env, "{1,2,3}", self.ITEMS, "function(id) return false end", {"max": 2})
-        assert len(res.list) == 2
+        names = [res.list[i].item.name for i in range(1, len(res.list) + 1)]
+        assert names == ["Ana", "Mid"]   # the cap keeps the FIRST in sort order
         assert res.hidden == 1
         assert res.missing == 3   # unaffected by the display cap
+
+    def test_missing_only_with_max(self, env):
+        # Collected filtered first, then the cap; hidden counts only what the
+        # cap cut from the missing list.
+        is_collected = "function(id) return id == 2 end"   # Ana collected
+        res = card(env, "{1,2,3}", self.ITEMS, is_collected,
+                   {"missingOnly": True, "max": 1})
+        names = [res.list[i].item.name for i in range(1, len(res.list) + 1)]
+        assert names == ["Mid"]
+        assert res.hidden == 1 and res.missing == 2 and res.total == 3
 
     def test_no_iscollected_treats_everything_as_missing(self, env):
         res = card(env, "{1,2}", self.ITEMS, None)

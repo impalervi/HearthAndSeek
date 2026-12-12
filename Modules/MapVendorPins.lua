@@ -31,7 +31,7 @@ function HearthAndSeekVendorPinMixin:OnLoad()
     self:EnableMouse(true)
 end
 
---- data = { x, y, name, npcID, faction, decorIDs, sourceMapID } (from
+--- data = { x, y, name, npcID, faction, decorIDs } (from
 --- MapVendorIndex.PinsForMap; x/y on the 0-100 scale of the viewed map).
 function HearthAndSeekVendorPinMixin:OnAcquired(data)
     self.x = data.x
@@ -43,18 +43,19 @@ function HearthAndSeekVendorPinMixin:OnAcquired(data)
 
     self:SetPosition(data.x / 100, data.y / 100)
 
-    -- Ownership cache is safe to query anytime: it builds itself lazily.
-    local missing = 0
+    -- Greyed when nothing is missing. (RefreshAllData has already built
+    -- the ownership cache before acquiring pins.)
+    local anyMissing = false
     if NS.UI and NS.UI.CatalogGrid_IsCollected then
         for _, decorID in ipairs(self.decorIDs) do
             if not NS.UI.CatalogGrid_IsCollected(decorID) then
-                missing = missing + 1
+                anyMissing = true
+                break
             end
         end
     end
-    self.missingCount = missing
     if self.Icon then
-        self.Icon:SetDesaturated(missing == 0)
+        self.Icon:SetDesaturated(not anyMissing)
     end
 end
 
@@ -284,9 +285,9 @@ local function ShowCard(pin)
     end
     local decorIDs = pin.decorIDs or {}
     local items = NS.CatalogData and NS.CatalogData.Items or {}
-    -- With "Show already collected items" OFF
-    -- (mapVendorPinsMissingOnly) the grid shows just the missing items; the counts line below always reflects the
-    -- vendor's FULL list regardless (CardItems' total/missing are computed
+    -- With "Show already collected items" OFF (mapVendorPinsMissingOnly)
+    -- the grid shows just the missing items; the counts line always
+    -- reflects the vendor's FULL list (CardItems' total/missing are computed
     -- before that filter, only `list`/`hidden` are affected by it).
     local missingOnly = NS.db and NS.db.settings and NS.db.settings.mapVendorPinsMissingOnly
     local cards = NS.MapVendorIndex.CardItems(decorIDs, items, IsCollected, {
@@ -441,7 +442,34 @@ local function isPinnableMapType(mapType)
         or mapType == Enum.UIMapType.Orphan
 end
 
+local refreshing, refreshAgain = false, false
+
 function Provider:RefreshAllData()
+    -- Re-entrancy guard: a redraw requested while one is running (e.g. the
+    -- ownership-changed signal fired from inside it) runs once afterwards
+    -- instead of nesting -- a nested redraw would leave the outer one
+    -- acquiring every pin a second time.
+    if refreshing then
+        refreshAgain = true
+        return
+    end
+    refreshing = true
+    -- Build the ownership cache BEFORE drawing (building it fires the
+    -- ownership-changed signal, which asks for a redraw).
+    if NS.UI and NS.UI.CatalogGrid_EnsureOwnership then
+        NS.UI.CatalogGrid_EnsureOwnership()
+    end
+    refreshAgain = false
+    local ok, err = pcall(self.DrawPins, self)
+    refreshing = false
+    if not ok then error(err, 0) end
+    if refreshAgain then
+        refreshAgain = false
+        self:RefreshAllData()
+    end
+end
+
+function Provider:DrawPins()
     self:RemoveAllData()
 
     if NS.db and NS.db.settings and NS.db.settings.showMapVendorPins == false then
