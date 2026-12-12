@@ -170,3 +170,12 @@ def test_item_names_have_no_html_entities(catalog):
     bad = [(int(d), str(it.name)) for d, it in catalog.Items.items()
            if it.name and re.search(r"&(quot|amp|lt|gt|apos|#\d+);", str(it.name))]
     assert bad == []
+
+
+def test_every_item_has_a_category(catalog):
+    """Items the game leaves uncategorized get one assigned by the pipeline
+    (Tools/scraper/data/assigned_categories.json); without it they can't be
+    found by browsing categories."""
+    bad = [(int(d), str(it.name)) for d, it in catalog.Items.items()
+           if it.subcategoryIDs is None or len(it.subcategoryIDs) == 0]
+    assert bad == []

@@ -34,6 +34,10 @@ EXTRA_JSON = SCRIPT_DIR / "data" / "enriched_catalog_extra.json"
 BOSS_DUMP_JSON = SCRIPT_DIR / "data" / "boss_dump.json"
 FACTION_QUEST_OVERRIDES_JSON = SCRIPT_DIR / "data" / "faction_quest_overrides.json"
 VENDOR_REQUIREMENTS_JSON = SCRIPT_DIR / "data" / "vendor_requirements.json"
+# Categories we assigned (visual review) to items the game leaves
+# uncategorized: decorID -> {"categoryIDs": [..], "subcategoryIDs": [..]}.
+# Applied only while the game still gives the item no category.
+ASSIGNED_CATEGORIES_JSON = SCRIPT_DIR / "data" / "assigned_categories.json"
 SILVERMOON_VENDORS_JSON = SCRIPT_DIR / "data" / "silvermoon_vendors.json"
 THEMES_JSON = SCRIPT_DIR / "data" / "item_themes.json"
 KEYWORDS_JSON = SCRIPT_DIR / "data" / "item_keywords.json"
@@ -430,6 +434,59 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "Dalaran (Northrend)": "Wrath of the Lich King",
     "Temple of Ula'tek": "Midnight",
     "The Labyrinth of Kindo'Jan": "Midnight",
+
+    # Zones that had a uiMapID / continent but no expansion entry
+    "Deadwind Pass": "Classic",
+    "Dustwallow Marsh": "Classic",
+    "Northshire": "Classic",
+    "Silithus": "Classic",
+    "The Cape of Stranglethorn": "Classic",
+    "Westfall": "Classic",
+    "Winterspring": "Classic",
+    "Gilneas": "Cataclysm",
+    "Gilneas City": "Cataclysm",
+    "Crystalsong Forest": "Wrath of the Lich King",
+    "Icecrown": "Wrath of the Lich King",
+    "Gorgrond": "Warlords of Draenor",
+    "Mac'Aree": "Legion",
+    "The Azure Span": "Dragonflight",
+    "The Voidstorm": "Midnight",
+    # Game modes used as the item's "zone" (no map)
+    "Talebound": "Midnight",
+}
+
+# Crafted items have no zone; the recipe's skill tier names the expansion
+# ("Midnight Tailoring (50)", "Outland Alchemy (75)").
+PROFESSION_TIER_EXPANSION: list[tuple[str, str]] = [
+    ("Midnight", "Midnight"),
+    ("Khaz Algar", "The War Within"),
+    ("Dragon Isles", "Dragonflight"),
+    ("Shadowlands", "Shadowlands"),
+    ("Battle for Azeroth", "Battle for Azeroth"),
+    ("Kul Tiran", "Battle for Azeroth"),
+    ("Zandalari", "Battle for Azeroth"),
+    ("Junkyard Tinkering", "Battle for Azeroth"),  # Mechagon
+    ("Legion", "Legion"),
+    ("Draenor", "Warlords of Draenor"),
+    ("Pandaria", "Mists of Pandaria"),
+    ("Cataclysm", "Cataclysm"),
+    ("Northrend", "Wrath of the Lich King"),
+    ("Outland", "The Burning Crusade"),
+    ("Classic", "Classic"),
+]
+
+# Per-item expansion where no zone, vendor or profession tier tells us.
+EXPANSION_OVERRIDES: dict[int, str] = {
+    # Garrison missions ("Missive: Assault on ...") in Draenor
+    925:  "Warlords of Draenor",   # Elodor Barrel
+    8176: "Warlords of Draenor",   # Shadowmoon Open-Air Shed
+    8238: "Warlords of Draenor",   # Draenei Farmer's Trellis
+    # "<Profession> at Midnight" achievement rewards sold by "World Vendors"
+    15402: "Midnight",             # Midnight Alchemist's Shop Sign
+    15405: "Midnight",             # Midnight Enchanter's Shop Sign
+    15411: "Midnight",             # Midnight Leatherworker's Shop Sign
+    15459: "Midnight",             # Midnight Tailor's Shop Sign
+    28632: "Legion",               # Eredath Worktable ("Gather: Argus")
 }
 
 # ---------------------------------------------------------------------------
@@ -1618,12 +1675,25 @@ def _auto_generate_faction_vendors(catalog: list[dict[str, Any]]) -> int:
 
 
 def get_expansion(item: dict[str, Any]) -> str:
+    override = EXPANSION_OVERRIDES.get(item.get("decorID"))
+    if override:
+        return override
     zone = item.get("zone") or ""
     if not zone:
         zone = _fixup_zone(item)
     if not zone:
-        return "Unknown"
-    return ZONE_TO_EXPANSION.get(zone, "Unknown")
+        # The curated vendor entry supplies the zone at serialization time
+        # (e.g. Chel the Chip -> Zul'Aman); use it here too.
+        vname = get_vendor_name(item)
+        vc = resolve_vendor_override(vname, "") if vname else None
+        zone = (vc or {}).get("zone") or ""
+    if zone in ZONE_TO_EXPANSION:
+        return ZONE_TO_EXPANSION[zone]
+    prof = item.get("profession") or ""
+    for tier, expansion in PROFESSION_TIER_EXPANSION:
+        if prof.startswith(tier):
+            return expansion
+    return "Unknown"
 
 
 # ---------------------------------------------------------------------------
@@ -2340,6 +2410,11 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             if v.get("faction"):
                 av["faction"] = v["faction"]
             additional_vendors.append(av)
+
+    # The vendor passes above can settle the zone (curated / WoWDB location);
+    # an expansion still unknown from the pre-pass comes from that zone.
+    if expansion == "Unknown" and item_zone in ZONE_TO_EXPANSION:
+        expansion = ZONE_TO_EXPANSION[item_zone]
 
     # Required fields: always emitted (runtime code assumes these exist)
     required_fields = [
@@ -3178,6 +3253,23 @@ def main() -> None:
     if manual_fix_count:
         logger.info("Applied MANUAL_ITEM_FIXUPS to %d items", manual_fix_count)
 
+    assigned = {}
+    if ASSIGNED_CATEGORIES_JSON.exists():
+        with open(ASSIGNED_CATEGORIES_JSON, encoding="utf-8") as fh:
+            assigned = json.load(fh)
+    assigned_count = 0
+    for item in catalog:
+        if item.get("categoryIDs") or item.get("subcategoryIDs"):
+            continue  # the game's own category always wins
+        ac = assigned.get(str(item.get("decorID")))
+        if ac:
+            item["categoryIDs"] = list(ac["categoryIDs"])
+            item["subcategoryIDs"] = list(ac["subcategoryIDs"])
+            assigned_count += 1
+    if assigned_count:
+        logger.info("Applied assigned categories to %d uncategorized items",
+                    assigned_count)
+
     # WoWDB is the source of truth for item sources: give vendor-less items the
     # vendor WoWDB lists, BEFORE source types / indexes are derived below.
     wdb_reclass, wdb_filled = apply_wowdb_classification(catalog)
@@ -3295,6 +3387,12 @@ def main() -> None:
             if not item.get("npcID") and source_detail in DROP_NPC_IDS:
                 item["npcID"] = DROP_NPC_IDS[source_detail]
                 npc_fixup_count += 1
+        # Game-mode items (Talebound) have no zone; the mode is their "zone"
+        if not item.get("zone"):
+            for s in item.get("sources") or []:
+                if s.get("type") == "Game Mode" and s.get("value"):
+                    item["zone"] = s["value"]
+                    break
         # Apply TREASURE_FIXUPS zone to item dict so expansion/index picks it up
         tf = TREASURE_FIXUPS.get(item["decorID"])
         if tf and source_type == "Treasure" and "zone" in tf:

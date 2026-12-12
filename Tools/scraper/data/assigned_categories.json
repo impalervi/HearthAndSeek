@@ -1,0 +1,1080 @@
+{
+  "1140": {
+    "name": "Unearthed Amani Sarcophagus Lid",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Flat carved stone sarcophagus lid; paired with base"
+  },
+  "1147": {
+    "name": "Rutaani Sporepod",
+    "categoryIDs": [
+      6
+    ],
+    "subcategoryIDs": [
+      26
+    ],
+    "confidence": "high",
+    "notes": "Small budding plant pod"
+  },
+  "1150": {
+    "name": "Unearthed Amani Sarcophagus Base",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Open stone sarcophagus base"
+  },
+  "1426": {
+    "name": "Vessel of the Howling Ossuary",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Tall troll urn/vessel"
+  },
+  "1430": {
+    "name": "Purified Troll Urn",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Roped urn"
+  },
+  "1909": {
+    "name": "Purified Floating Lantern",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      19
+    ],
+    "confidence": "high",
+    "notes": "Small glowing floating lantern"
+  },
+  "2299": {
+    "name": "Grand Aethercharged Crystal",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "No thumbnail; classified by name (crystal ornament)"
+  },
+  "3881": {
+    "name": "Kotmogu Orb of Power",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Decorative orb"
+  },
+  "5131": {
+    "name": "Spirit-Touched Amani Mask",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      12
+    ],
+    "confidence": "medium",
+    "notes": "Tribal mask, typically wall-displayed"
+  },
+  "5853": {
+    "name": "Tusked Weapon Rack",
+    "categoryIDs": [
+      1
+    ],
+    "subcategoryIDs": [
+      6
+    ],
+    "confidence": "medium",
+    "notes": "Weapon rack -> storage"
+  },
+  "7607": {
+    "name": "Conclave Pedestal",
+    "categoryIDs": [
+      1
+    ],
+    "subcategoryIDs": [
+      7
+    ],
+    "confidence": "medium",
+    "notes": "Display pedestal"
+  },
+  "8768": {
+    "name": "Netherlight Command Map",
+    "categoryIDs": [
+      1
+    ],
+    "subcategoryIDs": [
+      5
+    ],
+    "confidence": "medium",
+    "notes": "Round command map table"
+  },
+  "8770": {
+    "name": "Jagged Orgrimmar Trellis",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      4
+    ],
+    "confidence": "medium",
+    "notes": "Spiked lattice fence/trellis panel"
+  },
+  "8772": {
+    "name": "Draenic Forge",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Forge"
+  },
+  "9289": {
+    "name": "Purified Crude Axe",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      15
+    ],
+    "confidence": "medium",
+    "notes": "Decorative crude axe keepsake"
+  },
+  "9472": {
+    "name": "Coal-Fired Stovetop",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "medium",
+    "notes": "Coal stove appliance"
+  },
+  "9627": {
+    "name": "Purified Crude Hammer",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      15
+    ],
+    "confidence": "medium",
+    "notes": "No thumbnail; by name, sibling of Purified Crude Axe"
+  },
+  "10343": {
+    "name": "Sticky Lever",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      51
+    ],
+    "confidence": "medium",
+    "notes": "Tinker machine part (lever)"
+  },
+  "10344": {
+    "name": "Dual-Action Turbo Pro Lever",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      51
+    ],
+    "confidence": "medium",
+    "notes": "Tinker machine part (lever)"
+  },
+  "10345": {
+    "name": "Mechanical Gauge",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      51
+    ],
+    "confidence": "medium",
+    "notes": "Tinker machine part (gauge)"
+  },
+  "10347": {
+    "name": "Lively Pistons",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      51
+    ],
+    "confidence": "medium",
+    "notes": "Tinker machine part (pistons)"
+  },
+  "10368": {
+    "name": "Ogre Champion's Prized Skull",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Skull trophy"
+  },
+  "10542": {
+    "name": "\"Eversong Lantern\" Painting",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      12
+    ],
+    "confidence": "medium",
+    "notes": "No thumbnail; painting by name"
+  },
+  "10913": {
+    "name": "Champion Brawler's Gloves",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      12
+    ],
+    "confidence": "medium",
+    "notes": "Gloves hanging on chain hook; wall trophy"
+  },
+  "10963": {
+    "name": "Valdrakken Oven",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Oven appliance"
+  },
+  "11274": {
+    "name": "Stormwind Forge",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Forge"
+  },
+  "11325": {
+    "name": "Amani Spearhunter's Spit",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      13
+    ],
+    "confidence": "high",
+    "notes": "Roasting spit with boar"
+  },
+  "11374": {
+    "name": "Draenei Crystal Forge",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Crystal forge"
+  },
+  "11375": {
+    "name": "Dalaran Runic Anvil",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Anvil"
+  },
+  "11378": {
+    "name": "Pandaren Alchemist's Retort",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "medium",
+    "notes": "Alchemy retort apparatus"
+  },
+  "11379": {
+    "name": "Orcish Felblood Cauldron",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "medium",
+    "notes": "Bubbling cauldron, crafting station"
+  },
+  "11381": {
+    "name": "Boralus Bottle Lamp",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      19
+    ],
+    "confidence": "high",
+    "notes": "Glowing bottle lamp"
+  },
+  "11385": {
+    "name": "Veil-Secured Animacone",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Anima container/cone ornament"
+  },
+  "11387": {
+    "name": "Dragon's Elixir Bottle",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Decorative elixir bottle"
+  },
+  "11431": {
+    "name": "Aldor Stellar Console",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "medium",
+    "notes": "Arcane console device"
+  },
+  "11436": {
+    "name": "Venthyr Anima Bottle",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Decorative anima bottle"
+  },
+  "11439": {
+    "name": "Stampwhistle's Postal Portal",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Mailbox / postal portal"
+  },
+  "11456": {
+    "name": "Scroll of K'aresh's Fall",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      12
+    ],
+    "confidence": "high",
+    "notes": "Hanging scroll"
+  },
+  "11500": {
+    "name": "Sin'dorei Crafter's Forge",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Forge"
+  },
+  "11911": {
+    "name": "Failed Failure Detection Pylon",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      51
+    ],
+    "confidence": "medium",
+    "notes": "Gadget pylon, no clear function"
+  },
+  "11912": {
+    "name": "Dalaran Auto-Hammer",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Mechanical hammer crafting device"
+  },
+  "12164": {
+    "name": "Drust Enchanter's Rod",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      15
+    ],
+    "confidence": "medium",
+    "notes": "Enchanter's rod/staff prop"
+  },
+  "14631": {
+    "name": "Smoldering Energy Forge",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Forge"
+  },
+  "15155": {
+    "name": "Bubbling Haranir Cauldron",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "medium",
+    "notes": "Cauldron, crafting station"
+  },
+  "15266": {
+    "name": "Amani Forgemaster's Workbench",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "high",
+    "notes": "Workbench"
+  },
+  "16086": {
+    "name": "Stranglekelp Sack",
+    "categoryIDs": [
+      1
+    ],
+    "subcategoryIDs": [
+      6
+    ],
+    "confidence": "medium",
+    "notes": "Sack of herbs -> storage"
+  },
+  "16095": {
+    "name": "Amani Fishing Canoe",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      9
+    ],
+    "confidence": "medium",
+    "notes": "Full-size canoe"
+  },
+  "20632": {
+    "name": "Devouring Ritual Spire",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      9
+    ],
+    "confidence": "medium",
+    "notes": "Large void spire with floating shards"
+  },
+  "22145": {
+    "name": "Preyhunter's Scaled Effigy",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Statue on pedestal"
+  },
+  "22146": {
+    "name": "Preyhunter's Fanged Effigy",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Statue on pedestal"
+  },
+  "22147": {
+    "name": "Preyhunter's Fanged Bust",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Bust on pedestal"
+  },
+  "22148": {
+    "name": "Preyhunter's Terror Effigy",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Statue on pedestal"
+  },
+  "23552": {
+    "name": "Tusked Amani Canoe",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      9
+    ],
+    "confidence": "medium",
+    "notes": "Full-size canoe"
+  },
+  "24512": {
+    "name": "Soulcoiler Skull",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Giant skull bone prop"
+  },
+  "24519": {
+    "name": "Soulcoiler Jaw",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Giant jawbone prop"
+  },
+  "24890": {
+    "name": "Preyhunter's Scaled Bust",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Bust on pedestal"
+  },
+  "24891": {
+    "name": "Preyhunter's Terror Bust",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Bust on pedestal"
+  },
+  "25131": {
+    "name": "The Venomous Abyss Aureate Trophy",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Trophy statue"
+  },
+  "25132": {
+    "name": "The Venomous Abyss Gleaming Trophy",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Trophy statue"
+  },
+  "25133": {
+    "name": "The Venomous Abyss Argent Trophy",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Trophy statue"
+  },
+  "25139": {
+    "name": "Venomous Defender's Barricade",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      10
+    ],
+    "confidence": "medium",
+    "notes": "Thorny log barricade"
+  },
+  "26009": {
+    "name": "Simple Hallow's End Candle",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      19
+    ],
+    "confidence": "high",
+    "notes": "Candle"
+  },
+  "26010": {
+    "name": "Candlelit Smiling Jack-o'-Lantern",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      19
+    ],
+    "confidence": "high",
+    "notes": "Lit jack-o'-lantern"
+  },
+  "26011": {
+    "name": "Candlelit Shrieking Jack-o'-Lantern",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      19
+    ],
+    "confidence": "high",
+    "notes": "Lit jack-o'-lantern"
+  },
+  "26012": {
+    "name": "Candlelit Ogre Jack-o'-Lantern",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      19
+    ],
+    "confidence": "high",
+    "notes": "Lit jack-o'-lantern"
+  },
+  "26013": {
+    "name": "Scarecrow Pepe",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Owl figurine"
+  },
+  "26015": {
+    "name": "Apple Bobbing Bucket",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      13
+    ],
+    "confidence": "high",
+    "notes": "Apple bobbing tub"
+  },
+  "26016": {
+    "name": "Filled Candy Bucket",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      13
+    ],
+    "confidence": "high",
+    "notes": "Candy bucket"
+  },
+  "26017": {
+    "name": "Spidery Witch Hat",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      15
+    ],
+    "confidence": "medium",
+    "notes": "Witch hat prop"
+  },
+  "26018": {
+    "name": "Eternally Powered Glowskull",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      18
+    ],
+    "confidence": "high",
+    "notes": "Glowing skull hanging from rope"
+  },
+  "26019": {
+    "name": "Spooky Scarecrow",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Freestanding scarecrow"
+  },
+  "26020": {
+    "name": "Buckled Witch Hat",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      15
+    ],
+    "confidence": "medium",
+    "notes": "Witch hat prop"
+  },
+  "26050": {
+    "name": "Enchanted Hallow's End Candle",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      19
+    ],
+    "confidence": "high",
+    "notes": "Candle"
+  },
+  "26051": {
+    "name": "Unlit Smiling Jack-o'-Lantern",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Unlit jack-o'-lantern (no light) -> ornamental; lit siblings in Lighting"
+  },
+  "26052": {
+    "name": "Unlit Shrieking Jack-o'-Lantern",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Unlit jack-o'-lantern (no light) -> ornamental; lit siblings in Lighting"
+  },
+  "26053": {
+    "name": "Unlit Ogre Jack-o'-Lantern",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Unlit jack-o'-lantern (no light) -> ornamental; lit siblings in Lighting"
+  },
+  "26054": {
+    "name": "Horrific Head of the Horseman",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Glowing green horseman head prop; could be Lighting"
+  },
+  "26097": {
+    "name": "Vilescar Weapon Rack",
+    "categoryIDs": [
+      1
+    ],
+    "subcategoryIDs": [
+      6
+    ],
+    "confidence": "medium",
+    "notes": "Weapon rack -> storage"
+  },
+  "26613": {
+    "name": "Warrens Candlecooker",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      13
+    ],
+    "confidence": "medium",
+    "notes": "Cooking pot over candles -> cookware"
+  },
+  "26882": {
+    "name": "Heartsbane Ritual Markings",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      14
+    ],
+    "confidence": "high",
+    "notes": "Ritual markings on the floor"
+  },
+  "26883": {
+    "name": "Heartsbane Stone Circle",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      14
+    ],
+    "confidence": "medium",
+    "notes": "Ring of small stones on ground"
+  },
+  "26884": {
+    "name": "Heartsbane Banner",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      12
+    ],
+    "confidence": "medium",
+    "notes": "Banner (freestanding pole)"
+  },
+  "26885": {
+    "name": "Ominous Heartsbane Shrine",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Shrine with banners"
+  },
+  "26886": {
+    "name": "Ominous Heartsbane Banner",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      12
+    ],
+    "confidence": "medium",
+    "notes": "Banner (freestanding pole)"
+  },
+  "26887": {
+    "name": "Elaborate Heartsbane Doom Catcher",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Hanging dreamcatcher-like charm"
+  },
+  "26888": {
+    "name": "Heartsbane Doom Catcher",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "medium",
+    "notes": "Hanging dreamcatcher-like charm"
+  },
+  "26889": {
+    "name": "Heartsbane Candle",
+    "categoryIDs": [
+      4
+    ],
+    "subcategoryIDs": [
+      19
+    ],
+    "confidence": "high",
+    "notes": "Candle"
+  },
+  "28534": {
+    "name": "Venthyr Fence",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      4
+    ],
+    "confidence": "high",
+    "notes": "Fence section"
+  },
+  "28535": {
+    "name": "Venthyr Fencepost",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      4
+    ],
+    "confidence": "high",
+    "notes": "Fence post"
+  },
+  "28566": {
+    "name": "Venthyr Alchemy Rack",
+    "categoryIDs": [
+      5
+    ],
+    "subcategoryIDs": [
+      22
+    ],
+    "confidence": "medium",
+    "notes": "Alchemy rack, crafting station"
+  },
+  "31617": {
+    "name": "Greatfeather Pepe",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Owl figurine"
+  },
+  "31620": {
+    "name": "Gilded Red Wrapped Gift",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Gift"
+  },
+  "31622": {
+    "name": "Small Green Wrapped Gift",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Gift"
+  },
+  "31623": {
+    "name": "Candy Cane Rope Pole",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      10
+    ],
+    "confidence": "medium",
+    "notes": "Stanchion post"
+  },
+  "31626": {
+    "name": "Winter Veil Wreath",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      12
+    ],
+    "confidence": "high",
+    "notes": "Wreath"
+  },
+  "31627": {
+    "name": "Candy Cane Rope Line",
+    "categoryIDs": [
+      2
+    ],
+    "subcategoryIDs": [
+      10
+    ],
+    "confidence": "medium",
+    "notes": "Stanchion with rope barrier"
+  },
+  "31824": {
+    "name": "Gilded Black Wrapped Gift",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Gift"
+  },
+  "31825": {
+    "name": "Gilded Black Gift Box",
+    "categoryIDs": [
+      3
+    ],
+    "subcategoryIDs": [
+      11
+    ],
+    "confidence": "high",
+    "notes": "Gift box"
+  }
+}
