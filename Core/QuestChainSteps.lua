@@ -39,14 +39,16 @@ local function QuestName(questID, entry, fallbackName)
 end
 
 --- Versions of the step questID belongs to (primary first), or nil for an
--- ordinary single-version step. A decor-reward quest only counts versions
--- that are themselves decor quests: the game may tie the decor unlock to one
--- version only, so completing another must not mark the decor as unlocked.
-function Steps.GetVariants(questID)
+-- ordinary single-version step. With decorOnly (checking an item's OWN reward
+-- quest), a decor quest only counts versions that are themselves decor
+-- quests: the game may tie the decor unlock to one version, so completing
+-- another must not mark the decor as unlocked. As an earlier step in some
+-- other item's chain, any version counts.
+function Steps.GetVariants(questID, decorOnly)
     local qc = NS.QuestChains
     local entry = qc and questID and qc[questID]
     local variants = entry and entry.variants
-    if not (variants and entry.isDecorQuest) then return variants end
+    if not (decorOnly and variants and entry.isDecorQuest) then return variants end
     local counted = {}
     for _, vid in ipairs(variants) do
         local ve = qc[vid]
@@ -58,10 +60,11 @@ function Steps.GetVariants(questID)
 end
 
 --- True when questID, or any other version of its step, is completed.
-function Steps.IsStepComplete(questID)
+-- decorOnly: questID is the item's own reward quest (see GetVariants).
+function Steps.IsStepComplete(questID, decorOnly)
     if not questID then return false end
     if IsFlaggedCompleted(questID) then return true end
-    local variants = Steps.GetVariants(questID)
+    local variants = Steps.GetVariants(questID, decorOnly)
     if variants then
         for _, vid in ipairs(variants) do
             if vid ~= questID and IsFlaggedCompleted(vid) then return true end
@@ -108,7 +111,9 @@ local function MakeEntry(questID, isTarget, fallbackName)
         -- when another version is the one shown.
         isDecorQuest = (entry and entry.isDecorQuest)
             or (stepEntry and stepEntry.isDecorQuest) or false,
-        variants = Steps.GetVariants(shownID),
+        variants = Steps.GetVariants(shownID, isTarget),
+        -- The chain's own reward step only counts decor versions
+        decorOnly = isTarget or nil,
     }
 end
 
@@ -163,7 +168,7 @@ function Steps.CountCompleted(chain)
     local completed, firstIdx = 0, nil
     if not chain then return completed, firstIdx end
     for idx, entry in ipairs(chain) do
-        if entry.questID and Steps.IsStepComplete(entry.questID) then
+        if entry.questID and Steps.IsStepComplete(entry.questID, entry.decorOnly) then
             completed = completed + 1
         elseif not firstIdx then
             firstIdx = idx
@@ -176,7 +181,7 @@ end
 function Steps.FirstIncomplete(chain)
     if not chain then return nil end
     for _, entry in ipairs(chain) do
-        if entry.questID and not Steps.IsStepComplete(entry.questID) then
+        if entry.questID and not Steps.IsStepComplete(entry.questID, entry.decorOnly) then
             return entry.questID
         end
     end

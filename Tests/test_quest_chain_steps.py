@@ -42,6 +42,8 @@ return {
     [50] = { name = "Bargain", prereqs = { 40 }, variants = { 50, 51 },
              isDecorQuest = true, decorID = 8 },
     [51] = { name = "Bargain", prereqs = { 40 }, variants = { 50, 51 } },
+    -- a later decor quest whose chain passes through 50's group
+    [70] = { name = "After Bargain", prereqs = { 50 }, isDecorQuest = true, decorID = 6 },
     -- decor quest whose every version is a decor quest
     [60] = { name = "Shelves", prereqs = {}, variants = { 60, 61 },
              isDecorQuest = true, decorID = 7 },
@@ -132,20 +134,37 @@ class TestBuildChain:
         assert c[-1].isDecorQuest is True
 
     def test_decor_quest_ignores_non_decor_variant(self, env):
-        # Only quest 50 carries the decor: doing version 51 must not mark the
-        # decor unlocked (the game may tie the unlock to one version).
+        # Only quest 50 carries the decor: as the item's OWN reward quest,
+        # doing version 51 must not mark the decor unlocked (the game may tie
+        # the unlock to one version).
         steps, done, _, chain = env
         done(51)
-        assert steps.IsStepComplete(50) is False
-        assert chain(50)[-1].variants is None
+        assert steps.IsStepComplete(50, True) is False
+        c = chain(50)
+        assert c[-1].variants is None
+        assert c[-1].decorOnly is True
+        assert steps.FirstIncomplete(steps.BuildChain(50)) == 10
+        done(10, 21, 30, 40)
+        assert steps.FirstIncomplete(steps.BuildChain(50)) == 50
         done(50)
+        assert steps.IsStepComplete(50, True) is True
+
+    def test_decor_quest_as_earlier_step_counts_any_version(self, env):
+        # Regression (pre-merge review): quest 50 is also a prereq of 70; in
+        # 70's chain any version of 50 completes the step.
+        steps, done, _, chain = env
+        done(10, 21, 30, 40, 51)
         assert steps.IsStepComplete(50) is True
+        c = chain(70)
+        assert [e.questID for e in c][-2:] == [51, 70]
+        assert c[-2].decorOnly is None
+        assert steps.FirstIncomplete(steps.BuildChain(70)) == 70
 
     def test_decor_quest_counts_decor_variants(self, env):
         # When every version is itself a decor quest, any one completes it.
         steps, done, _, _ = env
         done(61)
-        assert steps.IsStepComplete(60) is True
+        assert steps.IsStepComplete(60, True) is True
 
     def test_unknown_quest_synthetic_entry(self, env):
         _, _, _, chain = env

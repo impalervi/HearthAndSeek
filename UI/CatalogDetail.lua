@@ -4834,11 +4834,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
 
     -- When the decor reward quest is completed, strip incomplete quests from
     -- the chain display — they weren't true prerequisites.
-    if chain and item.questID and Steps.IsStepComplete(item.questID) then
+    if chain and item.questID and Steps.IsStepComplete(item.questID, true) then
         local filtered = {}
         for _, entry in ipairs(chain) do
             if not entry.questID
-                or Steps.IsStepComplete(entry.questID) then
+                or Steps.IsStepComplete(entry.questID, entry.decorOnly) then
                 filtered[#filtered + 1] = entry
             end
         end
@@ -5032,7 +5032,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 local ci = displayEntry.chainIdx
                 local entry = chain[ci]
                 local isComplete = entry.questID
-                    and Steps.IsStepComplete(entry.questID)
+                    and Steps.IsStepComplete(entry.questID, entry.decorOnly)
                 local prefix, color
 
                 if not entry.questID then
@@ -5374,7 +5374,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     -- If the final quest (the one that rewards the decor) is already completed,
     -- treat the chain as complete even if earlier quests are incomplete.
     -- Those earlier quests were not true prerequisites.
-    if chainAffectsNav and Steps.IsStepComplete(item.questID) then
+    if chainAffectsNav and Steps.IsStepComplete(item.questID, true) then
         chainComplete = true
         firstIncomplete = nil
     end
