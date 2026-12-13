@@ -13,7 +13,7 @@ Improvements
 - New items from older zones (Argus, Shadowlands, Kul Tiras, Outland, Timeless Isle) now show under the right expansion in the Zone filter.
 - About 400 more items now show their expansion: crafted items use the recipe's expansion, missing zones were filled in (e.g. Head of the Broodmother is Classic), and Talebound items have their own "Talebound" zone.
 - 98 items the game leaves uncategorized now have a category, so they show up when browsing by category.
-- 17 items the game lists with no source now say how to get them (e.g. the World Cup decor in Silvermoon, the Mechagon Homeware Kit items), based on well-upvoted Wowhead comments.
+- 17 items the game lists with no source now have one (vendor, boss drop, container or zone), e.g. the World Cup decor sold by Richmond in Silvermoon City and the Mechagon Homeware Kit items, based on well-upvoted Wowhead comments.
 
 Fixes
 - Corrected vendor locations for several items, including Shadowmoon Valley, Nagrand and The Maelstrom vendors that pointed at the wrong expansion's map, Morta Gage in Arcantina, and Sergeant Crowler in Lunarfall.

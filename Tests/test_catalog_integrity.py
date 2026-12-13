@@ -75,6 +75,13 @@ def _faction_vendors_have_coords(it):
     return bool(faces) and all(f.x is not None and f.y is not None for f in faces)
 
 
+def _inside_instance(catalog, it):
+    """A vendor standing inside a dungeon (Cravitz Lorent in Murder Row) has no
+    world pin; the map opens on the dungeon entrance's map instead."""
+    de = catalog.DungeonEntrances
+    return de is not None and de[it.zone] is not None
+
+
 def test_non_neighborhood_vendor_items_have_coords(catalog):
     """A non-neighborhood vendor item that resolves to a map should also carry
     coords, else the map opens with no waypoint pin (Naigtal also had no coords)."""
@@ -85,7 +92,8 @@ def test_non_neighborhood_vendor_items_have_coords(catalog):
                 and str(it.zone) not in COORDLESS_ZONES
                 and _resolvable_map(it, z2m)
                 and (it.npcX is None or it.npcY is None)
-                and not _faction_vendors_have_coords(it)):
+                and not _faction_vendors_have_coords(it)
+                and not _inside_instance(catalog, it)):
             broken.append((int(did), str(it.name), str(it.zone)))
     assert not broken, (
         "%d non-neighborhood vendor item(s) with no coords (map opens, no pin). "

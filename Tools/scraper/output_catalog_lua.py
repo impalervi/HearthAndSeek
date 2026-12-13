@@ -451,6 +451,11 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "Mac'Aree": "Legion",
     "The Azure Span": "Dragonflight",
     "The Voidstorm": "Midnight",
+    # Dungeons named by Wowhead comments (12.1.7 cleanup)
+    "Auchindoun": "Warlords of Draenor",
+    "Operation: Mechagon": "Battle for Azeroth",
+    "Ruby Life Pools": "Dragonflight",
+    "Darkflame Cleft": "The War Within",
     # Game modes used as the item's "zone" (no map)
     "Talebound": "Midnight",
 }
@@ -493,24 +498,11 @@ EXPANSION_OVERRIDES: dict[int, str] = {
     22147: "Midnight", 24889: "Midnight", 24890: "Midnight", 25129: "Midnight",
     25337: "Midnight",
     26013: "Midnight",             # Scarecrow Pepe (user)
-    # From highly upvoted Wowhead comments (see SOURCE_NOTES below)
-    764:   "The War Within",       # Councilward's Jeweled Goblet
-    1261:  "The War Within",       # Very Reliable Undermine Lamppost
-    11934: "The War Within",       # Waxmaster's Candle Rack
-    2324:  "Battle for Azeroth",   # Retired Industrial Gnomegrabber
-    2431:  "Battle for Azeroth",   # Self-Sealing Stembarrel
-    2434:  "Battle for Azeroth",   # Small H.O.M.E. Cog
-    10887: "Battle for Azeroth",   # Gnomish Tesla Tower
-    11814: "Battle for Azeroth",   # Gnomeregan Recyli-Kiln
-    2523:  "Midnight",             # "Shu'halo Perspective" Painting
-    5796:  "Midnight",             # Sin'dorei Golden Welcome
-    23706: "Midnight",             # Prized Orb of Azeroth
-    24193: "Midnight",             # Framed Horde Pride
-    24194: "Midnight",             # Framed Alliance Pride
-    8178:  "Warlords of Draenor",  # Draenic Ottoman
-    11163: "Dragonflight",         # Valdrakken Hanging Lamp
-    11754: "Legion",               # Bloodtotem Banner
-    2241:  "Classic",              # Square Stormpike Table
+    5796:  "Midnight",             # Sin'dorei Golden Welcome (no zone)
+    # Only source is the 12.1 housing quest "A Curated Gift" (Arcanostorage
+    # Sphere), like 5796
+    1154: "Midnight", 1730: "Midnight", 2587: "Midnight", 9290: "Midnight",
+    10368: "Midnight",
 }
 
 # ---------------------------------------------------------------------------
@@ -807,6 +799,10 @@ VENDOR_COORDS: dict[str, dict] = {
     "Berazus":                 {"npcID": 89939,  "x": 47.9, "y": 23.8, "mapID": 630,  "zone": "Azsuna"},
     "Rasil Fireborne":         {"npcID": 112716, "x": 43.5, "y": 49.6, "mapID": 627,  "zone": "Dalaran"},
     "Halenthos Brightstride":  {"npcID": 252043, "x": 67.6, "y": 34.0, "mapID": 627,  "zone": "Dalaran"},
+    # World Cup decor vendor at the Silvermoon football pitch (npc=267859)
+    "Richmond":                {"npcID": 267859, "x": 39.4, "y": 59.2, "mapID": 2393, "zone": "Silvermoon City"},
+    # Alterac Valley quartermaster, Alliance (npc=13217)
+    "Thanthaldis Snowgleam":   {"npcID": 13217,  "x": 44.6, "y": 46.4, "mapID": 25,   "zone": "Hillsbrad Foothills"},
     # Retail Dalaran toy shop (user, 2026-12-12); Wowhead npc=96483
     "Jepetto Joybuzz":         {"npcID": 96483,  "x": 43.4, "y": 45.4, "mapID": 627,  "zone": "Dalaran"},
     "Val'zuun":                {"npcID": 105333, "x": 67.5, "y": 63.4, "mapID": 628,  "zone": "Dalaran Sewers"},
@@ -1150,44 +1146,43 @@ _KIATKE_FACTION_VENDORS = {
 for _did in (31693, 31694, 31695, 31696):
     MANUAL_ITEM_FIXUPS[_did] = {"factionVendors": _KIATKE_FACTION_VENDORS}
 
-# How to get items the game lists with no source, taken ONLY from highly
-# upvoted (+5 or more) Wowhead item comments (checked 2026-12-12; rating of the
-# comment used in brackets). Shown as the detail panel's source note.
-_HOMEWARE_KIT = ("Random reward from a Self-Assembling Homeware Kit, which some "
-                 "Mechagon daily quests award instead of their usual reward. "
-                 "Check every Mechagon daily, including low-level ones.")  # [+74]
-_WORLD_CUP = ("World Cup: at the football pitch in Silvermoon City (39.4, 59.2) "
-              "buy 3 Practice Balls and a tabard of participation from Richmond, "
-              "wear the tabard and kick 3 goals for the GOAL achievement, then "
-              "buy this from Richmond for 5000g.")  # [+12]
-SOURCE_NOTES: dict[int, str] = {
-    764:   "Rare drop from the progression chests of the Theater Troupe event "
-           "on the Isle of Dorn.",  # [+31]
-    1261:  "Chance to be sent to your bags after the 10th job of a delivery "
-           "streak in Undermine. Tip: after the 10th job, go to Dornogal for "
-           "30 seconds and come back for another chance.",  # [+87]
-    2324:  _HOMEWARE_KIT,
-    2431:  _HOMEWARE_KIT,
-    2434:  _HOMEWARE_KIT,
-    2523:  "Sold by Cravitz Lorent in the Murder Row dungeon, near the first "
-           "boss. The price drops from 9,999,999g to 999g while you carry all "
-           "13 of Soothsayer Sargle's Fortunes (Auction House).",  # [+88, +56]
-    5796:  "Found in an Arcanostorage Sphere (a level 10 house earns one per "
-           "week).",  # [+7]
-    8178:  "Drops from Teron'gor in Auchindoun.",  # [+9, +20]
-    10887: "Drops in Operation: Mechagon.",  # [+10]
-    11163: "Drops from the last boss of Ruby Life Pools.",  # [+13]
-    11754: "From the Highmountain Tribe paragon cache.",  # [+31, +27]
-    11814: "From epic Strange Recycling Requisition boxes in Mechagon.",  # [+10, +9]
-    11934: "Drops from The Darkness in Darkflame Cleft.",  # [+17]
-    23706: _WORLD_CUP,
-    24193: _WORLD_CUP,
-    24194: _WORLD_CUP,
-    2241:  "Sold by Thanthaldis Snowgleam for 1 Mark of Honor (Alliance "
-           "only).",  # [+15, +9]
+# Sources for items the game lists with none, inferred ONLY from highly
+# upvoted (+5 or more) Wowhead item comments that name a specific vendor, boss,
+# container or zone (checked 2026-12-12; comment rating in brackets). Named
+# NPCs were verified against Wowhead's NPC data; their pins are curated in
+# VENDOR_COORDS. Structured fields only -- no free-text hints.
+def _src(stype: str, value: str, zone: str | None = None, **extra: Any) -> dict:
+    fix: dict[str, Any] = {"sources": [{"type": stype, "value": value}]}
+    if zone:
+        fix["zone"] = zone
+    if stype == "Vendor":
+        fix["vendor"] = value
+    fix.update(extra)
+    return fix
+
+
+COMMENT_SOURCES: dict[int, dict] = {
+    764:   _src("Treasure", "Theater Troupe Chest", "Isle of Dorn"),        # [+31]
+    1261:  _src("Other", "Delivery Job Streak", "Undermine"),              # [+87]
+    2324:  _src("Treasure", "Self-Assembling Homeware Kit", "Mechagon"),   # [+15] -> kit [+74]
+    2431:  _src("Treasure", "Self-Assembling Homeware Kit", "Mechagon"),   # [+9]
+    2434:  _src("Treasure", "Self-Assembling Homeware Kit", "Mechagon"),   # [+9]
+    2523:  _src("Vendor", "Cravitz Lorent", "Murder Row", npcID=245183),    # [+88, +56]
+    5796:  _src("Treasure", "Arcanostorage Sphere"),                        # [+7]
+    8178:  _src("Drop", "Teron'gor", "Auchindoun"),                         # [+9]
+    10887: _src("Drop", "Operation: Mechagon", "Operation: Mechagon"),      # [+10]
+    11163: _src("Drop", "Kyrakka and Erkhart Stormvein", "Ruby Life Pools"),  # [+13]
+    11754: _src("Treasure", "Highmountain Tribe Paragon Cache", "Highmountain"),  # [+31, +27]
+    11814: _src("Treasure", "Strange Recycling Requisition", "Mechagon"),  # [+10, +9]
+    11934: _src("Drop", "The Darkness", "Darkflame Cleft"),                # [+17]
+    23706: _src("Vendor", "Richmond", "Silvermoon City"),                  # [+12]
+    24193: _src("Vendor", "Richmond", "Silvermoon City"),                  # [+12] (same comment)
+    24194: _src("Vendor", "Richmond", "Silvermoon City"),                  # [+12]
+    2241:  _src("Vendor", "Thanthaldis Snowgleam", "Hillsbrad Foothills",
+                faction="alliance"),                                        # [+15, +9]
 }
-for _did, _note in SOURCE_NOTES.items():
-    MANUAL_ITEM_FIXUPS.setdefault(_did, {})["sourceNote"] = _note
+for _did, _fix in COMMENT_SOURCES.items():
+    MANUAL_ITEM_FIXUPS.setdefault(_did, {}).update(_fix)
 
 # ---------------------------------------------------------------------------
 # WoWDB vendor sources — the SOURCE OF TRUTH for item sources (CLAUDE.md).
@@ -2041,6 +2036,10 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     "Shattrath City": "Outland",
     "The Nexus": "Northrend",
     "Dalaran (Northrend)": "Northrend",
+    "Auchindoun": "Draenor",
+    "Operation: Mechagon": "Mechagon",
+    "Ruby Life Pools": "Dragon Isles",
+    "Darkflame Cleft": "Khaz Algar",
     "Timeless Isle": "Pandaria",
     "The Everbloom": "Draenor",
     "Vindicaar, Argus": "Broken Isles",
