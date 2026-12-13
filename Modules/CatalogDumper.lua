@@ -440,6 +440,11 @@ function Dumper.DumpDungeonEntrances()
         NS.Utils.PrintMessage("Entrance dump already in progress.")
         return
     end
+    -- The world map's entrance pins come from the Encounter Journal data;
+    -- load it first, as the boss dump does.
+    if C_AddOns and C_AddOns.LoadAddOn then
+        pcall(C_AddOns.LoadAddOn, "Blizzard_EncounterJournal")
+    end
     if not (C_EncounterJournal and C_EncounterJournal.GetDungeonEntrancesForMap
             and C_Map and C_Map.GetMapInfo) then
         NS.Utils.PrintMessage("Encounter Journal / map API not available.")
@@ -450,6 +455,7 @@ function Dumper.DumpDungeonEntrances()
     HearthAndSeekDB.entranceDump = {}
     local results = HearthAndSeekDB.entranceDump
     local nextMapID = 1
+    local mapsSeen, zoneMaps, apiErrors, firstError = 0, 0, 0, nil
 
     local ticker
     ticker = C_Timer.NewTicker(TICK_INTERVAL, function()
@@ -457,10 +463,19 @@ function Dumper.DumpDungeonEntrances()
         for mapID = nextMapID, last do
             local info = C_Map.GetMapInfo(mapID)
             if info then
+                mapsSeen = mapsSeen + 1
+                if info.mapType == 3 then zoneMaps = zoneMaps + 1 end
                 local ok, entrances = pcall(C_EncounterJournal.GetDungeonEntrancesForMap, mapID)
+                if not ok then
+                    apiErrors = apiErrors + 1
+                    firstError = firstError or tostring(entrances)
+                end
                 if ok and entrances then
                     for _, e in ipairs(entrances) do
-                        local x, y = e.position and e.position:GetXY()
+                        -- NB: not `e.position and e.position:GetXY()` --
+                        -- `and` keeps only GetXY's first return value.
+                        local x, y
+                        if e.position then x, y = e.position:GetXY() end
                         if e.name and x and y then
                             results[#results + 1] = {
                                 name              = e.name,
@@ -481,7 +496,11 @@ function Dumper.DumpDungeonEntrances()
             ticker:Cancel()
             Dumper._entranceRunning = false
             NS.Utils.PrintMessage(string.format(
-                "Entrance dump complete: %d entrance pins. /reload to save.", #results))
+                "Entrance dump complete: %d entrance pins from %d maps (%d zone maps, %d API errors). /reload to save.",
+                #results, mapsSeen, zoneMaps, apiErrors))
+            if firstError then
+                NS.Utils.PrintMessage("First API error: " .. firstError)
+            end
         end
     end)
 end

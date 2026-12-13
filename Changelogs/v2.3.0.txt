@@ -17,6 +17,7 @@ Improvements
 
 Fixes
 - Corrected vendor locations for several items, including Shadowmoon Valley, Nagrand and The Maelstrom vendors that pointed at the wrong expansion's map, Morta Gage in Arcantina, Sergeant Crowler in Lunarfall, Gabbi and Lonalo in Orgrimmar, Lali the Assistant in the Vale of Eternal Blossoms and Innkeeper Belm in Kharanos.
+- Navigate now leads to the entrance for decor that drops in 13 more dungeons and raids (e.g. Auchindoun, Operation: Mechagon, Ruby Life Pools, Darkflame Cleft, Den of Nalorakk, The Venomous Abyss).
 - Vendors that sell in two zones (e.g. Zuronar in Naigtal and Val) now list both locations.
 - Quest chains no longer require several versions of the same quest (e.g. Twilight Highlands' "Signal the Attack"): a step is complete when you've done any version of it.
 - Neighborhood holiday vendors (Winter Veil, Brewfest, Hallow's End) now show the right vendor for your faction.

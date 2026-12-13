@@ -50,3 +50,24 @@ class TestLoadDumpedEntrances:
         # The merge order used by the generator: curated last, so it wins.
         merged = {**{"Deadmines": ("Elsewhere", 1.0, 1.0, 1)}, **ocl.DUNGEON_ENTRANCES}
         assert merged["Deadmines"] == ocl.DUNGEON_ENTRANCES["Deadmines"]
+
+
+def test_edge_pin_loses_to_real_pin(tmp_path):
+    """Den of Nalorakk: a border marker on Eastern Plaguelands (x=99.8) must
+    lose to the Zul'Aman pin."""
+    p = tmp_path / "dump.json"
+    p.write_text(json.dumps([
+        _e("Den of Nalorakk", 23, 3, 99.8, 16.6, "Eastern Plaguelands"),
+        _e("Den of Nalorakk", 2437, 3, 29.8, 84.5, "Zul'Aman"),
+    ]), encoding="utf-8")
+    assert ocl.load_dumped_entrances(p)["Den of Nalorakk"] == ("Zul'Aman", 29.8, 84.5, 2437)
+
+
+def test_instance_named_like_its_zone_is_skipped(tmp_path):
+    """City of Threads is both a dungeon and the outdoor city it's in; an
+    entrance under that name would reroute the city's vendors."""
+    city = next(m for m, z in ocl.MAPID_TO_ZONE.items() if z == "City of Threads")
+    p = tmp_path / "dump.json"
+    p.write_text(json.dumps([_e("City of Threads", city, 3, 44.2, 11.9, "City of Threads")]),
+                 encoding="utf-8")
+    assert "City of Threads" not in ocl.load_dumped_entrances(p)

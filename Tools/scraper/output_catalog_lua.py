@@ -2139,10 +2139,16 @@ ENTRANCE_DUMP_JSON = SCRIPT_DIR / "data" / "dungeon_entrances_dump.json"
 UIMAP_TYPE_ZONE = 3  # Enum.UIMapType.Zone
 
 
+def _on_map_edge(e: dict, margin: float = 3.0) -> bool:
+    return any(not (margin <= e.get(k, 50.0) <= 100 - margin) for k in ("x", "y"))
+
+
 def load_dumped_entrances(path: Path = ENTRANCE_DUMP_JSON) -> dict[str, tuple]:
     """{instance name: (outdoor zone, x, y, uiMapID)} from the in-game dump.
     An instance pinned on several maps (zone, continent, sub-zone) uses its
-    zone-level map, preferring maps the catalog knows by name."""
+    zone-level map, preferring maps the catalog knows by name. Pins at a
+    map's edge are border markers pointing into a neighbouring zone (Den of
+    Nalorakk shows on Eastern Plaguelands at x=99.8) and lose to any other."""
     try:
         with open(path, encoding="utf-8") as fh:
             dumped = json.load(fh)
@@ -2154,11 +2160,14 @@ def load_dumped_entrances(path: Path = ENTRANCE_DUMP_JSON) -> dict[str, tuple]:
             by_name[e["name"]].append(e)
     result: dict[str, tuple] = {}
     for name, cands in by_name.items():
-        best = min(cands, key=lambda e: (e.get("mapType") != UIMAP_TYPE_ZONE,
+        best = min(cands, key=lambda e: (_on_map_edge(e),
+                                         e.get("mapType") != UIMAP_TYPE_ZONE,
                                          e["mapID"] not in MAPID_TO_ZONE,
                                          e["mapID"]))
         zone = MAPID_TO_ZONE.get(best["mapID"]) or best.get("mapName") or ""
-        if zone:
+        # An instance named like the outdoor zone it sits in (City of Threads)
+        # would turn that zone's vendors into "go to the dungeon door".
+        if zone and zone != name:
             result[name] = (zone, best["x"], best["y"], best["mapID"])
     return result
 
