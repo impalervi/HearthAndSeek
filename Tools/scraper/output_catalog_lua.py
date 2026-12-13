@@ -2132,6 +2132,37 @@ DUNGEON_ENTRANCES: dict[str, tuple[str, float, float] | tuple[str, float, float,
     "March on Quel'Danas":          ("Isle of Quel'Danas",    52.8,  88.4, 2424),
 }
 
+# Entrance pins dumped in-game (`/hseek dump entrances` -> parse_entrance_dump.py).
+# Fills DungeonEntrances for instances DUNGEON_ENTRANCES doesn't list; the
+# curated table always wins.
+ENTRANCE_DUMP_JSON = SCRIPT_DIR / "data" / "dungeon_entrances_dump.json"
+UIMAP_TYPE_ZONE = 3  # Enum.UIMapType.Zone
+
+
+def load_dumped_entrances(path: Path = ENTRANCE_DUMP_JSON) -> dict[str, tuple]:
+    """{instance name: (outdoor zone, x, y, uiMapID)} from the in-game dump.
+    An instance pinned on several maps (zone, continent, sub-zone) uses its
+    zone-level map, preferring maps the catalog knows by name."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            dumped = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    by_name: dict[str, list[dict]] = defaultdict(list)
+    for e in dumped:
+        if e.get("name") and e.get("mapID"):
+            by_name[e["name"]].append(e)
+    result: dict[str, tuple] = {}
+    for name, cands in by_name.items():
+        best = min(cands, key=lambda e: (e.get("mapType") != UIMAP_TYPE_ZONE,
+                                         e["mapID"] not in MAPID_TO_ZONE,
+                                         e["mapID"]))
+        zone = MAPID_TO_ZONE.get(best["mapID"]) or best.get("mapName") or ""
+        if zone:
+            result[name] = (zone, best["x"], best["y"], best["mapID"])
+    return result
+
+
 DROP_NPC_IDS: dict[str, int] = {
     "Vanessa VanCleef": 49541,
     "Shade of Xavius": 101403,
@@ -4012,10 +4043,14 @@ def main() -> None:
     # DungeonEntrances (dungeons/raids that appear in the catalog, plus
     # instance zones referenced by VENDOR_COORDS)
     vendor_zones = {vc.get("zone") for vc in VENDOR_COORDS.values() if vc.get("zone")}
+    all_entrances = {**load_dumped_entrances(), **DUNGEON_ENTRANCES}
     active_entrances = {
-        zone: ent for zone, ent in DUNGEON_ENTRANCES.items()
+        zone: ent for zone, ent in all_entrances.items()
         if zone in by_zone or zone in vendor_zones
     }
+    from_dump = sorted(z for z in active_entrances if z not in DUNGEON_ENTRANCES)
+    if from_dump:
+        logger.info("  DungeonEntrances from the in-game dump: %s", ", ".join(from_dump))
     if active_entrances:
         lines.append("NS.CatalogData.DungeonEntrances = {")
         for zone in sorted(active_entrances.keys()):
@@ -4031,7 +4066,7 @@ def main() -> None:
         lines.append("}")
         lines.append("")
         logger.info("  DungeonEntrances: %d (of %d defined)",
-                     len(active_entrances), len(DUNGEON_ENTRANCES))
+                     len(active_entrances), len(all_entrances))
 
     # BossFloorMaps (from in-game EJ dump via parse_boss_dump.py)
     #

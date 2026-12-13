@@ -42,6 +42,11 @@ return {
     [50] = { name = "Bargain", prereqs = { 40 }, variants = { 50, 51 },
              isDecorQuest = true, decorID = 8 },
     [51] = { name = "Bargain", prereqs = { 40 }, variants = { 50, 51 } },
+    -- decor quest whose every version is a decor quest
+    [60] = { name = "Shelves", prereqs = {}, variants = { 60, 61 },
+             isDecorQuest = true, decorID = 7 },
+    [61] = { name = "Shelves", prereqs = {}, variants = { 60, 61 },
+             isDecorQuest = true, decorID = 7 },
 }
 """
 
@@ -125,7 +130,22 @@ class TestBuildChain:
         c = chain(50)
         assert c[-1].questID == 50
         assert c[-1].isDecorQuest is True
+
+    def test_decor_quest_ignores_non_decor_variant(self, env):
+        # Only quest 50 carries the decor: doing version 51 must not mark the
+        # decor unlocked (the game may tie the unlock to one version).
+        steps, done, _, chain = env
+        done(51)
+        assert steps.IsStepComplete(50) is False
+        assert chain(50)[-1].variants is None
+        done(50)
         assert steps.IsStepComplete(50) is True
+
+    def test_decor_quest_counts_decor_variants(self, env):
+        # When every version is itself a decor quest, any one completes it.
+        steps, done, _, _ = env
+        done(61)
+        assert steps.IsStepComplete(60) is True
 
     def test_unknown_quest_synthetic_entry(self, env):
         _, _, _, chain = env

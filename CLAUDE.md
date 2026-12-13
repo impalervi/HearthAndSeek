@@ -95,3 +95,7 @@ that collaborates with the user directly:
   `scrape_wowdb.py --vendors --cache-only`.
 - uiMapIDs can't be looked up on WoWDB/Wowhead by URL; get them in-game with
   `/dump C_Map.GetMapInfo(id)` name-scans (no travel needed).
+- Dungeon entrances: curated `DUNGEON_ENTRANCES` in output_catalog_lua wins;
+  gaps come from the in-game dump (`/hseek dump entrances`, DEV_MODE, then
+  `parse_entrance_dump.py` -> tracked `data/dungeon_entrances_dump.json`).
+  Wowhead's infobox "Entrance:" field exists only on older instance pages.

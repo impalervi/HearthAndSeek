@@ -39,11 +39,22 @@ local function QuestName(questID, entry, fallbackName)
 end
 
 --- Versions of the step questID belongs to (primary first), or nil for an
--- ordinary single-version step.
+-- ordinary single-version step. A decor-reward quest only counts versions
+-- that are themselves decor quests: the game may tie the decor unlock to one
+-- version only, so completing another must not mark the decor as unlocked.
 function Steps.GetVariants(questID)
     local qc = NS.QuestChains
     local entry = qc and questID and qc[questID]
-    return entry and entry.variants or nil
+    local variants = entry and entry.variants
+    if not (variants and entry.isDecorQuest) then return variants end
+    local counted = {}
+    for _, vid in ipairs(variants) do
+        local ve = qc[vid]
+        if vid == questID or (ve and ve.isDecorQuest) then
+            counted[#counted + 1] = vid
+        end
+    end
+    return #counted > 1 and counted or nil
 end
 
 --- True when questID, or any other version of its step, is completed.
@@ -97,7 +108,7 @@ local function MakeEntry(questID, isTarget, fallbackName)
         -- when another version is the one shown.
         isDecorQuest = (entry and entry.isDecorQuest)
             or (stepEntry and stepEntry.isDecorQuest) or false,
-        variants = entry and entry.variants or nil,
+        variants = Steps.GetVariants(shownID),
     }
 end
 
