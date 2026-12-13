@@ -1218,10 +1218,31 @@ def wowdb_sources(decor_id) -> dict:
     return entry if isinstance(entry, dict) else {}
 
 
+# WoWDB lists some sellers with the placeholder name "Unknown Vendor"; the
+# real names come from their Wowhead NPC pages (checked 2026-12-12).
+WOWDB_UNNAMED_NPCS: dict[int, str] = {
+    256009: "Rendron",            # Skinning Supplies, Silvermoon City
+    224353: "Mimzy Miscellanea",  # Warehouse Peddler
+}
+WOWDB_PLACEHOLDER_VENDOR = "Unknown Vendor"
+
+
 def wowdb_vendors(decor_id) -> list[dict]:
-    """WoWDB vendor entries for a decor, minus any on a stale map."""
-    return [v for v in (wowdb_sources(decor_id).get("vendors") or [])
-            if v.get("mapID") not in STALE_UIMAPS]
+    """WoWDB vendor entries for a decor, minus any on a stale map, with
+    placeholder names replaced where the NPC is known."""
+    out = []
+    for v in wowdb_sources(decor_id).get("vendors") or []:
+        if v.get("mapID") in STALE_UIMAPS:
+            continue
+        if v.get("name") == WOWDB_PLACEHOLDER_VENDOR:
+            real = WOWDB_UNNAMED_NPCS.get(v.get("npcID"))
+            if real:
+                v = {**v, "name": real}
+            else:
+                logger.warning("WoWDB vendor npcID %s for decorID %s has no name "
+                               "(add it to WOWDB_UNNAMED_NPCS)", v.get("npcID"), decor_id)
+        out.append(v)
+    return out
 
 
 def wowdb_located(v: dict) -> bool:
@@ -2354,6 +2375,7 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     "Magisters' Terrace": "Quel'Thalas",
     "Harandar": "Quel'Thalas",
     "Voidstorm": "Quel'Thalas",
+    "The Voidstorm": "Quel'Thalas",
     "The Voidspire": "Quel'Thalas",
     "The Dreamrift": "Quel'Thalas",
     "Windrunner Spire": "Quel'Thalas",
@@ -2825,7 +2847,14 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             zname = MAPID_TO_ZONE.get(v["mapID"]) or v.get("zone")
             if zname:
                 av["zone"] = zname
-            av.update(curated_pin_for_offmap_wowdb(v, zname) or {})
+            fix = curated_pin_for_offmap_wowdb(v, zname)
+            if fix:
+                av.update(fix)
+            elif v["mapID"] in WOWDB_OFFMAP_UIMAPS:
+                # Wrong map and nothing curated to replace it: better no pin
+                # than a wrong one (the vendor is still listed by name)
+                for k in ("x", "y", "mapID"):
+                    av.pop(k, None)
             if v.get("faction"):
                 av["faction"] = v["faction"]
             additional_vendors.append(av)
@@ -2835,6 +2864,7 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
     if expansion == "Unknown" and item_zone in ZONE_TO_EXPANSION:
         expansion = ZONE_TO_EXPANSION[item_zone]
     item["_finalExpansion"] = expansion   # read by the ByExpansion index
+    item["_finalZone"] = item_zone or ""  # read by the ByZone index
 
     # Required fields: always emitted (runtime code assumes these exist)
     required_fields = [
@@ -3898,7 +3928,9 @@ def main() -> None:
     for item, source_type, source_detail, expansion, ach_name, vnd_name, prof_name in items_with_meta:
         decor_id = item["decorID"]
         name = item.get("name", "")
-        zone = item.get("zone") or ""
+        # The zone serialize_item settled on (curated / WoWDB vendor location),
+        # i.e. the item.zone the Zone filter matches at runtime
+        zone = item.get("_finalZone", item.get("zone") or "")
         by_source[source_type].append((decor_id, name))
         by_expansion[item.get("_finalExpansion", expansion)].append((decor_id, name))
         if zone:

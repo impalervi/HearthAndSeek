@@ -250,3 +250,30 @@ class TestWowdbShopAndVendor:
     def test_shop_only_is_untouched(self, monkeypatch):
         item, n = self._run(monkeypatch, ["Shop"])
         assert n == 0
+
+
+# ======================================================================
+# WoWDB placeholder vendor names / unfixable off-map pins
+# ======================================================================
+
+class TestWowdbPlaceholderNames:
+    def test_known_placeholder_npc_gets_its_name(self, monkeypatch):
+        monkeypatch.setattr(ocl, "wowdb_sources", lambda did: {"vendors": [
+            {"name": "Unknown Vendor", "npcID": 256009, "mapID": 2393, "x": 43.1, "y": 55.4}]})
+        assert ocl.wowdb_vendors(1)[0]["name"] == "Rendron"
+
+    def test_unknown_placeholder_npc_is_kept(self, monkeypatch):
+        monkeypatch.setattr(ocl, "wowdb_sources", lambda did: {"vendors": [
+            {"name": "Unknown Vendor", "npcID": 1, "mapID": 2393, "x": 1.0, "y": 2.0}]})
+        assert ocl.wowdb_vendors(1)[0]["name"] == "Unknown Vendor"
+
+
+def test_no_vendor_pin_on_a_known_bad_map():
+    """Generated data: no vendor (primary or alternate) is pinned on a map
+    WoWDB is known to misplace vendors on, and none is a placeholder name."""
+    import re
+    from pathlib import Path
+    text = (Path(ocl.__file__).resolve().parents[2] / "Data" / "CatalogData.lua").read_text(encoding="utf-8")
+    for m in ocl.WOWDB_OFFMAP_UIMAPS:
+        assert not re.search(r"x = [\d.]+, y = [\d.]+, zone = \"[^\"]+\", mapID = %d\b" % m, text), m
+    assert "Unknown Vendor" not in text

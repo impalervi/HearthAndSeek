@@ -5950,7 +5950,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 destZone = giverEntry.giverZone
             end
         end
-        local destMapID = destZone and GetZoneMapID(destZone)
+        -- An entrance carries its own map (some, e.g. "The Underbelly", have
+        -- no entry in the zone-name table)
+        local entranceData = detailPanel._waypointBtn._entranceData
+        local destMapID = (not portalRedirect and entranceData and entranceData.mapID)
+            or (destZone and GetZoneMapID(destZone))
         if destMapID then
             local isCross, continentName = GetCrossContinentInfo(destMapID)
             if isCross then
