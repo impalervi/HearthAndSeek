@@ -229,7 +229,8 @@ def fetch_decor_sources(decor_id: int, name: str, force: bool = False) -> Option
     """
     Fetch quest sources for a decor item from Wowhead.
 
-    Returns list of quest source dicts, or None.
+    Returns list of quest source dicts, or None when BLOCKED with nothing
+    cached (a BLOCKED re-fetch falls back to the cached entry).
     """
     cache_name = str(decor_id)
 
@@ -243,6 +244,14 @@ def fetch_decor_sources(decor_id: int, name: str, force: bool = False) -> Option
     html = _rate_limited_get(url)
 
     if html == BLOCKED:
+        # Never cache. Under --force the cache still holds the last good
+        # result -- keep it rather than reclassifying the item as single-faction.
+        prior = cache_get("decor_sources", cache_name)
+        if prior is not None:
+            logger.warning("Wowhead blocked decor %d (%s) — keeping previously cached data",
+                           decor_id, name)
+            wowhead_http.note_fallback()
+            return prior
         logger.warning("Wowhead blocked decor %d (%s) — skipping (not cached)", decor_id, name)
         return None
 
@@ -274,9 +283,19 @@ def main() -> None:
         help="Re-fetch all decor pages, ignoring cache",
     )
     args = parser.parse_args()
+    wowhead_http.report_health_at_exit("enrich_faction_quests")
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Previous output: fallback for items whose page is BLOCKED (uncached).
+    previous_overrides: dict = {}
+    if OUTPUT_FILE.exists():
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                previous_overrides = json.load(f) or {}
+        except (OSError, ValueError) as exc:
+            logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
 
     if not INPUT_FILE.exists():
         logger.error("Input not found: %s", INPUT_FILE)
@@ -323,6 +342,15 @@ def main() -> None:
         # Fetch decor page
         quest_sources = fetch_decor_sources(decor_id, name, force=args.force)
         fetched += 1
+
+        if quest_sources is None and str(decor_id) in previous_overrides:
+            # BLOCKED and uncached: keep last run's cross-faction entry.
+            overrides[str(decor_id)] = previous_overrides[str(decor_id)]
+            cross_faction += 1
+            wowhead_http.note_fallback()
+            logger.warning("  [STALE]  %s (decorID %d) — blocked, kept previous entry",
+                           name, decor_id)
+            continue
 
         if not quest_sources or len(quest_sources) < 2:
             single_faction += 1

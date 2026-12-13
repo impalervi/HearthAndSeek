@@ -58,9 +58,23 @@ that collaborates with the user directly:
 - **Wowhead needs the same identified UA** (2026-12): browser UAs and
   curl_cffi Chrome impersonation get HTTP 202 + a ~2KB AWS-WAF bot-check
   page. All Wowhead fetches go through `Tools/scraper/wowhead_http.fetch`
-  (plain `requests` + `scrape_wowdb.HEADERS`). 202/403/429/5xx/bot-check =
+  (plain `requests` + `pipeline_http.HEADERS`, re-exported as
+  `scrape_wowdb.HEADERS`). 202/403/429/5xx/bot-check =
   `BLOCKED`: log + skip, **never cache** (only a 404 or a real page lacking
   the data may be cached as empty); 5 blocks in a row abort the stage.
+- **Transient errors are retried first** (`pipeline_http.get_with_retries`):
+  network errors (DNS/connection/timeout) and 5xx get 3 retries at 5/15/45 s
+  (≤65 s sleep per URL) before counting as BLOCKED (Wowhead) / failed
+  (WoWDB; 5 failures in a row abort `scrape_wowdb`). Bot-check/403/429 keep
+  their own longer back-off.
+- **A failed fetch never erases data.** Full-rewrite stages keep the
+  previously cached value or the previous output entry for a BLOCKED/failed
+  item (`--force`/`--no-cache` included) and count it as a fallback; WoWDB
+  item-tag failures are listed in `metadata.fetch_failed_ids` and retried by
+  the next `--new-only` run. Each stage prints a `HEALTH {json}` line
+  (ok / not-found / blocked / retried / fell-back-to-cache) and
+  `run_pipeline.py` ends with a PIPELINE HEALTH section that WARNs when any
+  stage was degraded — a green run can still have shipped stale data.
 
 - Wowhead pages embed source data as JS `Listview`s (`id: 'sold-by'`,
   `'dropped-by'`); WebFetch's markdown conversion drops them — use local

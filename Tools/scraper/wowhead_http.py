@@ -7,13 +7,21 @@ Lessons (2026-12-12):
     impersonation with HTTP 202 + a ~2KB JavaScript bot-check page (or a
     CloudFront 403). The honest, identified pipeline UA via plain `requests`
     gets the real page. WoWDB has the same rule, so both share one UA string
-    (scrape_wowdb.HEADERS).
+    (pipeline_http.HEADERS, re-exported here and as scrape_wowdb.HEADERS).
   * A 202 / bot-check / 403 / 429 / 5xx / network error is TRANSIENT, never
     "no data". `fetch()` returns the BLOCKED sentinel for all of them and the
     caller must log + skip WITHOUT writing a cache entry. Only a 404/410 (None)
     or a real 200 page that lacks the wanted data may be cached as empty.
+  * Network errors (DNS / connection / timeout) and 5xx are first retried
+    with a short back-off (pipeline_http.TRANSIENT_RETRY_DELAYS: 5/15/45 s)
+    so a brief blip doesn't cost the URL; bot check / 403 / 429 keep their
+    own, longer `retry_delays` back-off. Both budgets are bounded per URL.
   * After MAX_CONSECUTIVE_BLOCKS blocked URLs in a row the process aborts with
     WowheadBlockedAbort instead of grinding through the rest of the stage.
+  * On BLOCKED, a full-rewrite stage must keep the item's previously cached
+    good value (or its previous output entry) instead of dropping it, and
+    call note_fallback(); every stage reports its tally via
+    pipeline_http.report_health_at_exit() (a "HEALTH {json}" line).
 """
 
 from __future__ import annotations
@@ -23,13 +31,16 @@ import logging
 import time
 from typing import Any, Iterable, Optional
 
-import requests
+import requests  # noqa: F401  (tests patch wowhead_http.requests.get)
 
-from scrape_wowdb import HEADERS as _IDENTIFIED_HEADERS
+import pipeline_http
+from pipeline_http import HEADERS as _IDENTIFIED_HEADERS
+from pipeline_http import note_fallback, report_health_at_exit  # noqa: F401  (re-exported)
 
 logger = logging.getLogger("wowhead_http")
 
-# The identified pipeline UA (single source of truth: scrape_wowdb.HEADERS).
+# The identified pipeline UA (single source of truth: pipeline_http.HEADERS;
+# importing it no longer drags scrape_wowdb's bs4 dependency into fetchers).
 HEADERS: dict[str, str] = dict(_IDENTIFIED_HEADERS)
 
 # Returned by fetch() for any transient/blocked outcome. Callers compare with
@@ -38,6 +49,8 @@ BLOCKED = "__BLOCKED__"
 
 # Statuses worth backing off and retrying (bot check, WAF block, rate limit).
 RETRY_STATUSES = (202, 403, 429)
+# Network errors and 5xx get a quick bounded retry first (see pipeline_http).
+TRANSIENT_RETRY_DELAYS = pipeline_http.TRANSIENT_RETRY_DELAYS
 # Statuses that mean "this entity genuinely does not exist" (cacheable).
 NOT_FOUND_STATUSES = (404, 410)
 
@@ -100,7 +113,10 @@ def _note_blocked(url: str, reason: str) -> None:
     _blocked_total += 1
     logger.warning("Wowhead blocked/transient (%s) for %s -- not cached [%d/%d in a row]",
                    reason, url, _consecutive_blocks, MAX_CONSECUTIVE_BLOCKS)
+    pipeline_http.HEALTH.record("blocked")
     if _consecutive_blocks >= MAX_CONSECUTIVE_BLOCKS:
+        pipeline_http.HEALTH.aborted = (
+            f"{_consecutive_blocks} consecutive blocked Wowhead fetches")
         raise WowheadBlockedAbort(
             f"ABORT: Wowhead returned {_consecutive_blocks} consecutive "
             f"blocked/transient responses (last: {reason} for {url}). Nothing "
@@ -116,6 +132,7 @@ def fetch(
     expect_json: bool = False,
     timeout: float = 30,
     retry_delays: Iterable[float] = (30,),
+    transient_delays: Optional[Iterable[float]] = None,
 ) -> Any:
     """GET a Wowhead URL with the identified UA via plain `requests`.
 
@@ -126,19 +143,43 @@ def fetch(
                                                       5xx / other status / network
                                                       error / invalid JSON (never cache)
 
-    Callers do their own inter-request throttling; this only sleeps for the
-    retry back-off on RETRY_STATUSES / bot-check pages.
+    Network errors and 5xx are retried after `transient_delays` (default
+    TRANSIENT_RETRY_DELAYS = 5/15/45 s); 202 / bot check / 403 / 429 after
+    `retry_delays`. Each budget is spent at most once per call, so the
+    worst-case sleep is sum(retry_delays) + sum(transient_delays).
+    Callers do their own inter-request throttling.
     """
     delays = list(retry_delays)
+    transient = list(TRANSIENT_RETRY_DELAYS if transient_delays is None else transient_delays)
     attempt = 0
+    transient_used = 0
+
+    def _blocked(reason: str) -> str:
+        if attempt or transient_used:
+            pipeline_http.HEALTH.record("retried")
+        _note_blocked(url, reason)
+        return BLOCKED
+
+    def _done(outcome: str, value: Any) -> Any:
+        if attempt or transient_used:
+            pipeline_http.HEALTH.record("retried")
+        pipeline_http.HEALTH.record(outcome)
+        _note_ok()
+        return value
+
     while True:
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=timeout)
-        except requests.RequestException as exc:
-            _note_blocked(url, f"request error: {exc}")
-            return BLOCKED
+        resp, error, used = pipeline_http.get_with_retries(
+            url, headers=HEADERS, timeout=timeout,
+            delays=transient[transient_used:], log=logger)
+        transient_used += used
+        if resp is None:
+            return _blocked(error or "request error")
 
         status = resp.status_code
+        if pipeline_http.is_transient_status(status):
+            return _blocked(f"HTTP {status}"
+                            + (f" after {transient_used} retries" if transient_used else ""))
+
         bot_check = status == 202 or (status == 200 and is_bot_check_page(resp.text, resp.headers))
         if bot_check or status in RETRY_STATUSES:
             reason = f"HTTP {status}" + (" bot check" if bot_check else "")
@@ -148,26 +189,20 @@ def fetch(
                 time.sleep(delays[attempt])
                 attempt += 1
                 continue
-            _note_blocked(url, reason)
-            return BLOCKED
+            return _blocked(reason)
 
         if status in NOT_FOUND_STATUSES:
-            _note_ok()
             logger.debug("HTTP %d (not found) for %s", status, url)
-            return None
+            return _done("not_found", None)
 
         if status != 200:
-            _note_blocked(url, f"HTTP {status}")
-            return BLOCKED
+            return _blocked(f"HTTP {status}")
 
         if expect_json:
             try:
                 data = resp.json()
             except (ValueError, json.JSONDecodeError):
-                _note_blocked(url, "invalid JSON")
-                return BLOCKED
-            _note_ok()
-            return data
+                return _blocked("invalid JSON")
+            return _done("ok", data)
 
-        _note_ok()
-        return resp.text
+        return _done("ok", resp.text)

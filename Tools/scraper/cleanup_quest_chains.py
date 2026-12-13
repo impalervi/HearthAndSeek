@@ -34,11 +34,20 @@ try:
     # Identified pipeline UA via plain `requests` (browser UAs now get an
     # HTTP 202 AWS-WAF bot-check page from Wowhead).
     import wowhead_http
-except ImportError:
+    _WOWHEAD_IMPORT_ERROR: Optional[BaseException] = None
+except ImportError as _exc:  # e.g. `requests` not installed
+    # Kept importable so the pure chain helpers (and their tests) work, but
+    # any attempt to FETCH fails loudly -- see _rate_limited_get.
     wowhead_http = None  # type: ignore
+    _WOWHEAD_IMPORT_ERROR = _exc
 
 # Same value as wowhead_http.BLOCKED: transient fetch result, never cached.
 BLOCKED = "__BLOCKED__"
+
+
+class MissingFetchDependency(RuntimeError):
+    """wowhead_http (or `requests`) could not be imported, so this stage
+    cannot fetch at all. Not a transient BLOCKED: fix the environment."""
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("cleanup_quest_chains")
@@ -104,8 +113,11 @@ def _rate_limited_get(url: str) -> Optional[str]:
     global _last_request_time
 
     if wowhead_http is None:
-        logger.warning("requests/wowhead_http not available, skipping fetch: %s", url)
-        return BLOCKED
+        msg = (f"cannot fetch {url}: wowhead_http failed to import "
+               f"({_WOWHEAD_IMPORT_ERROR!r}). Install the pipeline requirements: "
+               f"pip install -r Tools/scraper/requirements.txt")
+        logger.error(msg)
+        raise MissingFetchDependency(msg)
 
     elapsed = time.time() - _last_request_time
     if elapsed < REQUEST_DELAY:
@@ -829,6 +841,12 @@ def apply_series_from_fetched(
 
 
 def main():
+    if wowhead_http is not None:
+        wowhead_http.report_health_at_exit("cleanup_quest_chains")
+    else:
+        logger.warning("wowhead_http unavailable (%r) -- this run will fail if any "
+                       "quest needs a Wowhead fetch", _WOWHEAD_IMPORT_ERROR)
+
     # Load quest_chains.json
     with open(QUEST_CHAINS_JSON, "r", encoding="utf-8") as f:
         data = json.load(f)

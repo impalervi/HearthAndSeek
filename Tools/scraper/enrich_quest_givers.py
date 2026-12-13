@@ -296,7 +296,8 @@ def fetch_quest_giver(
             "whZoneID": int or None,
             "zoneName": str or None,
         }
-    or None if the quest page couldn't be fetched.
+    or None if the quest page couldn't be fetched (BLOCKED with nothing
+    cached; a BLOCKED re-fetch falls back to the cached entry).
     """
     cache_name = str(quest_id)
 
@@ -330,6 +331,14 @@ def fetch_quest_giver(
     html = _rate_limited_get(url)
 
     if html == BLOCKED:
+        # Transient: never cache. Under --force the cache still holds the
+        # last good result -- keep it rather than dropping the quest.
+        prior = cache_get("quest_giver", cache_name)
+        if prior is not None:
+            logger.warning("Wowhead blocked quest %d — keeping previously cached data",
+                           quest_id)
+            wowhead_http.note_fallback()
+            return prior
         logger.warning("Wowhead blocked quest %d — skipping (not cached)", quest_id)
         return None
 
@@ -403,9 +412,20 @@ def main() -> None:
         help="Re-resolve zone names for cached entries using the tooltip API",
     )
     args = parser.parse_args()
+    wowhead_http.report_health_at_exit("enrich_quest_givers")
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Previous output: fallback for quests whose fetch is BLOCKED this run
+    # with nothing cached (the full rewrite below would otherwise drop them).
+    previous_givers: dict = {}
+    if OUTPUT_FILE.exists():
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                previous_givers = json.load(f).get("quest_givers") or {}
+        except (OSError, ValueError, AttributeError) as exc:
+            logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
 
     # Load quest chains
     if not QUEST_CHAINS_JSON.exists():
@@ -473,6 +493,12 @@ def main() -> None:
                     i + 1, len(quest_ids), fetched, cached_hits,
                 )
             data = fetch_quest_giver(quest_id, force=args.force)
+
+        if data is None and previous_givers.get(str(quest_id)):
+            # BLOCKED and uncached: keep last run's output entry.
+            data = previous_givers[str(quest_id)]
+            wowhead_http.note_fallback()
+            logger.warning("  Quest %d: blocked — kept previous output entry", quest_id)
 
         if data and data.get("npcId"):
             results[quest_id] = data

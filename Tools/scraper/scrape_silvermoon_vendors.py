@@ -255,7 +255,8 @@ def scrape_npc_sells(npc_id: int, npc_name: str) -> list[dict]:
     1. The 'sells' Listview block (primary source)
     2. WH.Gatherer.addData type 3 (fallback for item IDs)
 
-    Returns list of item dicts with at minimum {id, name}.
+    Returns list of item dicts with at minimum {id, name}, or the BLOCKED
+    sentinel when the (uncached) page fetch failed transiently.
     """
     cache_key = f"npc_sells_{npc_id}"
     cached = cache_get("npc_sells", str(npc_id))
@@ -268,7 +269,7 @@ def scrape_npc_sells(npc_id: int, npc_name: str) -> list[dict]:
 
     if html == BLOCKED:
         logger.warning("  Wowhead blocked npc=%d — skipping (not cached)", npc_id)
-        return []
+        return BLOCKED  # caller falls back to the previous output's item list
 
     if not html:  # genuine 404
         cache_put("npc_sells", str(npc_id), [])
@@ -333,8 +334,18 @@ def scrape_npc_sells(npc_id: int, npc_name: str) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def main():
+    wowhead_http.report_health_at_exit("scrape_silvermoon_vendors")
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Previous output: fallback item lists for vendors BLOCKED this run.
+    previous_details: dict = {}
+    if OUTPUT_FILE.exists():
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                previous_details = json.load(f).get("vendorDetails") or {}
+        except (OSError, ValueError, AttributeError) as exc:
+            logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
 
     # Load enriched catalog
     if not ENRICHED_CATALOG.exists():
@@ -380,6 +391,13 @@ def main():
         logger.info("=" * 60)
 
         sold_items = scrape_npc_sells(npc_id, npc_name)
+        if sold_items == BLOCKED:
+            prev_ids = (previous_details.get(npc_name) or {}).get("itemIDs") or []
+            if prev_ids:
+                logger.warning("  Blocked — keeping %d item(s) from the previous output",
+                               len(prev_ids))
+                wowhead_http.note_fallback()
+            sold_items = [{"id": iid} for iid in prev_ids]
 
         # Extract item IDs from the sold items
         item_ids = set()

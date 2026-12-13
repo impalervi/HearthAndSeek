@@ -320,6 +320,7 @@ def main() -> None:
         help="Look up specific zone IDs",
     )
     args = parser.parse_args()
+    wowhead_http.report_health_at_exit("wh_zone_resolver")
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 

@@ -31,10 +31,11 @@ import argparse
 import json
 import logging
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
+
+import pipeline_http
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -104,8 +105,10 @@ ENRICH_STAGES = {
 }
 
 # Stages that accept --force. scrape_wowdb uses --no-cache instead;
-# compute_item_themes has no caching (always recomputes).
-FORCE_STAGES = {"enrich_catalog", "enrich_quest_chains", "enrich_quest_givers", "enrich_wowhead_extra"}
+# compute_item_themes has no caching (always recomputes). enrich_catalog has
+# no --force flag (argparse would reject it and halt the pipeline); its cache
+# is refreshed selectively via --refresh-null.
+FORCE_STAGES = {"enrich_quest_chains", "enrich_quest_givers", "enrich_wowhead_extra"}
 
 # Stages that only generate Lua (for --generate-only)
 GENERATE_STAGES = {"output_catalog_lua", "output_quest_chains_lua"}
@@ -127,16 +130,17 @@ def run_stage(
     description: str,
     timeout: int,
     extra_args: list[str] | None = None,
-) -> tuple[bool, float]:
+) -> tuple[bool, float, dict | None]:
     """
-    Run a single pipeline stage as a subprocess.
+    Run a single pipeline stage as a subprocess, streaming its output live.
 
-    Returns (success: bool, elapsed_seconds: float).
+    Returns (success, elapsed_seconds, health) where health is the stage's
+    merged "HEALTH {json}" fetch report (None if it printed none).
     """
     script_path = SCRIPT_DIR / script_name
     if not script_path.exists():
         logger.error("Script not found: %s", script_path)
-        return False, 0.0
+        return False, 0.0, None
 
     logger.info("")
     logger.info("=" * 60)
@@ -150,32 +154,25 @@ def run_stage(
 
     start = time.monotonic()
     try:
-        result = subprocess.run(
-            cmd,
-            cwd=str(SCRIPT_DIR),
-            capture_output=False,
-            timeout=timeout,
-        )
-        elapsed = time.monotonic() - start
-
-        if result.returncode == 0:
-            logger.info("[OK] %s completed (%.1fs)", stage_name, elapsed)
-            return True, elapsed
-        else:
-            logger.error(
-                "[FAIL] %s exited with code %d (%.1fs)",
-                stage_name, result.returncode, elapsed,
-            )
-            return False, elapsed
-
-    except subprocess.TimeoutExpired:
-        elapsed = time.monotonic() - start
-        logger.error("[TIMEOUT] %s after %.1fs (limit: %ds)", stage_name, elapsed, timeout)
-        return False, elapsed
+        returncode, records = pipeline_http.run_streaming(cmd, str(SCRIPT_DIR), timeout)
     except Exception as exc:
         elapsed = time.monotonic() - start
         logger.error("[ERROR] %s: %s (%.1fs)", stage_name, exc, elapsed)
-        return False, elapsed
+        return False, elapsed, None
+    elapsed = time.monotonic() - start
+    health = pipeline_http.merge_health(records)
+
+    if returncode is None:
+        logger.error("[TIMEOUT] %s after %.1fs (limit: %ds)", stage_name, elapsed, timeout)
+        return False, elapsed, health
+    if returncode == 0:
+        logger.info("[OK] %s completed (%.1fs)", stage_name, elapsed)
+        return True, elapsed, health
+    logger.error(
+        "[FAIL] %s exited with code %d (%.1fs)",
+        stage_name, returncode, elapsed,
+    )
+    return False, elapsed, health
 
 
 def deploy_to_wow() -> bool:
@@ -345,6 +342,7 @@ def main() -> None:
 
     # Run stages
     results: list[tuple[str, bool, float]] = []
+    stage_health: list[tuple[str, dict | None]] = []
     total_start = time.monotonic()
 
     for stage_name, script_name, description, timeout in stages:
@@ -372,8 +370,10 @@ def main() -> None:
                 # Incremental: only scrape items not already in wowdb_item_tags.json
                 extra_args.append("--new-only")
 
-        success, elapsed = run_stage(stage_name, script_name, description, timeout, extra_args)
+        success, elapsed, health = run_stage(stage_name, script_name, description, timeout,
+                                             extra_args)
         results.append((stage_name, success, elapsed))
+        stage_health.append((stage_name, health))
 
         if not success:
             logger.error("")
@@ -393,6 +393,21 @@ def main() -> None:
         logger.info("  %-28s %s  (%.1fs)", stage_name, status, elapsed)
     logger.info("-" * 60)
     logger.info("Total: %.1fs", total_elapsed)
+
+    # Fetch health: did any stage silently degrade (blocked fetches, stale
+    # cache fallbacks)? A stage can succeed and still ship stale data.
+    health_lines, degraded = pipeline_http.format_health_report(stage_health)
+    logger.info("")
+    logger.info("=" * 60)
+    logger.info("PIPELINE HEALTH")
+    logger.info("=" * 60)
+    for line in health_lines:
+        if line.startswith("WARNING"):
+            logger.warning(line[len("WARNING: "):])
+        else:
+            logger.info(line)
+    if not degraded:
+        logger.info("All fetches healthy (no blocked/failed fetches, no stale fallbacks).")
 
     all_success = all(s for _, s, _ in results)
 

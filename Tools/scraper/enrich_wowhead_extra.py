@@ -913,10 +913,29 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _load_previous_output_items() -> dict:
+    """Last run's OUTPUT_FILE items (str itemID -> entry): the last-resort
+    fallback for an item whose fetch is BLOCKED with nothing cached."""
+    if not OUTPUT_FILE.exists():
+        return {}
+    try:
+        with open(OUTPUT_FILE, encoding="utf-8") as fh:
+            prior = json.load(fh)
+    except (OSError, ValueError) as exc:
+        logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
+        return {}
+    items = prior.get("items") if isinstance(prior, dict) else None
+    if isinstance(items, list):  # old list format
+        return {str(e.get("itemID")): e for e in items if isinstance(e, dict) and e.get("itemID")}
+    return items if isinstance(items, dict) else {}
+
+
 def main() -> None:
     args = parse_args()
+    wowhead_http.report_health_at_exit("enrich_wowhead_extra")
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    previous_output = _load_previous_output_items()
 
     if not INPUT_FILE.exists():
         logger.error("Input file not found: %s", INPUT_FILE)
@@ -1039,6 +1058,7 @@ def main() -> None:
             # Incomplete (blocked) re-fetch of an item we already had: keep
             # the prior good data rather than a hollow partial result.
             result = prior_cached
+            wowhead_http.note_fallback()
 
         if result and not result.get("error"):
             # Count consecutive "Unknown" outcomes so the recheck above gives up
@@ -1070,6 +1090,13 @@ def main() -> None:
             if prior_cached is not None and not prior_cached.get("error"):
                 results[item_id] = prior_cached
                 cache_put(item_id, prior_cached)
+                wowhead_http.note_fallback()
+            elif partly_blocked and previous_output.get(str(item_id)):
+                # Blocked with no usable cache: keep last run's output entry
+                # (not re-cached -- it is not a fresh Wowhead response).
+                results[item_id] = previous_output[str(item_id)]
+                wowhead_http.note_fallback()
+                logger.warning("  itemID=%d blocked — kept previous output entry", item_id)
 
     # Write merged output. When running a targeted subset (--items /
     # --decor-ids), preserve existing entries so we don't destroy the

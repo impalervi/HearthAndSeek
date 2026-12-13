@@ -353,8 +353,15 @@ def fetch_quest_chain_data(quest_id: int, force: bool = False) -> Optional[dict]
     html = _rate_limited_get(url)
 
     if html == BLOCKED:
-        # Transient (bot check / rate limit / 5xx): don't cache a fake
-        # fetch_error stub; the caller skips this quest for this run.
+        # Transient (bot check / rate limit / 5xx / network): don't cache a
+        # fake fetch_error stub. Under --force the cache still holds the last
+        # good result -- keep it; otherwise the caller skips this quest.
+        prior = cache_get("quest_chain", str(quest_id))
+        if prior is not None:
+            logger.warning("Wowhead blocked quest %d — keeping previously cached data",
+                           quest_id)
+            wowhead_http.note_fallback()
+            return prior
         logger.warning("Wowhead blocked quest %d — skipping (not cached)", quest_id)
         return None
 
@@ -431,9 +438,14 @@ def build_quest_chains(
     max_depth: int = 20,
     force: bool = False,
     catalog_quest_names: dict[int, str] | None = None,
+    previous_quests: dict[int, dict] | None = None,
 ) -> dict[int, dict]:
     """
     Build complete prerequisite chains for a set of seed quest IDs.
+
+    `previous_quests` (the last run's quest_chains.json entries) is the
+    fallback for a quest whose fetch is BLOCKED with nothing cached: its old
+    entry is kept (and its prereqs still followed) instead of dropping it.
 
     Starting from the seed quests (the ones that reward decor items), this
     recursively follows prerequisite chains backwards until it reaches quests
@@ -473,7 +485,16 @@ def build_quest_chains(
 
         data = fetch_quest_chain_data(quest_id, force=force)
         if not data:
-            logger.warning("  -> Failed to fetch quest %d", quest_id)
+            prev = (previous_quests or {}).get(quest_id)
+            if prev and quest_id not in all_quests:
+                all_quests[quest_id] = dict(prev)
+                wowhead_http.note_fallback()
+                logger.warning("  -> Blocked; kept quest %d from the previous output", quest_id)
+                for prereq_id in prev.get("prereqs") or []:
+                    if prereq_id not in visited:
+                        queue.append((prereq_id, depth + 1))
+            else:
+                logger.warning("  -> Failed to fetch quest %d", quest_id)
             continue
 
         name = data.get("name") or f"Quest #{quest_id}"
@@ -764,6 +785,7 @@ def main() -> None:
         help="Maximum recursion depth for prerequisite chains (default: 20)",
     )
     args = parser.parse_args()
+    wowhead_http.report_health_at_exit("enrich_quest_chains")
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -817,12 +839,23 @@ def main() -> None:
         if qid and qname:
             catalog_quest_names[qid] = qname
 
+    # Previous output: fallback for quests BLOCKED this run with no cache.
+    previous_quests: dict[int, dict] = {}
+    if OUTPUT_FILE.exists():
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                for qid, qdata in (json.load(f).get("quests") or {}).items():
+                    previous_quests[int(qid)] = qdata
+        except (OSError, ValueError, AttributeError) as exc:
+            logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
+
     # Build the complete chain graph
     all_quests = build_quest_chains(
         seed_quest_ids,
         max_depth=args.max_depth,
         force=args.force,
         catalog_quest_names=catalog_quest_names,
+        previous_quests=previous_quests,
     )
 
     # -----------------------------------------------------------------------

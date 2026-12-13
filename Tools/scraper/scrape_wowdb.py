@@ -32,8 +32,10 @@ import sys
 import time
 from pathlib import Path
 
-import requests
+import requests  # noqa: F401  (tests patch scrape_wowdb.requests.get)
 from bs4 import BeautifulSoup
+
+import pipeline_http
 
 logger = logging.getLogger("scrape_wowdb")
 
@@ -53,14 +55,20 @@ BASE_URL = "https://housing.wowdb.com"
 RATE_LIMIT_SECONDS = 2.0
 REQUEST_TIMEOUT = 30
 
-HEADERS = {
-    "User-Agent": (
-        "HearthAndSeek-DataPipeline/1.0 "
-        "(WoW Housing Addon; +https://github.com/ImpalerV/HearthAndSeek)"
-    ),
-    "Accept": "text/html,application/xhtml+xml",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+# The identified pipeline UA (defined in pipeline_http, shared with
+# wowhead_http). Kept importable as scrape_wowdb.HEADERS.
+HEADERS = pipeline_http.HEADERS
+
+# Bounded back-off for network errors / 5xx (pipeline_http: 5/15/45 s).
+TRANSIENT_RETRY_DELAYS = pipeline_http.TRANSIENT_RETRY_DELAYS
+RATE_LIMIT_RETRY_SECONDS = 30
+# Circuit breaker: this many failed fetches IN A ROW (after retries) means
+# the site / network is down -- abort the stage instead of spending ~1 min of
+# retries on every remaining page. Successful pages are cached, so a re-run
+# resumes cheaply.
+MAX_CONSECUTIVE_FAILURES = 5
+# Cached / returned body for a genuine 404 (the decor/set doesn't exist).
+NOT_FOUND_HTML = "<!-- 404 -->"
 
 # Minimum thresholds for quality sets
 MIN_LIKES = 5
@@ -125,38 +133,93 @@ def cache_key(url: str) -> Path:
 
 
 _use_cache = True  # module-level flag
+_consecutive_failures = 0
+
+
+class WowdbUnavailableAbort(SystemExit):
+    """Raised after MAX_CONSECUTIVE_FAILURES failed fetches in a row. A
+    SystemExit so per-item handlers can't swallow it: the stage exits
+    non-zero (run_pipeline stops) and the in-progress output is NOT written,
+    so nothing previously scraped is replaced by failure placeholders."""
+
+
+def is_not_found(html: str | None) -> bool:
+    """True for the genuine-404 marker (fresh or cached)."""
+    return html is not None and html.strip() == NOT_FOUND_HTML
+
+
+def _note_failure(url: str, reason: str) -> None:
+    global _consecutive_failures
+    _consecutive_failures += 1
+    pipeline_http.HEALTH.record("blocked")
+    logger.warning("WoWDB fetch failed (%s) for %s -- not cached [%d/%d in a row]",
+                   reason, url, _consecutive_failures, MAX_CONSECUTIVE_FAILURES)
+    if _consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+        pipeline_http.HEALTH.aborted = (
+            f"{_consecutive_failures} consecutive failed WoWDB fetches")
+        raise WowdbUnavailableAbort(
+            f"ABORT: {_consecutive_failures} consecutive WoWDB fetches failed "
+            f"(last: {reason} for {url}). The site or network looks down; "
+            f"nothing was written for the current phase. Wait and re-run."
+        )
 
 
 def fetch_page(url: str) -> str | None:
-    """Fetch a page with caching and rate limiting."""
+    """Fetch a page with caching and rate limiting.
+
+    Returns:
+      * the page HTML                    -- genuine 200 (cached)
+      * NOT_FOUND_HTML ("<!-- 404 -->")  -- genuine 404 (cached; see is_not_found)
+      * None                             -- FAILED: network error / 5xx (after
+                                            TRANSIENT_RETRY_DELAYS retries),
+                                            429 (after one 30 s wait), 403,
+                                            other status. Never cached; callers
+                                            must keep their previous data for
+                                            this page, not record it as empty.
+    """
+    global _consecutive_failures
     cache_path = cache_key(url)
 
     if _use_cache and cache_path.exists():
         return cache_path.read_text(encoding="utf-8")
 
     time.sleep(RATE_LIMIT_SECONDS)
-    try:
-        resp = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
-        if resp.status_code == 429:
-            logger.warning("Rate limited on %s, waiting 30s...", url)
-            time.sleep(30)
-            resp = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
-        if resp.status_code == 404:
-            logger.debug("404 for %s (item may not exist on site)", url)
-            # Cache 404s too to avoid re-fetching
-            CACHE_DIR.mkdir(parents=True, exist_ok=True)
-            cache_path.write_text("<!-- 404 -->", encoding="utf-8")
-            return None
-        if resp.status_code != 200:
-            logger.warning("HTTP %d for %s", resp.status_code, url)
-            return None
-        html = resp.text
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        cache_path.write_text(html, encoding="utf-8")
-        return html
-    except requests.RequestException as e:
-        logger.error("Request failed for %s: %s", url, e)
+    resp, error, retries = pipeline_http.get_with_retries(
+        url, headers=HEADERS, timeout=REQUEST_TIMEOUT,
+        delays=TRANSIENT_RETRY_DELAYS, log=logger)
+    if resp is not None and resp.status_code == 429:
+        logger.warning("Rate limited on %s, waiting %ds...", url, RATE_LIMIT_RETRY_SECONDS)
+        time.sleep(RATE_LIMIT_RETRY_SECONDS)
+        # Share one transient budget across both attempts (bounded worst case).
+        transient_left = TRANSIENT_RETRY_DELAYS[retries:]
+        retries += 1
+        resp, error, more = pipeline_http.get_with_retries(
+            url, headers=HEADERS, timeout=REQUEST_TIMEOUT,
+            delays=transient_left, log=logger)
+        retries += more
+    if retries:
+        pipeline_http.HEALTH.record("retried")
+
+    if resp is None:
+        _note_failure(url, error or "request error")
         return None
+    if resp.status_code == 404:
+        logger.debug("404 for %s (item may not exist on site)", url)
+        # Cache 404s too to avoid re-fetching
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cache_path.write_text(NOT_FOUND_HTML, encoding="utf-8")
+        _consecutive_failures = 0
+        pipeline_http.HEALTH.record("not_found")
+        return NOT_FOUND_HTML
+    if resp.status_code != 200:
+        _note_failure(url, f"HTTP {resp.status_code}")
+        return None
+    html = resp.text
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(html, encoding="utf-8")
+    _consecutive_failures = 0
+    pipeline_http.HEALTH.record("ok")
+    return html
 
 
 def progress_report(current: int, total: int, label: str,
@@ -394,14 +457,38 @@ def parse_item_tags(html: str) -> dict:
 # Main scraping flows
 # ---------------------------------------------------------------------------
 
+def _load_previous(path: Path, key: str | None = None) -> dict:
+    """The previous run's output (or its `key` sub-dict), {} if missing or
+    unreadable. Used to keep an entry whose page failed to fetch this run."""
+    if not path.exists():
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError) as exc:
+        logger.warning("Could not read previous %s (%s) -- no fallback data", path.name, exc)
+        return {}
+    if key is not None:
+        data = data.get(key) if isinstance(data, dict) else None
+    return data if isinstance(data, dict) else {}
+
+
 def scrape_sets() -> None:
-    """Scrape community sets: listing pages + quality set details."""
+    """Scrape community sets: listing pages + quality set details.
+
+    A page that fails to fetch never turns into empty data: a failed set
+    detail keeps its entry from the previous wowdb_sets.json (or is left out
+    if it had none), and sets that may have been on a failed listing page are
+    carried over from the previous output.
+    """
     logger.info("=== Phase 1: Scraping Set Listings ===")
+
+    previous_sets = _load_previous(SETS_OUTPUT, "sets")
 
     first_url = f"{BASE_URL}/sets/?page=1&sort=liked"
     first_html = fetch_page(first_url)
-    if not first_html:
-        logger.error("Failed to fetch first listing page")
+    if first_html is None or is_not_found(first_html):
+        logger.error("Failed to fetch first listing page -- %s left untouched", SETS_OUTPUT.name)
         return
 
     total_pages = get_total_pages(first_html)
@@ -409,11 +496,15 @@ def scrape_sets() -> None:
 
     all_sets: dict[int, dict] = {}
     last_pct: list[int] = []
+    failed_listings = 0
 
     for page_num in range(1, total_pages + 1):
         url = f"{BASE_URL}/sets/?page={page_num}&sort=liked"
         html = fetch_page(url)
-        if not html:
+        if html is None:
+            failed_listings += 1
+            continue
+        if is_not_found(html):
             continue
 
         page_sets = parse_set_listing_page(html)
@@ -445,14 +536,29 @@ def scrape_sets() -> None:
     logger.info("=== Phase 2: Scraping %d Set Details ===", len(quality_sets))
     last_pct = []
     scraped = 0
+    failed_details = 0
+    kept_previous = 0
     total_quality = len(quality_sets)
 
-    for sid, meta in quality_sets.items():
+    for sid, meta in list(quality_sets.items()):
         slug = re.sub(r"[^a-z0-9]+", "-", meta["name"].lower()).strip("-")
         url = f"{BASE_URL}/sets/{sid}/{slug}-{sid}/"
         html = fetch_page(url)
 
-        if html:
+        if html is None:
+            # Fetch FAILED: keep last run's data for this set (or leave it
+            # out); never record an empty decorID/tag list as if it were real.
+            failed_details += 1
+            prev = previous_sets.get(str(sid))
+            if prev:
+                quality_sets[sid] = prev
+                kept_previous += 1
+            else:
+                del quality_sets[sid]
+        elif is_not_found(html):
+            meta["decorIDs"] = []
+            meta["tags"] = []
+        else:
             detail = parse_set_detail(html)
             meta["decorIDs"] = detail["decorIDs"]
             if detail["tags"]:
@@ -461,12 +567,30 @@ def scrape_sets() -> None:
                 meta["tags"] = []
             if detail["likes"] > meta.get("likes", 0):
                 meta["likes"] = detail["likes"]
-        else:
-            meta["decorIDs"] = []
-            meta["tags"] = []
 
         scraped += 1
         progress_report(scraped, total_quality, "set details", last_pct)
+
+    if failed_details:
+        logger.warning("  %d set detail page(s) failed to fetch: %d kept from the previous "
+                       "%s, %d left out (will retry next run)", failed_details,
+                       kept_previous, SETS_OUTPUT.name, failed_details - kept_previous)
+
+    carried = 0
+    if failed_listings:
+        # Sets listed only on a page we could not fetch would silently vanish.
+        for sid_str, prev in previous_sets.items():
+            try:
+                sid = int(sid_str)
+            except ValueError:
+                continue
+            if sid not in all_sets and sid not in quality_sets:
+                quality_sets[sid] = prev
+                carried += 1
+        logger.warning("  %d listing page(s) failed to fetch -- carried over %d set(s) "
+                       "from the previous %s", failed_listings, carried, SETS_OUTPUT.name)
+    if kept_previous or carried:
+        pipeline_http.note_fallback(kept_previous + carried)
 
     # Save
     output = {
@@ -474,6 +598,7 @@ def scrape_sets() -> None:
             "scraped": time.strftime("%Y-%m-%d"),
             "total_sets_found": len(all_sets),
             "quality_sets_scraped": len(quality_sets),
+            "fetch_failures": failed_listings + failed_details,
         },
         "sets": {str(sid): s for sid, s in quality_sets.items()},
     }
@@ -493,11 +618,21 @@ def scrape_sets() -> None:
     logger.info("  Total item refs: %d, unique decorIDs: %d", total_refs, len(unique_ids))
 
 
+def _has_tags(tags: dict) -> bool:
+    return bool(tags.get("culture") or tags.get("style")
+                or tags.get("class") or tags.get("theme"))
+
+
 def scrape_items(new_only: bool = False) -> None:
     """Scrape per-item culture/style tags for catalog items.
 
     If new_only=True, only scrape items not already present in the existing
     wowdb_item_tags.json output file. This is much faster for incremental updates.
+
+    A page that FAILS to fetch (network error / 5xx / 403 / 429, see
+    fetch_page) keeps the item's entry from the previous output file, or is
+    left unrecorded so the next --new-only run retries it -- it is never
+    written as empty tags. Only a genuine 404 records empty tags.
     """
     logger.info("=== Scraping Item Tags ===")
 
@@ -510,15 +645,19 @@ def scrape_items(new_only: bool = False) -> None:
 
     all_decor_ids = sorted(set(item["decorID"] for item in catalog if "decorID" in item))
 
-    # In --new-only mode, skip items already present in the output file
-    existing_items: dict[str, dict] = {}
-    if new_only and ITEMS_OUTPUT.exists():
-        with open(ITEMS_OUTPUT, encoding="utf-8") as f:
-            existing_data = json.load(f)
-        existing_items = existing_data.get("items", {})
-        decor_ids = [did for did in all_decor_ids if str(did) not in existing_items]
-        logger.info("  %d total decorIDs, %d already scraped, %d new to scrape",
-                     len(all_decor_ids), len(existing_items), len(decor_ids))
+    # Previous output: the skip-list for --new-only AND the fallback for any
+    # page that fails to fetch this run (also under --no-cache / --force).
+    existing_items = _load_previous(ITEMS_OUTPUT, "items")
+    # Items whose fetch failed last run (kept from an older run, or missing)
+    # are retried even by an incremental --new-only run.
+    retry_ids = {str(d) for d in
+                 _load_previous(ITEMS_OUTPUT, "metadata").get("fetch_failed_ids") or []}
+    if new_only and existing_items:
+        decor_ids = [did for did in all_decor_ids
+                     if str(did) not in existing_items or str(did) in retry_ids]
+        logger.info("  %d total decorIDs, %d already scraped, %d new/retry to scrape "
+                    "(%d failed last run)", len(all_decor_ids), len(existing_items),
+                    len(decor_ids), len(retry_ids))
         if not decor_ids:
             logger.info("  No new items to scrape — skipping.")
             return
@@ -528,54 +667,58 @@ def scrape_items(new_only: bool = False) -> None:
     logger.info("  Scanning %d decorIDs from catalog", len(decor_ids))
 
     items_data: dict[str, dict] = {}
-    items_with_tags = 0
+    failed_ids: list[int] = []
+    kept_previous = 0
     last_pct: list[int] = []
 
     for idx, did in enumerate(decor_ids):
         url = f"{BASE_URL}/decor/{did}/"
         html = fetch_page(url)
 
-        if html and html.strip() != "<!-- 404 -->":
-            tags = parse_item_tags(html)
-            items_data[str(did)] = tags
-            if tags["culture"] or tags["style"] or tags["class"] or tags["theme"]:
-                items_with_tags += 1
-        else:
+        if html is None:
+            failed_ids.append(did)
+            prev = existing_items.get(str(did))
+            if prev is not None:
+                items_data[str(did)] = prev
+                kept_previous += 1
+        elif is_not_found(html):
             items_data[str(did)] = {
                 "culture": [], "style": [], "class": [], "theme": [],
             }
+        else:
+            items_data[str(did)] = parse_item_tags(html)
 
         progress_report(idx + 1, len(decor_ids), "items", last_pct)
+
+    failed = len(failed_ids)
+    if kept_previous:
+        pipeline_http.note_fallback(kept_previous)
+    if failed:
+        logger.warning("  %d item page(s) failed to fetch: %d kept from the previous %s, "
+                       "%d left unrecorded (will retry next run)",
+                       failed, kept_previous, ITEMS_OUTPUT.name, failed - kept_previous)
 
     # Save — merge into existing data when in --new-only mode
     if new_only and existing_items:
         merged_items = dict(existing_items)
         merged_items.update(items_data)
-        total_with_tags = sum(
-            1 for v in merged_items.values()
-            if v.get("culture") or v.get("style") or v.get("class") or v.get("theme")
-        )
-        output = {
-            "metadata": {
-                "scraped": time.strftime("%Y-%m-%d"),
-                "total_items": len(merged_items),
-                "items_with_tags": total_with_tags,
-                "items_without_tags": len(merged_items) - total_with_tags,
-            },
-            "items": merged_items,
-        }
         logger.info("Merged %d new items into %d existing (%d total)",
                      len(items_data), len(existing_items), len(merged_items))
     else:
-        output = {
-            "metadata": {
-                "scraped": time.strftime("%Y-%m-%d"),
-                "total_items": len(decor_ids),
-                "items_with_tags": items_with_tags,
-                "items_without_tags": len(decor_ids) - items_with_tags,
-            },
-            "items": items_data,
-        }
+        merged_items = items_data
+    total_with_tags = sum(1 for v in merged_items.values() if _has_tags(v))
+    output = {
+        "metadata": {
+            "scraped": time.strftime("%Y-%m-%d"),
+            "total_items": len(merged_items),
+            "items_with_tags": total_with_tags,
+            "items_without_tags": len(merged_items) - total_with_tags,
+            "fetch_failures": failed,
+            # Retried by the next run (even --new-only); see above.
+            "fetch_failed_ids": sorted(failed_ids),
+        },
+        "items": merged_items,
+    }
     ITEMS_OUTPUT.write_text(json.dumps(output, indent=2), encoding="utf-8")
     logger.info("Saved %d items to %s", len(output["items"]), ITEMS_OUTPUT)
     logger.info("  With tags: %d, without: %d", output["metadata"]["items_with_tags"],
@@ -656,8 +799,9 @@ def scrape_vendors(new_only: bool = False) -> None:
 
     Pages come through fetch_page, so already-cached decor costs no network;
     only uncached pages are fetched (rate-limited, identified UA). A page whose
-    fetch FAILS (None, e.g. a transient 403) is left unrecorded so the next run
-    retries it — recording [] would strand it forever.
+    fetch FAILS (None, e.g. a transient 403 / network error) keeps its entry
+    from the previous wowdb_vendors.json, or is left unrecorded so the next
+    run retries it — recording [] would erase / strand it.
     """
     logger.info("=== Scraping WoWDB vendor sources ===")
     with open(CATALOG_PATH, encoding="utf-8") as f:
@@ -676,23 +820,32 @@ def scrape_vendors(new_only: bool = False) -> None:
 
     result = dict(existing) if new_only else {}
     failed = 0
+    kept_previous = 0
     last_pct: list[int] = []   # progress_report appends reported thresholds
     for idx, did in enumerate(todo):
         page = fetch_page(f"{BASE_URL}/decor/{did}/")
         if page is None:
             failed += 1
+            prev = existing.get(str(did))
+            if isinstance(prev, dict) and str(did) not in result:
+                result[str(did)] = prev  # stale but real; never an empty stub
+                kept_previous += 1
         else:
             result[str(did)] = {"vendors": parse_item_vendors(page),
                                 "kinds": parse_item_source_kinds(page)}
         progress_report(idx + 1, len(todo), "vendor pages", last_pct)
+
+    if kept_previous:
+        pipeline_http.note_fallback(kept_previous)
 
     with open(VENDORS_OUTPUT, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=1, sort_keys=True)
     n_vendor = sum(1 for v in result.values() if v.get("vendors"))
     n_entries = sum(len(v.get("vendors") or []) for v in result.values())
     logger.info("  Wrote %s: %d decor, %d with vendors, %d vendor entries, "
-                "%d fetch failures (will retry next run)",
-                VENDORS_OUTPUT.name, len(result), n_vendor, n_entries, failed)
+                "%d fetch failures (%d kept from the previous run)",
+                VENDORS_OUTPUT.name, len(result), n_vendor, n_entries, failed,
+                kept_previous)
 
 
 def main():
@@ -720,6 +873,7 @@ def main():
         level=level,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
+    pipeline_http.report_health_at_exit("scrape_wowdb")
 
     if not args.sets and not args.items and not args.vendors and not args.all:
         parser.print_help()

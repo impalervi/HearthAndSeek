@@ -1072,8 +1072,9 @@ def fetch_npc_zone_coords(npc_id: int) -> dict:
     zone + first point). Lets multi-city vendors get correct coords in each
     city. Cached per NPC under its own prefix (additive cache only).
 
-    A network failure (no HTML) is NOT cached, so a later run can retry; a
-    page with no mapper data IS cached as {} (genuine no-location NPC).
+    A BLOCKED fetch (bot check / 403 / 429 / 5xx / network) is NOT cached,
+    so a later run can retry; a genuine 404 or a page with no mapper data IS
+    cached as {} (no-location NPC).
     """
     cached = cache_get("npc_zone_coords", str(npc_id))
     if cached is not None:
@@ -1086,8 +1087,11 @@ def fetch_npc_zone_coords(npc_id: int) -> dict:
         return out
 
     html = _rate_limited_get(f"https://www.wowhead.com/npc={npc_id}", expect_json=False)
-    if not html or html == BLOCKED:
-        return {}  # not found / transient — not cached
+    if html == BLOCKED:
+        return {}  # transient — not cached, a later run retries
+    if not html:  # genuine 404: cacheable "no location"
+        cache_put("npc_zone_coords", str(npc_id), {})
+        return {}
     result = parse_mapper_zone_coords(html)
     cache_put("npc_zone_coords", str(npc_id), {str(k): v for k, v in result.items()})
     return result
@@ -1334,19 +1338,43 @@ def lookup_npc_full(
     # this result incomplete — return it for this run but don't cache it.
     block_mark = wowhead_http.block_marker()
 
-    def _put_npc_full(data: dict) -> None:
+    def _prior_npc_full() -> Optional[dict]:
+        """A previously cached, resolved npc_full entry usable for THIS
+        lookup. The cache is keyed by name only, so with hint_zones the prior
+        must sit in one of the hinted zones (it may have been cached by the
+        lookup for another zone of a shared-name vendor)."""
+        prior = cache_get("npc_full", vendor_name)
+        if not (isinstance(prior, dict) and prior.get("npc_id") and "faction" in prior):
+            return None
+        if hint_zones and WH_ZONE_ID_TO_NAME.get(prior.get("whZoneID")) not in hint_zones:
+            return None
+        return prior
+
+    def _put_npc_full(data: dict) -> Optional[dict]:
+        """Cache `data` and return it -- unless a nested fetch was blocked:
+        then nothing is cached and, if an earlier run cached a resolved
+        entry for these zones (the hint_zones path bypasses that cache on
+        read), that prior entry is returned instead of the degraded result."""
         if wowhead_http.blocked_since(block_mark):
+            prior = _prior_npc_full()
+            if prior is not None:
+                logger.warning("  -> Wowhead blocked part of NPC lookup '%s' — keeping "
+                               "previously cached result (npcID=%s)", vendor_name,
+                               prior.get("npc_id"))
+                wowhead_http.note_fallback()
+                return prior
             logger.warning("  -> Wowhead blocked part of NPC lookup '%s' — result not cached",
                            vendor_name)
-            return
+            return data
         cache_put("npc_full", vendor_name, data)
+        return data
 
     # Step 1: Find NPC ID(s) — use zone-aware disambiguation when possible
     if hint_zones:
         all_candidates = lookup_npc_id_all(vendor_name)
         if not all_candidates:
-            _put_npc_full({"npc_id": None})
-            return None
+            kept = _put_npc_full({"npc_id": None})
+            return kept if kept and kept.get("npc_id") else None
         if len(all_candidates) > 1:
             logger.info("  -> %d NPC matches for '%s', disambiguating by zone...",
                         len(all_candidates), vendor_name)
@@ -1357,8 +1385,8 @@ def lookup_npc_full(
     else:
         npc_info = lookup_npc_id(vendor_name)
         if not npc_info or not npc_info.get("npc_id"):
-            _put_npc_full({"npc_id": None})
-            return None
+            kept = _put_npc_full({"npc_id": None})
+            return kept if kept and kept.get("npc_id") else None
 
     npc_id = npc_info["npc_id"]
 
@@ -1382,8 +1410,7 @@ def lookup_npc_full(
         "react": react,
         "faction": faction,
     }
-    _put_npc_full(result)
-    return result
+    return _put_npc_full(result)
 
 
 # ---------------------------------------------------------------------------
@@ -1426,6 +1453,38 @@ def lookup_item_id(item_name: str) -> Optional[int]:
 # Main enrichment logic
 # ---------------------------------------------------------------------------
 
+def carry_over_blocked_vendor_zones(
+    shared_name_vendors: dict[str, dict[str, dict]],
+    blocked_pairs: set[tuple[str, str]],
+    vendor_zones: dict[str, set[str]],
+    previous_path: Path,
+) -> int:
+    """vendor_zones.json is rewritten in full each run. For a (vendor, zone)
+    whose lookup was BLOCKED this run, copy the previous run's entry into
+    `shared_name_vendors` (in place) instead of silently dropping it.
+    Returns the number of entries carried over."""
+    if not blocked_pairs or not previous_path.exists():
+        return 0
+    try:
+        with open(previous_path, "r", encoding="utf-8") as fh:
+            previous = json.load(fh)
+    except (OSError, ValueError) as exc:
+        logger.warning("Could not read previous %s: %s", previous_path.name, exc)
+        return 0
+    if not isinstance(previous, dict):
+        return 0
+    carried = 0
+    for vendor_name, zone in sorted(blocked_pairs):
+        if len(vendor_zones.get(vendor_name, set())) <= 1:
+            continue  # no longer a shared-name vendor
+        prev_entry = (previous.get(vendor_name) or {}).get(zone)
+        if not prev_entry or zone in shared_name_vendors.get(vendor_name, {}):
+            continue
+        shared_name_vendors.setdefault(vendor_name, {})[zone] = prev_entry
+        carried += 1
+    return carried
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Enrich catalog_dump.json with Wowhead data (quests, NPCs, coords).",
@@ -1442,6 +1501,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Main entry point: enrich catalog_dump.json and write enriched_catalog.json."""
     args = parse_args()
+    wowhead_http.report_health_at_exit("enrich_catalog")
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -1628,6 +1688,9 @@ def main() -> None:
     # Silvermoon City), we need distinct NPC entries so items get the NPC
     # that matches their own zone — not whichever one was picked globally.
     npc_map_by_zone: dict[tuple[str, str], dict] = {}
+    # (vendor, zone) pairs whose lookup was BLOCKED and unresolved: their
+    # vendor_zones.json entry is carried over from the previous run below.
+    blocked_vendor_zones: set[tuple[str, str]] = set()
 
     for i, vendor_name in enumerate(sorted(unique_vendors), 1):
         zones = vendor_zones.get(vendor_name) or set()
@@ -1639,7 +1702,10 @@ def main() -> None:
         # the underlying search results are shared across zones.
         any_resolved_for_name = False
         for zone in sorted(zones):
+            zone_block_mark = wowhead_http.block_marker()
             npc_data = lookup_npc_full(vendor_name, hint_zones={zone})
+            if not (npc_data and npc_data.get("npc_id")) and                     wowhead_http.blocked_since(zone_block_mark):
+                blocked_vendor_zones.add((vendor_name, zone))
             if npc_data and npc_data.get("npc_id"):
                 npc_map_by_zone[(vendor_name, zone)] = npc_data
                 any_resolved_for_name = True
@@ -1715,6 +1781,12 @@ def main() -> None:
             }
 
     vendor_zones_path = DATA_DIR / "vendor_zones.json"
+    carried = carry_over_blocked_vendor_zones(
+        shared_name_vendors, blocked_vendor_zones, vendor_zones, vendor_zones_path)
+    if carried:
+        wowhead_http.note_fallback(carried)
+        logger.warning("Shared-name vendor map: %d blocked (vendor, zone) lookup(s) kept "
+                       "from the previous %s", carried, vendor_zones_path.name)
     try:
         with open(vendor_zones_path, "w", encoding="utf-8") as fh:
             json.dump(shared_name_vendors, fh, indent=2, ensure_ascii=False, sort_keys=True)

@@ -391,6 +391,7 @@ def scrape_expansion(expansion: str, url: str) -> dict[str, Any] | None:
 
 def main() -> None:
     """Main entry point: scrape all configured guides and save to JSON."""
+    wowhead_http.report_health_at_exit("scrape_wowhead")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for expansion, url in GUIDE_URLS.items():

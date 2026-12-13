@@ -115,7 +115,12 @@ QUEST_PATTERN_HTML = re.compile(
 
 
 def fetch_item_tooltip(item_id: int) -> Optional[str]:
-    """Fetch the Wowhead tooltip HTML for an item."""
+    """Fetch the Wowhead tooltip HTML for an item.
+
+    Returns the tooltip HTML, "" for a genuine 404 / empty tooltip, or the
+    BLOCKED sentinel when the fetch failed transiently (nothing cached; the
+    caller keeps the item's previous output entry).
+    """
     cached = cache_get("item_tooltip", str(item_id))
     if cached is not None:
         return cached.get("html", "")
@@ -124,7 +129,7 @@ def fetch_item_tooltip(item_id: int) -> Optional[str]:
     html = _rate_limited_get(url)
     if html == BLOCKED:
         logger.warning("Wowhead blocked tooltip for item %d — skipping (not cached)", item_id)
-        return ""
+        return BLOCKED
     if html is None:  # genuine 404
         cache_put("item_tooltip", str(item_id), {"html": "", "error": True})
         return ""
@@ -183,9 +188,25 @@ def load_items_from_catalog() -> list[dict]:
 # Main
 # ---------------------------------------------------------------------------
 
+def load_previous_requirements() -> dict:
+    """Last run's `requirements` map: the fallback for items whose tooltip
+    fetch is BLOCKED this run (the output below is a full rewrite)."""
+    if not OUTPUT_FILE.exists():
+        return {}
+    try:
+        with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+            prev = json.load(f).get("requirements")
+    except (OSError, ValueError, AttributeError) as exc:
+        logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
+        return {}
+    return prev if isinstance(prev, dict) else {}
+
+
 def main():
+    wowhead_http.report_health_at_exit("scan_vendor_requirements")
     items = load_items_from_catalog()
     logger.info("Loaded %d items from enriched catalog", len(items))
+    previous = load_previous_requirements()
 
     # Count how many are already cached
     cached_count = 0
@@ -203,6 +224,8 @@ def main():
     found_ach = 0
     found_quest = 0
     errors = 0
+    blocked = 0
+    kept_previous = 0
 
     for i, item in enumerate(items):
         item_id = item["itemID"]
@@ -211,6 +234,18 @@ def main():
                         i + 1, len(items), found_ach, found_quest)
 
         html = fetch_item_tooltip(item_id)
+        if html == BLOCKED:
+            blocked += 1
+            prev = previous.get(str(item["decorID"]))
+            if prev:
+                # Transient failure: keep last run's requirement, don't drop it.
+                results[str(item["decorID"])] = prev
+                kept_previous += 1
+                if prev.get("unlockAchievement"):
+                    found_ach += 1
+                if prev.get("unlockQuest"):
+                    found_quest += 1
+            continue
         if not html:
             errors += 1
             continue
@@ -229,7 +264,10 @@ def main():
             if reqs["quest"]:
                 found_quest += 1
 
-    logger.info("Scan complete: %d items, %d errors", len(items), errors)
+    if kept_previous:
+        wowhead_http.note_fallback(kept_previous)
+    logger.info("Scan complete: %d items, %d errors, %d blocked (%d kept from previous output)",
+                len(items), errors, blocked, kept_previous)
     logger.info("Found requirements: %d achievement, %d quest", found_ach, found_quest)
 
     # Write output
@@ -239,6 +277,7 @@ def main():
             "items_with_achievement_req": found_ach,
             "items_with_quest_req": found_quest,
             "errors": errors,
+            "blocked": blocked,
         },
         "requirements": results,
     }
