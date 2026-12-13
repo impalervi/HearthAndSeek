@@ -11,7 +11,7 @@ Improvements
 - Vendor waypoints open the vendor's own map (e.g. Dalaran or Dazar'alor) instead of the continent around it. Where WoW doesn't allow map pins (class halls), the coordinates are printed in chat instead.
 - 430 new decor items from patch 12.1.7 (Collections -> Recently Added), each sorted into Aesthetic and Culture themes, plus 8 more found since 2.2.0. New Holiday aesthetic theme (58 Winter Veil, Hallow's End and Brewfest items) and Vulpera culture theme.
 - New items from older zones (Argus, Shadowlands, Kul Tiras, Outland, Timeless Isle) now show under the right expansion in the Zone filter.
-- About 400 more items now show their expansion: crafted items use the recipe's expansion, Talebound items have their own "Talebound" zone (e.g. Head of the Broodmother is Classic).
+- About 400 more items now show their expansion: crafted items use the recipe's expansion, missing zones were filled in (e.g. Head of the Broodmother is Classic), and Talebound items have their own "Talebound" zone.
 - 98 items the game leaves uncategorized now have a category, so they show up when browsing by category.
 
 Fixes
