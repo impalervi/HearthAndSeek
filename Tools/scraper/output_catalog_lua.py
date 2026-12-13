@@ -433,6 +433,7 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "Oribos": "Shadowlands",
     "Dalaran (Northrend)": "Wrath of the Lich King",
     "Temple of Ula'tek": "Midnight",
+    "The Unbinding of Kith'ix": "Midnight",
     "The Labyrinth of Kindo'Jan": "Midnight",
 
     # Zones that had a uiMapID / continent but no expansion entry
@@ -2399,6 +2400,7 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     "Maldraxxus": "The Shadowlands",
     "Oribos": "The Shadowlands",
     "Temple of Ula'tek": "Quel'Thalas",
+    "The Unbinding of Kith'ix": "Quel'Thalas",
     "The Labyrinth of Kindo'Jan": "Quel'Thalas",
 }
 
@@ -3184,6 +3186,9 @@ def main() -> None:
     # Normalize known zone typos (Blizzard source data has occasional misspellings)
     ZONE_RENAMES = {
         "Harandarr": "Harandar",
+        # The game's drop text names the raid's inner map; the instance (and
+        # its Encounter Journal entrance) is The Unbinding of Kith'ix (12.1.5)
+        "Temple of Ula'tek": "The Unbinding of Kith'ix",
     }
     zone_rename_count = 0
     for item in catalog:
