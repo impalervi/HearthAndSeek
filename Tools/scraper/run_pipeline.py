@@ -12,6 +12,9 @@ Executes each stage in order:
   7.  enrich_wowhead_extra.py    - Enrich with drop rates, profession skills, vendor costs
   8.  output_catalog_lua.py      - Generate Data/CatalogData.lua for the addon
   9.  output_quest_chains_lua.py - Generate Data/QuestChains.lua for the addon
+ 10.  suggest_comment_sources.py - OPT-IN (--suggest-comment-sources): collect
+      upvoted Wowhead comments for items still without a source into
+      data/comment_source_candidates.json for review (never applied)
 
 Prerequisites:
   - Run /hs dump in WoW, then /reload to flush SavedVariables to disk
@@ -25,6 +28,7 @@ Usage:
     python run_pipeline.py --force          # Re-fetch all Wowhead data (ignore cache)
     python run_pipeline.py --from enrich_quest_chains  # Resume from a specific stage
     python run_pipeline.py --clear-cache    # Delete Wowhead cache before enrichment
+    python run_pipeline.py --generate-only --suggest-comment-sources
 """
 
 import argparse
@@ -92,6 +96,8 @@ STAGES: list[tuple[str, str, str, int]] = [
      "Generate Data/CatalogData.lua", 60),
     ("output_quest_chains_lua", "output_quest_chains_lua.py",
      "Generate Data/QuestChains.lua", 60),
+    ("suggest_comment_sources", "suggest_comment_sources.py",
+     "Collect Wowhead comments for source-less items (review only)", 1800),
 ]
 
 STAGE_NAMES = [name for name, _, _, _ in STAGES]
@@ -108,10 +114,15 @@ ENRICH_STAGES = {
 # compute_item_themes has no caching (always recomputes). enrich_catalog has
 # no --force flag (argparse would reject it and halt the pipeline); its cache
 # is refreshed selectively via --refresh-null.
-FORCE_STAGES = {"enrich_quest_chains", "enrich_quest_givers", "enrich_wowhead_extra"}
+FORCE_STAGES = {"enrich_quest_chains", "enrich_quest_givers", "enrich_wowhead_extra",
+                "suggest_comment_sources"}
 
 # Stages that only generate Lua (for --generate-only)
 GENERATE_STAGES = {"output_catalog_lua", "output_quest_chains_lua"}
+
+# Stages that run only when asked for (their flag, or --only <stage>). They
+# fetch from Wowhead and produce review material, not addon data.
+OPT_IN_STAGES = {"suggest_comment_sources"}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -229,6 +240,7 @@ Examples:
   python run_pipeline.py --force           # Re-fetch all Wowhead data
   python run_pipeline.py --clear-cache     # Nuke Wowhead cache first
   python run_pipeline.py --from enrich_quest_chains  # Resume from stage
+  python run_pipeline.py --generate-only --suggest-comment-sources
 """,
     )
     parser.add_argument(
@@ -260,6 +272,12 @@ Examples:
         help="Run only this single stage.",
     )
     parser.add_argument(
+        "--suggest-comment-sources", action="store_true",
+        help="Also run suggest_comment_sources (opt-in, last): fetch Wowhead "
+             "comments for items still without a source into "
+             "data/comment_source_candidates.json for review.",
+    )
+    parser.add_argument(
         "--dry-run", action="store_true",
         help="Print stages that would run without executing them.",
     )
@@ -271,10 +289,14 @@ def get_stages_to_run(args: argparse.Namespace) -> list[tuple[str, str, str, int
     if args.only:
         return [(n, s, d, t) for n, s, d, t in STAGES if n == args.only]
 
-    if args.generate_only:
-        return [(n, s, d, t) for n, s, d, t in STAGES if n in GENERATE_STAGES]
+    opt_in = OPT_IN_STAGES if getattr(args, "suggest_comment_sources", False) else set()
 
-    stages = list(STAGES)
+    if args.generate_only:
+        return [(n, s, d, t) for n, s, d, t in STAGES
+                if n in GENERATE_STAGES or n in opt_in]
+
+    stages = [(n, s, d, t) for n, s, d, t in STAGES
+              if n not in OPT_IN_STAGES or n in opt_in]
 
     if args.skip_enrich:
         stages = [(n, s, d, t) for n, s, d, t in stages if n not in ENRICH_STAGES]

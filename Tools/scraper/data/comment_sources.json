@@ -1,0 +1,355 @@
+{
+ "_comment": [
+  "Sources inferred ONLY from highly upvoted (+5 or more) Wowhead item comments that",
+  "name a specific vendor, boss, container or zone. FALLBACK ONLY: output_catalog_lua.py applies",
+  "an entry only when, after every deterministic pass (in-game dump, WoWDB, Wowhead sourcemore),",
+  "the item still has no real source; its zone only when the item has none. It logs which entries",
+  "were applied vs superseded and WARNs when deterministic data disagrees.",
+  "Fields per decorID: sources, zone, vendor, npcID, faction (set on the item verbatim) + evidence.",
+  "New candidates: suggest_comment_sources.py -> data/comment_source_candidates.json (review by hand)."
+ ],
+ "items": {
+  "764": {
+   "name": "Councilward's Jeweled Goblet",
+   "itemID": 245294,
+   "sources": [
+    {
+     "type": "Treasure",
+     "value": "Theater Troupe Chest"
+    }
+   ],
+   "zone": "Isle of Dorn",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=245294#comments",
+    "ratings": [
+     31,
+     5
+    ],
+    "excerpt": "I had mine drop from one of the progression chest of the Theater Troop event in Isle of Dorn",
+    "checked": "2026-12-12"
+   }
+  },
+  "1261": {
+   "name": "Very Reliable Undermine Lamppost",
+   "itemID": 245320,
+   "sources": [
+    {
+     "type": "Other",
+     "value": "Delivery Job Streak"
+    }
+   ],
+   "zone": "Undermine",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=245320#comments",
+    "ratings": [
+     87,
+     15
+    ],
+    "excerpt": "Can confirm its from the 10 job streak. You get a chance of having it pushed to your bags after completing your 10th job.",
+    "checked": "2026-12-12"
+   }
+  },
+  "2241": {
+   "name": "Square Stormpike Table",
+   "itemID": 246424,
+   "sources": [
+    {
+     "type": "Vendor",
+     "value": "Thanthaldis Snowgleam"
+    }
+   ],
+   "zone": "Hillsbrad Foothills",
+   "vendor": "Thanthaldis Snowgleam",
+   "faction": "alliance",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=246424#comments",
+    "ratings": [
+     15,
+     9
+    ],
+    "excerpt": "Thanthaldis Snowgleam now sells this decor for 1 Mark of Honor ... this decor vendor [npc=13217] is Alliance, hostile to Horde players.",
+    "checked": "2026-12-12"
+   }
+  },
+  "2324": {
+   "name": "Retired Industrial Gnomegrabber",
+   "itemID": 246481,
+   "sources": [
+    {
+     "type": "Treasure",
+     "value": "Self-Assembling Homeware Kit"
+    }
+   ],
+   "zone": "Mechagon",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=246481#comments",
+    "ratings": [
+     15,
+     74
+    ],
+    "excerpt": "One of the possible items contained in [item=246697]. (Kit page, +74: randomly distributed across the Mechagon dailies in place of the regular reward.)",
+    "checked": "2026-12-12"
+   }
+  },
+  "2431": {
+   "name": "Self-Sealing Stembarrel",
+   "itemID": 246599,
+   "sources": [
+    {
+     "type": "Treasure",
+     "value": "Self-Assembling Homeware Kit"
+    }
+   ],
+   "zone": "Mechagon",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=246599#comments",
+    "ratings": [
+     9,
+     74
+    ],
+    "excerpt": "One of the possible items contained in [item=246697].",
+    "checked": "2026-12-12"
+   }
+  },
+  "2434": {
+   "name": "Small H.O.M.E. Cog",
+   "itemID": 246602,
+   "sources": [
+    {
+     "type": "Treasure",
+     "value": "Self-Assembling Homeware Kit"
+    }
+   ],
+   "zone": "Mechagon",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=246602#comments",
+    "ratings": [
+     9,
+     74
+    ],
+    "excerpt": "One of the possible items contained in [item=246697].",
+    "checked": "2026-12-12"
+   }
+  },
+  "2523": {
+   "name": "\"Shu'halo Perspective\" Painting",
+   "itemID": 246857,
+   "sources": [
+    {
+     "type": "Vendor",
+     "value": "Cravitz Lorent"
+    }
+   ],
+   "zone": "Murder Row",
+   "vendor": "Cravitz Lorent",
+   "npcID": 245183,
+   "evidence": {
+    "url": "https://www.wowhead.com/item=246857#comments",
+    "ratings": [
+     88,
+     56,
+     25
+    ],
+    "excerpt": "This item can be found in the Murder Row dungeon and is sold by the merchant Cravitz Lorent ... The vendor is nearby after that fight (first boss, follower dungeon).",
+    "checked": "2026-12-12"
+   }
+  },
+  "5796": {
+   "name": "Sin'dorei Golden Welcome",
+   "itemID": 249923,
+   "sources": [
+    {
+     "type": "Treasure",
+     "value": "Arcanostorage Sphere"
+    }
+   ],
+   "evidence": {
+    "url": "https://www.wowhead.com/item=249923#comments",
+    "ratings": [
+     7
+    ],
+    "excerpt": "Received from a [item=277975] on the 12.1 ptr. You need a house lvl 10 to get one of those Spheres per week.",
+    "checked": "2026-12-12"
+   }
+  },
+  "8178": {
+   "name": "Draenic Ottoman",
+   "itemID": 251331,
+   "sources": [
+    {
+     "type": "Drop",
+     "value": "Teron'gor"
+    }
+   ],
+   "zone": "Auchindoun",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=251331#comments",
+    "ratings": [
+     9,
+     20
+    ],
+    "excerpt": "Drops from Teron'gor in Auchindoun (not Hellfire)",
+    "checked": "2026-12-12"
+   }
+  },
+  "10887": {
+   "name": "Gnomish Tesla Tower",
+   "itemID": 255672,
+   "sources": [
+    {
+     "type": "Drop",
+     "value": "Operation: Mechagon"
+    }
+   ],
+   "zone": "Operation: Mechagon",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=255672#comments",
+    "ratings": [
+     10
+    ],
+    "excerpt": "For people running Mechagon as legacy content (for Transmogs or Decor) ... you have to run the entire thing to get to King Mechagon.",
+    "checked": "2026-12-12"
+   }
+  },
+  "11163": {
+   "name": "Valdrakken Hanging Lamp",
+   "itemID": 256428,
+   "sources": [
+    {
+     "type": "Drop",
+     "value": "Kyrakka and Erkhart Stormvein"
+    }
+   ],
+   "zone": "Ruby Life Pools",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=256428#comments",
+    "ratings": [
+     13,
+     13
+    ],
+    "excerpt": "Dropped first attempt solo on normal Ruby Life Pools from last boss",
+    "checked": "2026-12-12"
+   }
+  },
+  "11754": {
+   "name": "Bloodtotem Banner",
+   "itemID": 257724,
+   "sources": [
+    {
+     "type": "Treasure",
+     "value": "Highmountain Tribe Paragon Cache"
+    }
+   ],
+   "zone": "Highmountain",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=257724#comments",
+    "ratings": [
+     31,
+     27
+    ],
+    "excerpt": "Comes from Highmountain Tribe paragon cache",
+    "checked": "2026-12-12"
+   }
+  },
+  "11814": {
+   "name": "Gnomeregan Recyli-Kiln",
+   "itemID": 257928,
+   "sources": [
+    {
+     "type": "Treasure",
+     "value": "Strange Recycling Requisition"
+    }
+   ],
+   "zone": "Mechagon",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=257928#comments",
+    "ratings": [
+     9,
+     10
+    ],
+    "excerpt": "This does come from epic quality Strange Recycling Requisition boxes and seems to be 100% drop rate.",
+    "checked": "2026-12-12"
+   }
+  },
+  "11934": {
+   "name": "Waxmaster's Candle Rack",
+   "itemID": 258268,
+   "sources": [
+    {
+     "type": "Drop",
+     "value": "The Darkness"
+    }
+   ],
+   "zone": "Darkflame Cleft",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=258268#comments",
+    "ratings": [
+     17
+    ],
+    "excerpt": "This does drop off The Darkness in Darkflame Cleft.",
+    "checked": "2026-12-12"
+   }
+  },
+  "23706": {
+   "name": "Prized Orb of Azeroth",
+   "itemID": 274731,
+   "sources": [
+    {
+     "type": "Vendor",
+     "value": "Richmond"
+    }
+   ],
+   "zone": "Silvermoon City",
+   "vendor": "Richmond",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=274731#comments",
+    "ratings": [
+     12
+    ],
+    "excerpt": "In Silvermoon city head to the new football pitch and speak to Richmond /way 39.40, 59.23 ... You can now purchase 3 new pieces from Richmond: Framed Alliance Pride, Framed Horde Pride and Prized Orb of Azeroth.",
+    "checked": "2026-12-12"
+   }
+  },
+  "24193": {
+   "name": "Framed Horde Pride",
+   "itemID": 274734,
+   "sources": [
+    {
+     "type": "Vendor",
+     "value": "Richmond"
+    }
+   ],
+   "zone": "Silvermoon City",
+   "vendor": "Richmond",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=274731#comments",
+    "ratings": [
+     12
+    ],
+    "excerpt": "(Comment on Prized Orb of Azeroth) You can now purchase 3 new pieces from Richmond: Framed Alliance Pride, Framed Horde Pride and Prized Orb of Azeroth.",
+    "checked": "2026-12-12"
+   }
+  },
+  "24194": {
+   "name": "Framed Alliance Pride",
+   "itemID": 274736,
+   "sources": [
+    {
+     "type": "Vendor",
+     "value": "Richmond"
+    }
+   ],
+   "zone": "Silvermoon City",
+   "vendor": "Richmond",
+   "evidence": {
+    "url": "https://www.wowhead.com/item=274731#comments",
+    "ratings": [
+     12,
+     5
+    ],
+    "excerpt": "(Comment on Prized Orb of Azeroth) You can now purchase 3 new pieces from Richmond: Framed Alliance Pride, Framed Horde Pride and Prized Orb of Azeroth.",
+    "checked": "2026-12-12"
+   }
+  }
+ }
+}

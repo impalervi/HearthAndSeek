@@ -12,10 +12,12 @@ Usage:
   python scrape_wowdb.py --items         # Scrape per-item tags (~55 min uncached)
   python scrape_wowdb.py --all           # Both modes
   python scrape_wowdb.py --items --no-cache  # Force re-fetch
+  python scrape_wowdb.py --vendors --cache-only  # Re-parse sources offline
 
 Output:
   data/wowdb_sets.json       — Community set metadata, decorID lists, tags
   data/wowdb_item_tags.json  — Per-item culture/style/class/theme tags
+  data/wowdb_vendors.json    — Per-item sources (vendors, kinds, encounters, drops)
 
 See also:
   scrape_wowdb_quests.py — Scrapes quest-sourced decor items (seed data for enrichment).
@@ -46,7 +48,10 @@ CATALOG_PATH = DATA_DIR / "enriched_catalog.json"
 SETS_OUTPUT = DATA_DIR / "wowdb_sets.json"
 ITEMS_OUTPUT = DATA_DIR / "wowdb_item_tags.json"
 # decorID -> {"vendors": [ {npcID, name, faction, zone, mapID, x, y} ],
-#             "kinds": ["Vendor", "Quest", ...]} parsed from each decor page's
+#             "kinds": ["Vendor", "Quest", ...],
+#             "encounters": [ {instance, boss, zone} ],     (only when present)
+#             "drops": [ {kind: Drop|Treasure, text, zone} ]} (only when present)
+# parsed from each decor page's
 # own "Sources" block. WoWDB is the source of truth for item sources (see
 # CLAUDE.md); mapID is a real uiMapID paired with its coords.
 VENDORS_OUTPUT = DATA_DIR / "wowdb_vendors.json"
@@ -133,6 +138,12 @@ def cache_key(url: str) -> Path:
 
 
 _use_cache = True  # module-level flag
+# --cache-only: never touch the network. An uncached page is treated like a
+# failed fetch (None -> the caller keeps its previous data) but is not counted
+# toward the failure circuit breaker. Used to re-derive outputs offline after
+# a parser change (e.g. `scrape_wowdb.py --vendors --cache-only`).
+_cache_only = False
+_cache_misses = 0
 _consecutive_failures = 0
 
 
@@ -177,11 +188,15 @@ def fetch_page(url: str) -> str | None:
                                             must keep their previous data for
                                             this page, not record it as empty.
     """
-    global _consecutive_failures
+    global _consecutive_failures, _cache_misses
     cache_path = cache_key(url)
 
     if _use_cache and cache_path.exists():
         return cache_path.read_text(encoding="utf-8")
+    if _cache_only:
+        _cache_misses += 1
+        logger.debug("cache-only: %s not cached -- skipped", url)
+        return None
 
     time.sleep(RATE_LIMIT_SECONDS)
     resp, error, retries = pipeline_http.get_with_retries(
@@ -769,6 +784,49 @@ def parse_item_source_kinds(html: str) -> list[str]:
     return sorted({m.group(1).strip() for m in _KIND_RE.finditer(block)} & SOURCE_KINDS)
 
 
+# Non-vendor source details: "<span>Encounter: </span><span>Auchindoun -
+# Teron'gor</span>" and "<span>Drop: </span><span>Self-Assembling Homeware Kit
+# (Mechagon)</span>", optionally followed by a "(Zone)" span.
+_DETAIL_RE = re.compile(
+    r'<span class="text-light">\s*(Encounter|Drop|Treasure):\s*</span>\s*'
+    r'<span class="text-light">([^<]*)</span>'
+    r'(?:\s*<span class="text-light">\s*\(([^)<]*)\)\s*</span>)?', re.S)
+
+
+def _detail_matches(html: str):
+    for m in _DETAIL_RE.finditer(_sources_block(html or "")):
+        text = html_module.unescape(re.sub(r"\s+", " ", m.group(2))).strip()
+        zone = html_module.unescape(m.group(3)).strip() if m.group(3) else None
+        if text:
+            yield m.group(1), text, zone
+
+
+def parse_item_encounters(html: str) -> list[dict]:
+    """Encounter sources from a decor page: [{instance, boss, zone}], parsed
+    from WoWDB's "Instance - Boss" text (zone = the optional "(Zone)" span).
+    Pure (no I/O)."""
+    out = []
+    for kind, text, zone in _detail_matches(html):
+        if kind != "Encounter":
+            continue
+        instance, sep, boss = text.partition(" - ")
+        if not sep:
+            instance, boss = "", text
+        out.append({"instance": instance.strip() or None,
+                    "boss": boss.strip(), "zone": zone})
+    return out
+
+
+def parse_item_drops(html: str) -> list[dict]:
+    """Free-text Drop / Treasure sources: [{kind, text, zone}], zone = the
+    optional "(Zone)" span. The text is kept verbatim: a trailing "(...)" in
+    it may be a zone ("Self-Assembling Homeware Kit (Mechagon)") or not
+    ("Twitch drop (Feb 26 to Mar 24)"), which only the consumer can tell
+    (it knows the zone names). Pure (no I/O)."""
+    return [{"kind": kind, "text": text, "zone": zone}
+            for kind, text, zone in _detail_matches(html) if kind != "Encounter"]
+
+
 def parse_item_vendors(html: str) -> list[dict]:
     """Vendor entries from a decor page: [{npcID, name, faction, zone, mapID,
     x, y}]. mapID/x/y are None when WoWDB shows no location for that vendor.
@@ -831,8 +889,17 @@ def scrape_vendors(new_only: bool = False) -> None:
                 result[str(did)] = prev  # stale but real; never an empty stub
                 kept_previous += 1
         else:
-            result[str(did)] = {"vendors": parse_item_vendors(page),
-                                "kinds": parse_item_source_kinds(page)}
+            entry = {"vendors": parse_item_vendors(page),
+                     "kinds": parse_item_source_kinds(page)}
+            # Non-vendor details, only when present (keeps the file small):
+            # Encounter "Instance - Boss" and free-text Drop/Treasure sources.
+            encounters = parse_item_encounters(page)
+            if encounters:
+                entry["encounters"] = encounters
+            drops = parse_item_drops(page)
+            if drops:
+                entry["drops"] = drops
+            result[str(did)] = entry
         progress_report(idx + 1, len(todo), "vendor pages", last_pct)
 
     if kept_previous:
@@ -862,6 +929,9 @@ def main():
                         help="Scrape both sets and items")
     parser.add_argument("--no-cache", action="store_true",
                         help="Ignore cached responses")
+    parser.add_argument("--cache-only", action="store_true",
+                        help="Offline: parse cached pages only, never fetch "
+                             "(uncached pages keep their previous output entry)")
     parser.add_argument("--new-only", action="store_true",
                         help="Only scrape items not already in wowdb_item_tags.json (incremental)")
     parser.add_argument("-v", "--verbose", action="store_true",
@@ -879,9 +949,14 @@ def main():
         parser.print_help()
         sys.exit(1)
 
+    if args.no_cache and args.cache_only:
+        parser.error("--no-cache and --cache-only are mutually exclusive")
     if args.no_cache:
         global _use_cache
         _use_cache = False
+    if args.cache_only:
+        global _cache_only
+        _cache_only = True
 
     if args.sets or args.all:
         scrape_sets()
@@ -893,6 +968,10 @@ def main():
     # produces vendor sources too.
     if args.vendors or args.all:
         scrape_vendors(new_only=args.new_only)
+
+    if _cache_only and _cache_misses:
+        logger.warning("cache-only: %d page(s) were not cached and were skipped "
+                       "(previous entries kept)", _cache_misses)
 
     # Stamp cache metadata (non-fatal if it fails)
     try:

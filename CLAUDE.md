@@ -82,5 +82,16 @@ that collaborates with the user directly:
 - Wowhead "NPC" item sources are ambiguous (vendor OR boss drop). Verified
   boss drops go in `PROMOTED_NPC_DROPS` in `output_catalog_lua.py` (keyed by
   npcID, value = EJ boss name); the pipeline warns on suspicious promotions.
+- **Comment-derived sources are a fallback only (set by ImpalerV, 2026-12-12).**
+  For items without a real source, output_catalog_lua first tries WoWDB
+  encounters / drop text and Wowhead sourcemore NPCs / "contained in item"
+  (type 3); `data/comment_sources.json` (upvoted Wowhead comments + evidence)
+  applies only if those find nothing, its zone only if the item has none.
+  `EXPANSION_OVERRIDES` likewise only when the derived expansion is Unknown.
+  New candidates: `suggest_comment_sources.py` (opt-in pipeline stage
+  `--suggest-comment-sources`) writes `data/comment_source_candidates.json`
+  for review -- never applied automatically. See
+  `Tools/scraper/COMMENT_SOURCES.md`. Re-derive WoWDB sources offline with
+  `scrape_wowdb.py --vendors --cache-only`.
 - uiMapIDs can't be looked up on WoWDB/Wowhead by URL; get them in-game with
   `/dump C_Map.GetMapInfo(id)` name-scans (no travel needed).

@@ -456,6 +456,9 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "Operation: Mechagon": "Battle for Azeroth",
     "Ruby Life Pools": "Dragonflight",
     "Darkflame Cleft": "The War Within",
+    # Dungeons named by WoWDB encounters (deterministic source fallback)
+    "Den of Nalorakk": "Midnight",            # Zul'Aman
+    "Temple of Sethraliss": "Battle for Azeroth",  # Vol'dun
     # Game modes used as the item's "zone" (no map)
     "Talebound": "Midnight",
 }
@@ -481,6 +484,8 @@ PROFESSION_TIER_EXPANSION: list[tuple[str, str]] = [
 ]
 
 # Per-item expansion where no zone, vendor or profession tier tells us.
+# FALLBACK ONLY: get_expansion() uses an entry only when the deterministic
+# expansion is Unknown (main() logs entries that became redundant / disagree).
 EXPANSION_OVERRIDES: dict[int, str] = {
     # Garrison missions ("Missive: Assault on ...") in Draenor
     925:  "Warlords of Draenor",   # Elodor Barrel
@@ -1146,43 +1151,33 @@ _KIATKE_FACTION_VENDORS = {
 for _did in (31693, 31694, 31695, 31696):
     MANUAL_ITEM_FIXUPS[_did] = {"factionVendors": _KIATKE_FACTION_VENDORS}
 
-# Sources for items the game lists with none, inferred ONLY from highly
-# upvoted (+5 or more) Wowhead item comments that name a specific vendor, boss,
-# container or zone (checked 2026-12-12; comment rating in brackets). Named
-# NPCs were verified against Wowhead's NPC data; their pins are curated in
-# VENDOR_COORDS. Structured fields only -- no free-text hints.
-def _src(stype: str, value: str, zone: str | None = None, **extra: Any) -> dict:
-    fix: dict[str, Any] = {"sources": [{"type": stype, "value": value}]}
-    if zone:
-        fix["zone"] = zone
-    if stype == "Vendor":
-        fix["vendor"] = value
-    fix.update(extra)
-    return fix
+# Sources inferred ONLY from highly upvoted (+5 or more) Wowhead item comments
+# live in data/comment_sources.json (decorID -> structured fields + evidence).
+# They are a FALLBACK: apply_comment_sources() uses an entry only when every
+# deterministic pass (in-game dump, WoWDB, Wowhead sourcemore) left the item
+# without a real source. New candidates come from suggest_comment_sources.py.
+COMMENT_SOURCES_JSON = SCRIPT_DIR / "data" / "comment_sources.json"
+# Item fields a comment entry may set (everything else, e.g. evidence, is
+# documentation only).
+COMMENT_SOURCE_FIELDS = ("sources", "vendor", "npcID", "faction")
 
 
-COMMENT_SOURCES: dict[int, dict] = {
-    764:   _src("Treasure", "Theater Troupe Chest", "Isle of Dorn"),        # [+31]
-    1261:  _src("Other", "Delivery Job Streak", "Undermine"),              # [+87]
-    2324:  _src("Treasure", "Self-Assembling Homeware Kit", "Mechagon"),   # [+15] -> kit [+74]
-    2431:  _src("Treasure", "Self-Assembling Homeware Kit", "Mechagon"),   # [+9]
-    2434:  _src("Treasure", "Self-Assembling Homeware Kit", "Mechagon"),   # [+9]
-    2523:  _src("Vendor", "Cravitz Lorent", "Murder Row", npcID=245183),    # [+88, +56]
-    5796:  _src("Treasure", "Arcanostorage Sphere"),                        # [+7]
-    8178:  _src("Drop", "Teron'gor", "Auchindoun"),                         # [+9]
-    10887: _src("Drop", "Operation: Mechagon", "Operation: Mechagon"),      # [+10]
-    11163: _src("Drop", "Kyrakka and Erkhart Stormvein", "Ruby Life Pools"),  # [+13]
-    11754: _src("Treasure", "Highmountain Tribe Paragon Cache", "Highmountain"),  # [+31, +27]
-    11814: _src("Treasure", "Strange Recycling Requisition", "Mechagon"),  # [+10, +9]
-    11934: _src("Drop", "The Darkness", "Darkflame Cleft"),                # [+17]
-    23706: _src("Vendor", "Richmond", "Silvermoon City"),                  # [+12]
-    24193: _src("Vendor", "Richmond", "Silvermoon City"),                  # [+12] (same comment)
-    24194: _src("Vendor", "Richmond", "Silvermoon City"),                  # [+12]
-    2241:  _src("Vendor", "Thanthaldis Snowgleam", "Hillsbrad Foothills",
-                faction="alliance"),                                        # [+15, +9]
-}
-for _did, _fix in COMMENT_SOURCES.items():
-    MANUAL_ITEM_FIXUPS.setdefault(_did, {}).update(_fix)
+def load_comment_sources(path: Path = COMMENT_SOURCES_JSON) -> dict[int, dict]:
+    """decorID -> comment-derived entry ({} if the file is missing/unreadable)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            raw = json.load(fh).get("items", {})
+    except (OSError, ValueError) as exc:
+        logger.warning("%s unavailable (%s) -- no comment-derived fallbacks",
+                       path.name, exc)
+        return {}
+    out: dict[int, dict] = {}
+    for did, entry in raw.items():
+        try:
+            out[int(did)] = entry
+        except (TypeError, ValueError):
+            logger.warning("%s: bad decorID key %r skipped", path.name, did)
+    return out
 
 # ---------------------------------------------------------------------------
 # WoWDB vendor sources — the SOURCE OF TRUTH for item sources (CLAUDE.md).
@@ -1419,6 +1414,285 @@ def promote_wowhead_npc_fallback(
             coord_blurb,
         )
     return True
+
+
+# ---------------------------------------------------------------------------
+# Deterministic source fallbacks for items without a real source
+# ---------------------------------------------------------------------------
+# The in-game dump leaves some items with no source, or only a placeholder
+# ("Unknown: Promotion", vendor "World Vendors" / "Eastern Kingdoms World
+# Vendors"). Before any comment-derived fallback (data/comment_sources.json)
+# is considered, these passes fill them from scraped data, in this order:
+#   1. WoWDB Encounter ("Instance - Boss")        -> Drop (EJ boss, instance)
+#   2. Wowhead sourcemore NPC + vendor evidence   -> Vendor (+ location)
+#   3. Wowhead "contained in item" (type 3)       -> Treasure (container)
+#   4. WoWDB free-text Drop / Treasure            -> Drop / Treasure
+# Items that already have a real source are never touched.
+
+# Dump vendor names that only name a region, not an NPC.
+_PLACEHOLDER_VENDOR_RE = re.compile(r"(?:^|\s)World Vendors$")
+# Source types that are a real acquisition on their own. "Unknown" (e.g.
+# "Promotion"), "Category" (except Prey), "Renown", "Zones" etc. are not.
+_REAL_SOURCE_TYPES = {"Quest", "Achievement", "Profession", "Drop", "Treasure",
+                      "Shop", "Faction", "Game Mode", "Creature", "Gather",
+                      "Building"}
+# Wowhead sourcemore object type 3 = "contained in item" (a container item).
+WH_CONTAINED_IN_ITEM = "Unknown(3)"
+# A WoWDB free-text "Drop" that names a container is a Treasure source.
+_CONTAINER_WORD_RE = re.compile(
+    r"\b(chest|cache|coffer|strongbox|safebox|box|crate|kit|requisition|"
+    r"satchel|sack|bag|stash|sphere|trove|hoard|pouch|package|parcel)\b", re.I)
+
+
+def is_placeholder_vendor(name: str | None) -> bool:
+    return bool(name) and bool(_PLACEHOLDER_VENDOR_RE.search(name))
+
+
+def has_real_source(item: dict[str, Any]) -> bool:
+    """True when the item has an acquisition source we can show: a quest,
+    achievement, profession, a named (non-placeholder) vendor, faction-paired
+    vendors, or a real source entry (Drop, Treasure, Shop, Game Mode, ...)."""
+    if item.get("quest") or item.get("achievement") or item.get("profession"):
+        return True
+    if item.get("factionVendors"):
+        return True
+    vendor = item.get("vendor")
+    if vendor and not is_placeholder_vendor(vendor):
+        return True
+    for s in item.get("sources") or []:
+        stype, value = s.get("type"), s.get("value") or ""
+        if stype in _REAL_SOURCE_TYPES:
+            return True
+        if stype == "Vendor" and value and not is_placeholder_vendor(value):
+            return True
+        if stype == "Category" and value.lower() == "prey":
+            return True
+        if stype == "Unknown" and value in ("Shop", "In-Game Shop"):
+            return True
+    raw = item.get("sourceTextRaw") or ""
+    return "Shop|r" in raw or "In-Game Shop|r" in raw
+
+
+def _known_zone(name: str | None) -> str | None:
+    return name if name and name in ZONE_TO_EXPANSION else None
+
+
+def split_zone_suffix(text: str) -> tuple[str, str | None]:
+    """'Self-Assembling Homeware Kit (Mechagon)' -> ('Self-Assembling
+    Homeware Kit', 'Mechagon') when the parenthesised part is a known zone;
+    otherwise (text, None) ('Twitch drop (Feb 26 to Mar 24)' stays whole)."""
+    m = re.match(r"^(.*?)\s*\(([^()]*)\)\s*$", text or "")
+    if m and m.group(1) and _known_zone(m.group(2).strip()):
+        return m.group(1).strip(), m.group(2).strip()
+    return text, None
+
+
+def wowdb_drop_zone(decor_id) -> str | None:
+    """First known zone WoWDB gives for a decor's free-text Drop/Treasure
+    sources (a "(Zone)" span or suffix), e.g. 'Isle of Dorn'."""
+    for d in wowdb_sources(decor_id).get("drops") or []:
+        zone = _known_zone(d.get("zone")) or split_zone_suffix(d.get("text") or "")[1]
+        if zone:
+            return zone
+    return None
+
+
+_BOSS_DUMP: list | None = None
+
+
+def resolve_encounter(enc: dict) -> tuple[str, str | None]:
+    """WoWDB {instance, boss} -> (EJ boss name, EJ instance name), matched
+    case-insensitively against boss_dump.json (the in-game Encounter Journal);
+    WoWDB's own spelling when the journal doesn't list the boss."""
+    global _BOSS_DUMP
+    if _BOSS_DUMP is None:
+        try:
+            with open(BOSS_DUMP_JSON, encoding="utf-8") as fh:
+                _BOSS_DUMP = json.load(fh)
+        except (OSError, ValueError):
+            _BOSS_DUMP = []
+    boss = (enc.get("boss") or "").strip()
+    inst = (enc.get("instance") or "").strip() or None
+    by_boss = [b for b in _BOSS_DUMP if (b.get("bossName") or "").lower() == boss.lower()]
+    exact = [b for b in by_boss
+             if inst and (b.get("instanceName") or "").lower() == inst.lower()]
+    pick = (exact or by_boss or [None])[0]
+    if pick is None:
+        return boss, inst
+    return pick["bossName"], pick.get("instanceName") or inst
+
+
+def _promote_encounter(item: dict) -> str | None:
+    encs = [e for e in wowdb_sources(item.get("decorID")).get("encounters") or []
+            if e.get("boss")]
+    if not encs:
+        return None
+    boss, inst = resolve_encounter(encs[0])
+    item.setdefault("sources", []).insert(0, {"type": "Drop", "value": boss})
+    zone = _known_zone(inst) or _known_zone(encs[0].get("zone")) or inst
+    if zone and not item.get("zone"):
+        item["zone"] = zone
+    return f"WoWDB encounter -> Drop '{boss}' ({zone or 'no zone'})"
+
+
+def _promote_npc_vendor(item: dict, extra: dict, dennia_verified: set) -> str | None:
+    """Wowhead sourcemore NPC -> the item's vendor, when there is evidence the
+    NPC SELLS it (WoWDB lists it, WoWDB's kinds include Vendor, or Wowhead has
+    vendor costs). Boss NPCs (PROMOTED_NPC_DROPS) and unverified Dennia
+    Silvertongue (Wowhead over-attributes her) are never promoted."""
+    decor_id = item.get("decorID")
+    if item.get("_allVendors"):
+        return None  # Phase 7 found the real sellers; serialize picks one
+    wdb = wowdb_sources(decor_id)
+    w_by_npc = {v.get("npcID"): v for v in wowdb_vendors(decor_id)}
+    cands = [s for s in (extra.get("additionalSources") or [])
+             if s.get("sourceType") == "NPC" and s.get("sourceDetail")
+             and s.get("sourceID") not in PROMOTED_NPC_DROPS
+             and not (s["sourceDetail"] == "Dennia Silvertongue"
+                      and decor_id not in dennia_verified)]
+    if not cands:
+        return None
+    sells = ("Vendor" in (wdb.get("kinds") or [])
+             or any(c.get("sourceID") in w_by_npc for c in cands)
+             or bool(extra.get("wowheadVendorCosts")))
+    if not sells:
+        return None
+    # Prefer an NPC WoWDB lists, then one with coordinates, then Wowhead order.
+    pick = sorted(cands, key=lambda c: (c.get("sourceID") not in w_by_npc,
+                                        (c.get("coords") or {}).get("x") is None))[0]
+    name = pick["sourceDetail"]
+    item["vendor"] = name
+    if pick.get("sourceID"):
+        item["npcID"] = pick["sourceID"]
+    w = w_by_npc.get(pick.get("sourceID"))
+    if w and wowdb_located(w):
+        zone = MAPID_TO_ZONE.get(w["mapID"]) or w.get("zone")
+        item["npcX"], item["npcY"] = w["x"], w["y"]
+        where = "WoWDB"
+    else:
+        coords = pick.get("coords") or {}
+        zone = pick.get("zone") or (WH_ZONE_ID_TO_NAME.get(pick.get("whZoneID"))
+                                    if pick.get("whZoneID") is not None else None)
+        if coords.get("x") is not None and coords.get("y") is not None:
+            item["npcX"], item["npcY"] = coords["x"], coords["y"]
+        where = "Wowhead"
+    if zone and not item.get("zone"):
+        item["zone"] = zone
+    if w and w.get("faction") and not item.get("faction"):
+        item["faction"] = w["faction"].lower()
+    srcs = [s for s in (item.get("sources") or [])
+            if not (s.get("type") == "Vendor" and is_placeholder_vendor(s.get("value")))]
+    srcs.insert(0, {"type": "Vendor", "value": name})
+    item["sources"] = srcs
+    return f"Wowhead NPC -> Vendor '{name}' ({zone or 'no zone'}, location from {where})"
+
+
+def _promote_container(item: dict, extra: dict) -> str | None:
+    conts = [s for s in (extra.get("additionalSources") or [])
+             if s.get("sourceType") == WH_CONTAINED_IN_ITEM and s.get("sourceDetail")]
+    if not conts:
+        return None
+    name = conts[0]["sourceDetail"]
+    item.setdefault("sources", []).insert(0, {"type": "Treasure", "value": name})
+    zone = wowdb_drop_zone(item.get("decorID"))
+    if zone and not item.get("zone"):
+        item["zone"] = zone
+    return f"Wowhead contained-in-item -> Treasure '{name}' ({zone or 'no zone'})"
+
+
+def _promote_wowdb_drop(item: dict) -> str | None:
+    drops = [d for d in wowdb_sources(item.get("decorID")).get("drops") or []
+             if d.get("text")]
+    if not drops:
+        return None
+    d = drops[0]
+    text, suffix_zone = split_zone_suffix(d["text"])
+    stype = ("Treasure" if d.get("kind") == "Treasure" or _CONTAINER_WORD_RE.search(text)
+             else "Drop")
+    item.setdefault("sources", []).insert(0, {"type": stype, "value": text})
+    zone = _known_zone(d.get("zone")) or suffix_zone
+    if zone and not item.get("zone"):
+        item["zone"] = zone
+    return f"WoWDB {d.get('kind')} text -> {stype} '{text}' ({zone or 'no zone'})"
+
+
+def apply_deterministic_source_fallbacks(
+    catalog: list[dict], extra_by_item: dict[int, dict], dennia_verified: set,
+) -> dict[int, str]:
+    """Give items with no real source one from scraped data (see the block
+    comment above for the order). Returns decorID -> what was applied."""
+    applied: dict[int, str] = {}
+    for item in catalog:
+        if has_real_source(item):
+            continue
+        extra = extra_by_item.get(item.get("itemID")) or {}
+        if extra.get("error"):
+            extra = {}
+        how = (_promote_encounter(item)
+               or _promote_npc_vendor(item, extra, dennia_verified)
+               or _promote_container(item, extra)
+               or _promote_wowdb_drop(item))
+        if how:
+            applied[item["decorID"]] = how
+    return applied
+
+
+def _norm(s: str | None) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+
+
+def apply_comment_sources(catalog: list[dict], entries: dict[int, dict],
+                          logger_=None) -> tuple[list[int], list[int]]:
+    """Apply comment-derived entries (data/comment_sources.json) as a
+    FALLBACK: only to items that still have no real source after every
+    deterministic pass. An entry's zone is used only when the item has none
+    (also for superseded entries: the comment's zone then only fills a gap).
+    WARNs when deterministic data disagrees with an entry.
+    Returns (applied decorIDs, superseded decorIDs)."""
+    log = logger_ or logger
+    by_id = {item.get("decorID"): item for item in catalog}
+    applied: list[int] = []
+    superseded: list[int] = []
+    for did, entry in sorted(entries.items()):
+        item = by_id.get(did)
+        if item is None:
+            log.warning("comment_sources: decorID %s not in catalog -- entry unused", did)
+            continue
+        c_src = (entry.get("sources") or [{}])[0]
+        c_zone = entry.get("zone")
+        if has_real_source(item):
+            superseded.append(did)
+            d_type = get_primary_source_type(item)
+            d_detail = get_source_detail(item, d_type)
+            d_zone = item.get("zone") or ""
+            same_src = (d_type == c_src.get("type")
+                        and _norm(d_detail) == _norm(c_src.get("value")))
+            same_zone = not c_zone or not d_zone or c_zone == d_zone
+            if not same_src:
+                log.warning("comment_sources %s '%s': superseded; deterministic %s '%s' "
+                            "DISAGREES with comment %s '%s'", did, item.get("name"),
+                            d_type, d_detail, c_src.get("type"), c_src.get("value"))
+            if not same_zone:
+                log.warning("comment_sources %s '%s': deterministic zone '%s' DISAGREES "
+                            "with comment zone '%s'", did, item.get("name"), d_zone, c_zone)
+            if same_src and same_zone:
+                log.info("  comment_sources %s '%s': superseded by deterministic %s '%s' "
+                         "(agrees)", did, item.get("name"), d_type, d_detail)
+            if c_zone and not d_zone:
+                item["zone"] = c_zone
+                log.info("  comment_sources %s '%s': deterministic data has no zone -- "
+                         "using comment zone '%s'", did, item.get("name"), c_zone)
+            continue
+        for field in COMMENT_SOURCE_FIELDS:
+            if field in entry:
+                value = entry[field]
+                item[field] = json.loads(json.dumps(value)) if isinstance(value, (list, dict)) else value
+        if c_zone and not item.get("zone"):
+            item["zone"] = c_zone
+        applied.append(did)
+        log.info("  comment_sources %s '%s': APPLIED %s '%s' (no deterministic source)",
+                 did, item.get("name"), c_src.get("type"), c_src.get("value"))
+    return applied, superseded
 
 
 # Reverse lookup: mapID → zone name (for updating item zones when vendor mapID differs)
@@ -1735,9 +2009,15 @@ def _auto_generate_faction_vendors(catalog: list[dict[str, Any]]) -> int:
 
 
 def get_expansion(item: dict[str, Any]) -> str:
-    override = EXPANSION_OVERRIDES.get(item.get("decorID"))
-    if override:
-        return override
+    """The deterministic expansion (zone / vendor zone / profession tier);
+    EXPANSION_OVERRIDES only when that is Unknown."""
+    expansion = deterministic_expansion(item)
+    if expansion == "Unknown":
+        return EXPANSION_OVERRIDES.get(item.get("decorID"), "Unknown")
+    return expansion
+
+
+def deterministic_expansion(item: dict[str, Any]) -> str:
     zone = item.get("zone") or ""
     if not zone:
         zone = _fixup_zone(item)
@@ -2040,6 +2320,8 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     "Operation: Mechagon": "Mechagon",
     "Ruby Life Pools": "Dragon Isles",
     "Darkflame Cleft": "Khaz Algar",
+    "Den of Nalorakk": "Quel'Thalas",
+    "Temple of Sethraliss": "Zandalar",
     "Timeless Isle": "Pandaria",
     "The Everbloom": "Draenor",
     "Vindicaar, Argus": "Broken Isles",
@@ -3341,6 +3623,33 @@ def main() -> None:
                 "%d quest/achievement items given their unlock vendor",
                 wdb_reclass, wdb_filled)
 
+    # Items still without a real source: fill them from scraped data (WoWDB
+    # encounters / drop text, Wowhead sourcemore NPCs and containers) ...
+    det_applied = apply_deterministic_source_fallbacks(
+        catalog, extra_data, dennia_verified)
+    for _did, _how in sorted(det_applied.items()):
+        logger.info("  decorID=%s '%s': %s", _did,
+                    decor_id_to_item[_did].get("name"), _how)
+        _zone = decor_id_to_item[_did].get("zone")
+        if _zone and _zone not in ZONE_TO_EXPANSION:
+            logger.warning("Unmapped zone->expansion (mapped to Unknown): %s", _zone)
+        if _zone and _zone not in ZONE_TO_CONTINENT:
+            logger.warning("Unmapped zone->continent (mapped to Unknown): %s", _zone)
+    logger.info("Deterministic source fallbacks: %d item(s) gained a source",
+                len(det_applied))
+    # ... and only then fall back to comment-derived sources.
+    comment_applied, comment_superseded = apply_comment_sources(
+        catalog, load_comment_sources())
+    logger.info("Comment-derived sources: %d applied, %d superseded by "
+                "deterministic data", len(comment_applied), len(comment_superseded))
+    for item in catalog:
+        # Placeholder-vendor items with Phase-7 sellers get a real vendor at
+        # serialization; everything else here is a suggest_comment_sources.py
+        # candidate.
+        if not has_real_source(item) and not item.get("_allVendors"):
+            logger.info("  still no source: decorID=%s '%s'",
+                        item.get("decorID"), item.get("name"))
+
     # Auto-generate factionVendors for neighborhood items missing them
     auto_fv_count = _auto_generate_faction_vendors(catalog)
     if auto_fv_count:
@@ -3468,6 +3777,21 @@ def main() -> None:
         profession_name = parse_profession_name(prof_detail) if source_type == "Profession" else ""
         items_with_meta.append((item, source_type, source_detail, expansion,
                                 achievement_name, vendor_name, profession_name))
+    # EXPANSION_OVERRIDES is a fallback: report entries the data now covers.
+    for item, *_ in items_with_meta:
+        override = EXPANSION_OVERRIDES.get(item["decorID"])
+        if not override:
+            continue
+        det = deterministic_expansion(item)
+        if det == "Unknown":
+            continue
+        if det == override:
+            logger.info("  EXPANSION_OVERRIDES %s '%s': redundant (data gives %s)",
+                        item["decorID"], item.get("name"), det)
+        else:
+            logger.warning("EXPANSION_OVERRIDES %s '%s': unused; data gives %s, "
+                           "override says %s", item["decorID"], item.get("name"),
+                           det, override)
     if npc_fixup_count:
         logger.info("Applied boss NPC ID fixups to %d Drop items", npc_fixup_count)
     if treasure_hunt_count:
