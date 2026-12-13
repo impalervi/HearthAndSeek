@@ -181,3 +181,58 @@ class TestVendorZonesJsonIntegrity:
         data = json.loads(path.read_text(encoding="utf-8"))
         for name, zone_map in data.items():
             assert zone_map, f"{name} has no zone entries in vendor_zones.json"
+
+
+# ======================================================================
+# curated_pin_for_offmap_wowdb — WoWDB pins on unknown maps
+# ======================================================================
+
+class TestCuratedPinForOffmapWowdb:
+    def test_unknown_map_uses_curated_pin_in_same_zone(self):
+        """Regression: WoWDB lists Gabbi on map 1535 (not any zone's map);
+        the curated Orgrimmar pin is used instead."""
+        v = {"name": "Gabbi", "npcID": 261262, "x": 28.6, "y": 14.3, "mapID": 1535}
+        fix = ocl.curated_pin_for_offmap_wowdb(v, "Orgrimmar")
+        assert fix == {"x": 48.5, "y": 81.2, "mapID": 85}
+
+    def test_known_zone_map_keeps_wowdb_pin(self):
+        v = {"name": "Gabbi", "npcID": 261262, "x": 10.0, "y": 10.0, "mapID": 85}
+        assert ocl.curated_pin_for_offmap_wowdb(v, "Orgrimmar") is None
+
+    def test_curated_pin_in_other_zone_is_ignored(self, monkeypatch):
+        monkeypatch.setitem(ocl.VENDOR_COORDS, "TestVendor",
+                            {"npcID": 1, "x": 1.0, "y": 2.0, "mapID": 85, "zone": "Orgrimmar"})
+        v = {"name": "TestVendor", "npcID": 1, "x": 5.0, "y": 5.0, "mapID": 999999}
+        assert ocl.curated_pin_for_offmap_wowdb(v, "Stormwind City") is None
+
+
+# ======================================================================
+# apply_wowdb_classification — Vendor (+ Shop) items become Vendor items
+# ======================================================================
+
+class TestWowdbShopAndVendor:
+    def _run(self, monkeypatch, kinds):
+        vendors = [{"name": "Dennia Silvertongue", "npcID": 256828, "mapID": 2393,
+                    "x": 51.2, "y": 56.5, "zone": "Silvermoon City"}]
+        monkeypatch.setattr(ocl, "wowdb_sources",
+                            lambda did: {"kinds": kinds, "vendors": vendors})
+        item = {"decorID": 12253, "name": "Sanctuary Chess Dark Queen", "sources": []}
+        reclassified, _ = ocl.apply_wowdb_classification([item])
+        return item, reclassified
+
+    def test_shop_plus_vendor_becomes_vendor(self, monkeypatch):
+        """Sanctuary Chess: WoWDB says Shop AND Vendor, and Wowhead's Sold By
+        lists the vendors -> it is a Vendor item."""
+        item, n = self._run(monkeypatch, ["Shop", "Vendor"])
+        assert n == 1
+        assert item["vendor"] == "Dennia Silvertongue"
+        assert ocl.get_primary_source_type(item) == "Vendor"
+
+    def test_vendor_with_other_kinds_is_untouched(self, monkeypatch):
+        item, n = self._run(monkeypatch, ["Drop", "Vendor"])
+        assert n == 0
+        assert not item.get("vendor")
+
+    def test_shop_only_is_untouched(self, monkeypatch):
+        item, n = self._run(monkeypatch, ["Shop"])
+        assert n == 0

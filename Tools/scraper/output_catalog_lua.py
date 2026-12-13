@@ -1229,12 +1229,27 @@ def wowdb_located(v: dict) -> bool:
     return v.get("mapID") is not None and v["mapID"] not in HOUSING_UIMAPS
 
 
+def curated_pin_for_offmap_wowdb(v: dict, zone: str | None) -> dict | None:
+    """WoWDB sometimes places a vendor on a map that isn't any zone's map
+    (Gabbi on 1535, Lonalo on 86 at x=99.9). For such an entry return the
+    curated {x, y, mapID} for the same vendor in the same zone, else None.
+    WoWDB pins on known zone maps are never replaced."""
+    if v.get("mapID") in MAPID_TO_ZONE or not zone:
+        return None
+    cur = resolve_vendor_override(v.get("name", ""), zone)
+    if not cur or cur.get("zone") != zone or cur.get("x") is None:
+        return None
+    return {"x": cur["x"], "y": cur["y"], "mapID": cur.get("mapID") or v.get("mapID")}
+
+
 def apply_wowdb_classification(catalog: list[dict]) -> tuple[int, int]:
     """Pre-pass (before source types / indexes are derived) for items that
     have NO vendor today but WoWDB lists one:
-      - sourceType would be "Other" and WoWDB's ONLY source kind is Vendor ->
-        add a Vendor source so the item becomes a Vendor item everywhere
-        (sourceType, by-source index, "Purchase from" line). User decision A.
+      - sourceType would be "Other" and WoWDB's ONLY source kind is Vendor
+        (optionally alongside Shop, e.g. Sanctuary Chess: store bundle AND
+        sold for gold, confirmed by Wowhead's Sold By) -> add a Vendor source
+        so the item becomes a Vendor item everywhere (sourceType, by-source
+        index, "Purchase from" line). User decision A.
       - Quest / Achievement / Prey items missing their unlock vendor -> set the
         vendor only (their sources are untouched, so they stay Quest etc.).
     Neighborhood items and faction-paired items are never touched.
@@ -1254,7 +1269,7 @@ def apply_wowdb_classification(catalog: list[dict]) -> tuple[int, int]:
         pick = next((v for v in vendors if wowdb_located(v)), vendors[0])
         st = get_primary_source_type(item)
         kinds = set(wowdb_sources(item.get("decorID")).get("kinds") or [])
-        if st == "Other" and kinds == {"Vendor"}:
+        if st == "Other" and "Vendor" in kinds and kinds <= {"Vendor", "Shop"}:
             item.setdefault("sources", []).insert(
                 0, {"type": "Vendor", "value": pick["name"]})
             item["vendor"] = pick["name"]
@@ -2731,6 +2746,10 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             pv = next((v for v in cands if v["mapID"] == cur_map), cands[0])
             item_npc_x, item_npc_y = pv["x"], pv["y"]
             item_map_id = pv["mapID"]
+            fix = curated_pin_for_offmap_wowdb(
+                pv, MAPID_TO_ZONE.get(pv["mapID"]) or pv.get("zone"))
+            if fix:
+                item_npc_x, item_npc_y, item_map_id = fix["x"], fix["y"], fix["mapID"]
             coords_mismatch = False
             zname = MAPID_TO_ZONE.get(pv["mapID"])
             if zname:
@@ -2753,6 +2772,7 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             zname = MAPID_TO_ZONE.get(v["mapID"]) or v.get("zone")
             if zname:
                 av["zone"] = zname
+            av.update(curated_pin_for_offmap_wowdb(v, zname) or {})
             if v.get("faction"):
                 av["faction"] = v["faction"]
             additional_vendors.append(av)
