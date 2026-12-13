@@ -556,93 +556,35 @@ end
 -- Quest Chain Helpers
 -------------------------------------------------------------------------------
 
+-- Chain building / step completion live in Core/QuestChainSteps.lua so they
+-- can be unit-tested. A step with variants (faction / race / class versions
+-- of one quest) is complete when ANY version is, and each entry's questID is
+-- already resolved to the version worth showing / navigating to.
+local Steps = NS.QuestChainSteps
+
 --- Walk prereqs from a decor quest back to the chain root, return ordered list.
--- Each entry: { questID = int, name = str, isDecorQuest = bool }
+-- Each entry: { questID = int, name = str, isDecorQuest = bool, variants = {..}|nil }
 -- Returns nil only if questID is nil. Always returns a chain (even single-entry)
 -- so that quest completion status is shown for ALL items with a questID.
 local function BuildQuestChainList(questID, fallbackName)
-    if not questID then return nil end
-
-    if NS.QuestChains and NS.QuestChains[questID] then
-        -- Walk backwards from the decor quest following first prereq
-        local chain = {}
-        local current = questID
-        local seen = {}
-        while current and NS.QuestChains[current] and not seen[current] do
-            seen[current] = true
-            local entry = NS.QuestChains[current]
-            table.insert(chain, 1, {
-                questID = current,
-                name = entry.name or fallbackName
-                    or C_QuestLog.GetTitleForQuestID(current)
-                    or ("Quest " .. current),
-                isDecorQuest = entry.isDecorQuest or false,
-            })
-            local prereqs = entry.prereqs
-            if prereqs and #prereqs > 0 then
-                current = prereqs[1]  -- follow first prereq (primary chain)
-            else
-                current = nil
-            end
-        end
-        return chain  -- includes single-entry chains
-    end
-
-    -- Not in QuestChains: synthetic single-entry chain
-    local questName = fallbackName
-        or C_QuestLog.GetTitleForQuestID(questID)
-        or ("Quest " .. questID)
-    return {{ questID = questID, name = questName, isDecorQuest = false }}
+    return Steps.BuildChain(questID, fallbackName)
 end
 
 --- Build a chain list from the seriesChain field (short alternative path).
 -- Returns nil if the decor quest has no seriesChain.
 local function BuildSeriesChainList(questID, fallbackName)
-    if not questID or not NS.QuestChains then return nil end
-    local decorEntry = NS.QuestChains[questID]
-    if not decorEntry or not decorEntry.seriesChain then return nil end
-    local chain = {}
-    for _, sid in ipairs(decorEntry.seriesChain) do
-        local se = NS.QuestChains[sid]
-        chain[#chain + 1] = {
-            questID = sid,
-            name = se and se.name or C_QuestLog.GetTitleForQuestID(sid) or ("Quest " .. sid),
-            isDecorQuest = se and se.isDecorQuest or false,
-        }
-    end
-    -- Append the decor quest itself as the final entry
-    chain[#chain + 1] = {
-        questID = questID,
-        name = decorEntry.name or fallbackName
-            or C_QuestLog.GetTitleForQuestID(questID) or ("Quest " .. questID),
-        isDecorQuest = true,
-    }
-    return chain
+    return Steps.BuildSeriesChain(questID, fallbackName)
 end
 
 --- Find the first incomplete quest in a chain (for waypointing).
--- Returns questID or nil.
+-- Returns questID (the step's resolved version) or nil.
 local function GetFirstIncompleteQuestID(questID)
-    local chain = BuildQuestChainList(questID)
-    if not chain then return nil end
-    for _, entry in ipairs(chain) do
-        if not C_QuestLog.IsQuestFlaggedCompleted(entry.questID) then
-            return entry.questID
-        end
-    end
-    return nil  -- all complete
+    return Steps.FirstIncomplete(BuildQuestChainList(questID))
 end
 
 --- Same as above but uses the series chain.
 local function GetFirstIncompleteQuestIDSeries(questID, fallbackName)
-    local chain = BuildSeriesChainList(questID, fallbackName)
-    if not chain then return nil end
-    for _, entry in ipairs(chain) do
-        if not C_QuestLog.IsQuestFlaggedCompleted(entry.questID) then
-            return entry.questID
-        end
-    end
-    return nil  -- all complete
+    return Steps.FirstIncomplete(BuildSeriesChainList(questID, fallbackName))
 end
 
 -- Expose for external use (CatalogGrid waypoint logic)
@@ -4892,11 +4834,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
 
     -- When the decor reward quest is completed, strip incomplete quests from
     -- the chain display — they weren't true prerequisites.
-    if chain and item.questID and C_QuestLog.IsQuestFlaggedCompleted(item.questID) then
+    if chain and item.questID and Steps.IsStepComplete(item.questID) then
         local filtered = {}
         for _, entry in ipairs(chain) do
             if not entry.questID
-                or C_QuestLog.IsQuestFlaggedCompleted(entry.questID) then
+                or Steps.IsStepComplete(entry.questID) then
                 filtered[#filtered + 1] = entry
             end
         end
@@ -4904,16 +4846,9 @@ function NS.UI.CatalogDetail_ShowItem(item)
     end
 
     if chain and #chain >= 1 then
-        -- Count completed quests
-        local completed = 0
-        local firstIncompleteIdx = nil
-        for idx, entry in ipairs(chain) do
-            if entry.questID and C_QuestLog.IsQuestFlaggedCompleted(entry.questID) then
-                completed = completed + 1
-            elseif not firstIncompleteIdx then
-                firstIncompleteIdx = idx
-            end
-        end
+        -- Count completed steps (a variant step counts once, done if any
+        -- of its versions is done)
+        local completed, firstIncompleteIdx = Steps.CountCompleted(chain)
 
         -- Header: "Quest:" for single, "Quest Chain:" for multi-step
         -- Vendor-unlock chains use "Unlock Quest:" / "Unlock Quest Chain:"
@@ -5097,7 +5032,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 local ci = displayEntry.chainIdx
                 local entry = chain[ci]
                 local isComplete = entry.questID
-                    and C_QuestLog.IsQuestFlaggedCompleted(entry.questID)
+                    and Steps.IsStepComplete(entry.questID)
                 local prefix, color
 
                 if not entry.questID then
@@ -5132,6 +5067,16 @@ function NS.UI.CatalogDetail_ShowItem(item)
                     tipLines[#tipLines + 1] = "|cff888888Quest ID: " .. entry.questID .. "|r"
                 else
                     tipLines[#tipLines + 1] = "|cff888888Quest ID unknown|r"
+                end
+                if entry.variants and #entry.variants > 1 then
+                    -- Faction / race / class versions of the same step
+                    local others = {}
+                    for _, vid in ipairs(entry.variants) do
+                        if vid ~= entry.questID then others[#others + 1] = vid end
+                    end
+                    tipLines[#tipLines + 1] = "|cff888888Other versions: "
+                        .. table.concat(others, ", ")
+                        .. " (any one completes this step)|r"
                 end
                 if isComplete then
                     tipLines[#tipLines + 1] = "|cff1eff00Completed|r"
@@ -5429,7 +5374,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     -- If the final quest (the one that rewards the decor) is already completed,
     -- treat the chain as complete even if earlier quests are incomplete.
     -- Those earlier quests were not true prerequisites.
-    if chainAffectsNav and C_QuestLog.IsQuestFlaggedCompleted(item.questID) then
+    if chainAffectsNav and Steps.IsStepComplete(item.questID) then
         chainComplete = true
         firstIncomplete = nil
     end

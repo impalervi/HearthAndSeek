@@ -962,7 +962,9 @@ local function IsVendorAccessible(item)
     end
     if item.sourceType == "Quest" and item.questID then
         if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
-            return C_QuestLog.IsQuestFlaggedCompleted(item.questID)
+            -- Any version of a variant quest step counts (same rule as the
+            -- detail panel's chain)
+            return NS.QuestChainSteps.IsStepComplete(item.questID)
         end
         return false
     end
