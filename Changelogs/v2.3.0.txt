@@ -1,19 +1,19 @@
 v2.3.0
 
 New Features
-- Decor vendors on the world map — every housing decor vendor gets a pin on the zone, city and dungeon maps, so you can window-shop while you fly. Vendors inside a city also show on the surrounding zone's map, and pins turn grey once you own everything that vendor sells.
+- Decor vendors on the world map - every housing decor vendor gets a pin on the zone, city and dungeon maps, so you can window-shop while you fly. Vendors inside a city also show on the surrounding zone's map, and pins turn grey once you own everything that vendor sells.
 - Hover a vendor pin to see what they sell as item icons (up to 35, missing items first), with collected ones checked off. Hover an item for its tooltip, price and 3D preview; click it (or the pin) to open that vendor's items in Hearth & Seek without closing the map. With TomTom installed, Ctrl+Right-Click a pin to set a waypoint.
-- Map filter — the world map's filter menu (top-right) has a new Hearth & Seek section: turn the decor vendor pins on or off, and choose whether to show items you already own (turn it off to see only vendors - and items - you still need). The same options are in Settings -> World Map.
-- Choose your vendor — items sold by more than one vendor get a vendor dropdown above the Navigate button. It picks a vendor in your current zone when there is one, and Navigate takes you to whichever vendor you choose.
+- Map filter - the world map's filter menu (top-right) has a new Hearth & Seek section: turn the decor vendor pins on or off, and choose whether to show items you already own (turn it off to see only vendors - and items - you still need). The same options are in Settings -> World Map.
+- Choose your vendor - items sold by more than one vendor get a vendor dropdown above the Navigate button. It picks a vendor in your current zone when there is one, and Navigate takes you to whichever vendor you choose.
 
 Improvements
 - Vendor data now comes from WoWDB, with coordinates for nearly every decor seller and many items that previously had no vendor at all.
 - Vendor waypoints open the vendor's own map (e.g. Dalaran or Dazar'alor) instead of the continent around it. Where WoW doesn't allow map pins (class halls), the coordinates are printed in chat instead.
 - 430 new decor items from patch 12.1.7 (Collections -> Recently Added), each sorted into Aesthetic and Culture themes, plus 8 more found since 2.2.0. New Holiday aesthetic theme (58 Winter Veil, Hallow's End and Brewfest items) and Vulpera culture theme.
 - New items from older zones (Argus, Shadowlands, Kul Tiras, Outland, Timeless Isle) now show under the right expansion in the Zone filter.
-- About 400 more items now show their expansion: crafted items use the recipe's expansion, missing zones were filled in (e.g. Head of the Broodmother is Classic), and Talebound items have their own "Talebound" zone.
+- About 450 more items now show their expansion: crafted items use the recipe's expansion, missing zones were filled in (e.g. Head of the Broodmother is Classic), and Talebound items have their own "Talebound" zone.
 - 98 items the game leaves uncategorized now have a category, so they show up when browsing by category.
-- About 50 items the game lists with no source now have one (vendor, boss drop or container), e.g. the Sanctuary Chess set sold by Dennia Silvertongue in Silvermoon City (also Tuuran in Stormwind and Gabbi in Orgrimmar), the World Cup decor sold by Richmond, and the Mechagon Homeware Kit items.
+- About 40 items the game lists with no source now have one (vendor, boss drop or container), e.g. the Sanctuary Chess set sold by Dennia Silvertongue in Silvermoon City (also Tuuran in Stormwind and Gabbi in Orgrimmar), the World Cup decor sold by Richmond, and the Mechagon Homeware Kit items.
 
 Fixes
 - Corrected vendor locations for several items, including Shadowmoon Valley, Nagrand and The Maelstrom vendors that pointed at the wrong expansion's map, Morta Gage in Arcantina, Sergeant Crowler in Lunarfall, Gabbi and Lonalo in Orgrimmar, Lali the Assistant in the Vale of Eternal Blossoms and Innkeeper Belm in Kharanos.

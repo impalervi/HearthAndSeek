@@ -1229,12 +1229,23 @@ def wowdb_located(v: dict) -> bool:
     return v.get("mapID") is not None and v["mapID"] not in HOUSING_UIMAPS
 
 
+# uiMapIDs WoWDB uses for vendor pins that don't match the item's zone map
+# (verified 2026-12-12): Gabbi on 1535, Lonalo on 86 (x=99.9), Lali the
+# Assistant on 433 (The Veiled Stair), Innkeeper Belm on 469, Sergeant
+# Crowler on 579. Pins on these maps are replaced by the curated pin.
+WOWDB_OFFMAP_UIMAPS = {1535, 86, 433, 469, 579}
+
+
 def curated_pin_for_offmap_wowdb(v: dict, zone: str | None) -> dict | None:
-    """WoWDB sometimes places a vendor on a map that isn't any zone's map
-    (Gabbi on 1535, Lonalo on 86 at x=99.9). For such an entry return the
-    curated {x, y, mapID} for the same vendor in the same zone, else None.
-    WoWDB pins on known zone maps are never replaced."""
-    if v.get("mapID") in MAPID_TO_ZONE or not zone:
+    """WoWDB sometimes places a vendor on the wrong map (WOWDB_OFFMAP_UIMAPS)
+    or at the very edge of one (x or y outside 1..99). For such an entry
+    return the curated {x, y, mapID} for the same vendor in the same zone,
+    else None. Any other WoWDB pin is kept: WoWDB is the source of truth."""
+    if not zone:
+        return None
+    x, y = v.get("x"), v.get("y")
+    on_edge = any(c is not None and not (1 <= c <= 99) for c in (x, y))
+    if v.get("mapID") not in WOWDB_OFFMAP_UIMAPS and not on_edge:
         return None
     cur = resolve_vendor_override(v.get("name", ""), zone)
     if not cur or cur.get("zone") != zone or cur.get("x") is None:
@@ -2781,6 +2792,7 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
     # an expansion still unknown from the pre-pass comes from that zone.
     if expansion == "Unknown" and item_zone in ZONE_TO_EXPANSION:
         expansion = ZONE_TO_EXPANSION[item_zone]
+    item["_finalExpansion"] = expansion   # read by the ByExpansion index
 
     # Required fields: always emitted (runtime code assumes these exist)
     required_fields = [
@@ -3819,6 +3831,15 @@ def main() -> None:
     if faction_vendor_count:
         logger.info("Cleared flat vendor fields for %d items with factionVendors", faction_vendor_count)
 
+    # Serialize items first: serialize_item settles the final expansion
+    # (from the resolved vendor zone), which the ByExpansion index must use.
+    serialized_items = [
+        serialize_item(item, source_type, source_detail, expansion,
+                       ach_name, vnd_name, prof_name)
+        for item, source_type, source_detail, expansion, ach_name, vnd_name, prof_name
+        in items_with_meta
+    ]
+
     # Build index structures
     by_source: dict[str, list[tuple[int, str]]] = defaultdict(list)
     by_expansion: dict[str, list[tuple[int, str]]] = defaultdict(list)
@@ -3834,7 +3855,7 @@ def main() -> None:
         name = item.get("name", "")
         zone = item.get("zone") or ""
         by_source[source_type].append((decor_id, name))
-        by_expansion[expansion].append((decor_id, name))
+        by_expansion[item.get("_finalExpansion", expansion)].append((decor_id, name))
         if zone:
             by_zone[zone].append((decor_id, name))
         if prof_name:
@@ -3868,9 +3889,7 @@ def main() -> None:
 
     # Items table
     lines.append("NS.CatalogData.Items = {")
-    for item, source_type, source_detail, expansion, ach_name, vnd_name, prof_name in items_with_meta:
-        lines.append(serialize_item(item, source_type, source_detail, expansion,
-                                    ach_name, vnd_name, prof_name))
+    lines.extend(serialized_items)
     lines.append("}")
     lines.append("")
 

@@ -199,6 +199,20 @@ class TestCuratedPinForOffmapWowdb:
         v = {"name": "Gabbi", "npcID": 261262, "x": 10.0, "y": 10.0, "mapID": 85}
         assert ocl.curated_pin_for_offmap_wowdb(v, "Orgrimmar") is None
 
+    def test_unlisted_sub_map_keeps_wowdb_pin(self, monkeypatch):
+        """A real sub-map missing from MAPID_TO_ZONE (e.g. Chamber of Heart
+        1473) is not 'off-map': WoWDB stays the source of truth."""
+        monkeypatch.setitem(ocl.VENDOR_COORDS, "TestVendor",
+                            {"npcID": 1, "x": 1.0, "y": 2.0, "mapID": 1473, "zone": "Chamber of Heart"})
+        v = {"name": "TestVendor", "npcID": 1, "x": 50.1, "y": 66.9, "mapID": 1473}
+        assert ocl.curated_pin_for_offmap_wowdb(v, "Chamber of Heart") is None
+
+    def test_edge_coords_use_curated_pin(self, monkeypatch):
+        monkeypatch.setitem(ocl.VENDOR_COORDS, "TestVendor",
+                            {"npcID": 1, "x": 58.5, "y": 50.8, "mapID": 85, "zone": "Orgrimmar"})
+        v = {"name": "TestVendor", "npcID": 1, "x": 99.9, "y": 12.1, "mapID": 85}
+        assert ocl.curated_pin_for_offmap_wowdb(v, "Orgrimmar") == {"x": 58.5, "y": 50.8, "mapID": 85}
+
     def test_curated_pin_in_other_zone_is_ignored(self, monkeypatch):
         monkeypatch.setitem(ocl.VENDOR_COORDS, "TestVendor",
                             {"npcID": 1, "x": 1.0, "y": 2.0, "mapID": 85, "zone": "Orgrimmar"})
