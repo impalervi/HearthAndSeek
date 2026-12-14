@@ -7,11 +7,9 @@ New Features
 - Patch 12.1.7 catalog update - 430 new decor items with sources, waypoints and themes, plus a new Holiday aesthetic theme for Winter Veil, Hallow's End and Brewfest decor.
 
 Improvements
-- Vendor data now comes from WoWDB, with coordinates for nearly every decor seller.
-- Many more items now show their expansion, category and source (e.g. the Sanctuary Chess set), including the new Pet Beds and Vines and Hanging Plants categories.
+- Many more items now show their expansion, category and source
 - Navigate now leads to the dungeon or raid entrance for more boss drops.
 
 Fixes
 - Corrected vendor locations for many items; neighborhood holiday vendors now show the right vendor for your faction.
-- Quest chains now accept any version of a quest step (e.g. Twilight Highlands' "Signal the Attack").
 - Zone filter and My Collection counts are now accurate.
