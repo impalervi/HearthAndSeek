@@ -2148,6 +2148,14 @@ function NS.UI.InitCatalogGrid(parent)
     if saved then
         if saved.sources       then filterState.sources       = CopyTable(saved.sources) end
         if saved.zones         then filterState.zones         = CopyTable(saved.zones) end
+        -- Drop saved zones the catalog no longer lists (a data update can
+        -- rename one, e.g. "Sanctum of Light"); they would match nothing.
+        local byZone = NS.CatalogData and NS.CatalogData.ByZone
+        if byZone then
+            for zone in pairs(filterState.zones) do
+                if not byZone[zone] then filterState.zones[zone] = nil end
+            end
+        end
         if saved.qualities     then filterState.qualities     = CopyTable(saved.qualities) end
         if saved.professions   then filterState.professions   = CopyTable(saved.professions) end
         if saved.factions      then filterState.factions      = CopyTable(saved.factions) end

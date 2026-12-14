@@ -187,3 +187,20 @@ def test_every_item_has_a_category(catalog):
     bad = [(int(d), str(it.name)) for d, it in catalog.Items.items()
            if it.subcategoryIDs is None or len(it.subcategoryIDs) == 0]
     assert bad == []
+
+
+def test_every_subcategory_is_named_and_filterable(catalog):
+    """Every subcategory an item uses has a name and is listed under the
+    item's category, or the subcategory filter can't select it (the game
+    added 52 "Vines and Hanging Plants" and 53 "Pet Beds" in 12.1.7)."""
+    names = catalog.SubcategoryNames
+    lists = {int(c): {int(s) for s in subs.values()}
+             for c, subs in catalog.CategorySubcategories.items()}
+    bad = []
+    for d, it in catalog.Items.items():
+        cats = [int(c) for c in (it.categoryIDs or {}).values()]
+        for sid in (it.subcategoryIDs or {}).values():
+            sid = int(sid)
+            if names[sid] is None or not any(sid in lists.get(c, ()) for c in cats):
+                bad.append((int(d), str(it.name), sid))
+    assert bad == []

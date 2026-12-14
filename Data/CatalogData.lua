@@ -17848,7 +17848,7 @@ NS.CatalogData.Items = {
     },
     [2436] = {
         decorID = 2436,
-        name = "Deactivated Atomic Recalibrator ",
+        name = "Deactivated Atomic Recalibrator",
         sourceType = "Profession",
         itemID = 246604,
         quality = 2,
@@ -88775,6 +88775,8 @@ NS.CatalogData.SubcategoryNames = {
     [34] = "Miscellaneous - All",
     [35] = "Rooms - All",
     [51] = "Misc Functional",
+    [52] = "Vines and Hanging Plants",
+    [53] = "Pet Beds",
 }
 
 NS.CatalogData.CategoryOrder = {1, 2, 3, 4, 5, 6, 8, 9}
@@ -88784,8 +88786,8 @@ NS.CatalogData.CategorySubcategories = {
     [2] = {3, 4, 8, 9, 10},
     [3] = {11, 12, 13, 14, 15},
     [4] = {16, 17, 18, 19, 20, 21},
-    [5] = {22, 51},
-    [6] = {25, 26, 27, 28, 29},
+    [5] = {22, 53, 51},
+    [6] = {25, 26, 27, 28, 52, 29},
     [8] = {34},
     [9] = {35},
 }

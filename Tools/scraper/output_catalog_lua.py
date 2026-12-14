@@ -1798,12 +1798,14 @@ SUBCATEGORY_NAMES: dict[int, str] = {
     21: "Misc Lighting",
     # Functional (category 5):
     22: "Utility",
+    53: "Pet Beds",                 # 12.1.7 (in-game, orderIndex 1)
     51: "Misc Functional",
     # Nature (category 6):
     25: "Large Foliage",
     26: "Small Foliage",
     27: "Bushes",
     28: "Ground Cover",
+    52: "Vines and Hanging Plants",  # 12.1.7 (in-game, orderIndex 4)
     29: "Misc Nature",
     # Miscellaneous (category 8):
     34: "Miscellaneous - All",
@@ -1816,8 +1818,8 @@ CATEGORY_SUBCATEGORIES: dict[int, list[int]] = {
     2: [3, 4, 8, 9, 10],           # Structural
     3: [11, 12, 13, 14, 15],       # Accents
     4: [16, 17, 18, 19, 20, 21],   # Lighting
-    5: [22, 51],                    # Functional
-    6: [25, 26, 27, 28, 29],       # Nature
+    5: [22, 53, 51],                # Functional
+    6: [25, 26, 27, 28, 52, 29],   # Nature
     8: [34],                        # Miscellaneous
     9: [35],                        # Rooms
 }
@@ -2869,7 +2871,7 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
     # Required fields: always emitted (runtime code assumes these exist)
     required_fields = [
         ("decorID", lua_number(item.get("decorID"))),
-        ("name", lua_string(item.get("name"))),
+        ("name", lua_string((item.get("name") or "").strip())),
         ("sourceType", lua_string(source_type)),
     ]
 

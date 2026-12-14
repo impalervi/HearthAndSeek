@@ -135,8 +135,9 @@ try {
         # silently — would need an explicit `CreateEntry` fallback then.
         # Skip PNG source artifacts — WoW never loads them at runtime, they
         # only exist in the repo as source for regenerating BLP/TGA exports.
+        # Skip Markdown too: dev notes (e.g. Media/AssetPrompts_*.md).
         Get-ChildItem -LiteralPath $sourceRoot -Recurse -File |
-            Where-Object { $_.Extension -ne '.png' } | ForEach-Object {
+            Where-Object { $_.Extension -notin @('.png', '.md') } | ForEach-Object {
             $relativePath = $_.FullName.Substring($sourceParent.Length).
                 TrimStart('\', '/').Replace('\', '/')
             [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
