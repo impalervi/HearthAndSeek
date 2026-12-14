@@ -18,8 +18,6 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-import requests
-
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -32,23 +30,10 @@ OUTPUT_FILE = DATA_DIR / "silvermoon_vendors.json"
 
 REQUEST_DELAY = 1.5  # seconds between requests
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
-    "sec-ch-ua": '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
-    "sec-ch-ua-mobile": "?0",
-    "sec-ch-ua-platform": '"Windows"',
-    "sec-fetch-dest": "document",
-    "sec-fetch-mode": "navigate",
-    "sec-fetch-site": "none",
-    "sec-fetch-user": "?1",
-    "upgrade-insecure-requests": "1",
-}
+# Identified pipeline UA via plain `requests` (wowhead_http). Browser UAs now
+# get an HTTP 202 AWS-WAF bot-check page from Wowhead.
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401
+import wowhead_http
 
 # Known Silvermoon City decor vendors
 SILVERMOON_VENDORS = [
@@ -155,7 +140,12 @@ _last_request_time = 0.0
 
 
 def _rate_limited_get(url: str) -> Optional[str]:
-    """Fetch a URL with rate limiting. Returns response text or None."""
+    """
+    Fetch a Wowhead URL with rate limiting (identified UA).
+    Returns text for a genuine 200, None for a 404/410 (cacheable "not
+    found"), or BLOCKED for a 202 bot check / 403 / 429 / 5xx / network
+    error -- callers must log + skip and NOT cache.
+    """
     global _last_request_time
 
     elapsed = time.time() - _last_request_time
@@ -163,24 +153,9 @@ def _rate_limited_get(url: str) -> Optional[str]:
         time.sleep(REQUEST_DELAY - elapsed)
 
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=30)
+        return wowhead_http.fetch(url, timeout=30, retry_delays=(30,))
+    finally:
         _last_request_time = time.time()
-
-        if resp.status_code == 429:
-            logger.warning("Rate limited (429). Waiting 30 seconds...")
-            time.sleep(30)
-            resp = requests.get(url, headers=HEADERS, timeout=30)
-            _last_request_time = time.time()
-
-        if resp.status_code != 200:
-            logger.warning("HTTP %d for %s", resp.status_code, url)
-            return None
-
-        return resp.text
-
-    except requests.RequestException as exc:
-        logger.error("Request failed for %s: %s", url, exc)
-        return None
 
 
 # ---------------------------------------------------------------------------
@@ -280,7 +255,8 @@ def scrape_npc_sells(npc_id: int, npc_name: str) -> list[dict]:
     1. The 'sells' Listview block (primary source)
     2. WH.Gatherer.addData type 3 (fallback for item IDs)
 
-    Returns list of item dicts with at minimum {id, name}.
+    Returns list of item dicts with at minimum {id, name}, or the BLOCKED
+    sentinel when the (uncached) page fetch failed transiently.
     """
     cache_key = f"npc_sells_{npc_id}"
     cached = cache_get("npc_sells", str(npc_id))
@@ -291,7 +267,11 @@ def scrape_npc_sells(npc_id: int, npc_name: str) -> list[dict]:
     logger.info("  Fetching %s ...", url)
     html = _rate_limited_get(url)
 
-    if not html:
+    if html == BLOCKED:
+        logger.warning("  Wowhead blocked npc=%d — skipping (not cached)", npc_id)
+        return BLOCKED  # caller falls back to the previous output's item list
+
+    if not html:  # genuine 404
         cache_put("npc_sells", str(npc_id), [])
         return []
 
@@ -354,8 +334,18 @@ def scrape_npc_sells(npc_id: int, npc_name: str) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def main():
+    wowhead_http.report_health_at_exit("scrape_silvermoon_vendors")
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Previous output: fallback item lists for vendors BLOCKED this run.
+    previous_details: dict = {}
+    if OUTPUT_FILE.exists():
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                previous_details = json.load(f).get("vendorDetails") or {}
+        except (OSError, ValueError, AttributeError) as exc:
+            logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
 
     # Load enriched catalog
     if not ENRICHED_CATALOG.exists():
@@ -401,6 +391,13 @@ def main():
         logger.info("=" * 60)
 
         sold_items = scrape_npc_sells(npc_id, npc_name)
+        if sold_items == BLOCKED:
+            prev_ids = (previous_details.get(npc_name) or {}).get("itemIDs") or []
+            if prev_ids:
+                logger.warning("  Blocked — keeping %d item(s) from the previous output",
+                               len(prev_ids))
+                wowhead_http.note_fallback()
+            sold_items = [{"id": iid} for iid in prev_ids]
 
         # Extract item IDs from the sold items
         item_ids = set()

@@ -480,3 +480,32 @@ class TestNamePatternBoosts:
 class TestScoreThreshold:
     def test_threshold_in_range(self):
         assert 0 < MIN_SCORE_THRESHOLD < 100
+
+
+class TestStableThemeIDs:
+    """Theme IDs are stored in users' saved filters and alert rules, so they
+    must never shift. Every theme the pipeline emits has to be pinned."""
+
+    def test_pinned_ids_are_unique(self):
+        from compute_item_themes import STABLE_THEME_IDS
+        ids = list(STABLE_THEME_IDS.values())
+        assert len(ids) == len(set(ids))
+
+    def test_pinned_themes_are_known(self):
+        from compute_item_themes import STABLE_THEME_IDS, THEME_GROUPS
+        assert sorted(set(STABLE_THEME_IDS) - set(THEME_GROUPS)) == []
+
+    def test_generated_themes_are_all_pinned(self):
+        """A new theme that survives the merge step gets a provisional ID with
+        only a log warning; this makes it fail until it's added to
+        STABLE_THEME_IDS (and NS.ThemeColors)."""
+        import json
+        from pathlib import Path
+        from compute_item_themes import STABLE_THEME_IDS
+        path = Path(__file__).resolve().parent.parent / "data" / "item_themes.json"
+        if not path.exists():
+            pytest.skip("item_themes.json not generated")
+        names = json.loads(path.read_text(encoding="utf-8"))["metadata"]["theme_names"]
+        mismatched = {name: int(tid) for tid, name in names.items()
+                      if STABLE_THEME_IDS.get(name) != int(tid)}
+        assert mismatched == {}

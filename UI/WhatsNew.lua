@@ -51,6 +51,12 @@ local WHATS_NEW = {
                 targetPoint = "BottomEdgeCenter",
                 alignment = "Right",
             },
+            {
+                text = "|cffffd200What's New|r\n\n|cffffd200Patch 12.1.7 Decor|r\n430 new decor items added, each sorted into themes (see Collections -> Recently Added). New |cffffd200Holiday|r theme under Aesthetic for Winter Veil, Hallow's End and Brewfest decor.",
+                anchorTo = "searchBox",
+                targetPoint = "BottomEdgeCenter",
+                alignment = "Left",
+            },
         },
     },
     {

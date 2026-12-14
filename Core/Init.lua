@@ -227,6 +227,12 @@ SlashCmdList["HEARTHANDSEEK"] = function(msg)
             else
                 NS.Utils.PrintMessage("CatalogDumper module not loaded.")
             end
+        elseif subCmd == "entrances" then
+            if NS.CatalogDumper.DumpDungeonEntrances then
+                NS.CatalogDumper.DumpDungeonEntrances()
+            else
+                NS.Utils.PrintMessage("CatalogDumper module not loaded.")
+            end
         elseif subCmd == "zones" then
             local ztc = NS.CatalogData and NS.CatalogData.ZoneToContinentMap
             if not ztc then
@@ -263,7 +269,7 @@ SlashCmdList["HEARTHANDSEEK"] = function(msg)
                 resolved, unresolved))
             NS.Utils.PrintMessage("Run /reload to persist, then use parse scripts to extract.")
         else
-            NS.Utils.PrintMessage("Dump commands: catalog, new, bosses, categories, zones")
+            NS.Utils.PrintMessage("Dump commands: catalog, new, bosses, categories, entrances, zones")
         end
 
     elseif cmd == "debug" then
@@ -331,6 +337,7 @@ SlashCmdList["HEARTHANDSEEK"] = function(msg)
             NS.Utils.PrintMessage("  /hs dump new - Dump only NEW items not in catalog data")
             NS.Utils.PrintMessage("  /hs dump bosses - Dump boss floor maps")
             NS.Utils.PrintMessage("  /hs dump categories - Dump catalog categories and subcategories")
+            NS.Utils.PrintMessage("  /hs dump entrances - Dump dungeon/raid entrance pins")
             NS.Utils.PrintMessage("  /hs dump zones - Dump zone mapID mappings")
             NS.Utils.PrintMessage("  /hs debug faction <f> - Override faction")
         end

@@ -19,6 +19,7 @@ Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 Core\Constants.lua
 Core\Fonts.lua
 Core\Utils.lua
+Core\QuestChainSteps.lua
 Core\ItemFilter.lua
 Core\ModelSceneUtils.lua
 Core\Collections.lua

@@ -33,7 +33,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-import requests
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -50,14 +49,10 @@ GUIDE_URLS: dict[str, str] = {
 
 OUTPUT_DIR = Path(__file__).resolve().parent / "data"
 
-HEADERS = {
-    "User-Agent": (
-        "HearthAndSeek-Scraper/0.1 "
-        "(+https://github.com/ImpalerV/HearthAndSeek; educational WoW addon project)"
-    ),
-    "Accept": "text/html,application/xhtml+xml",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+# Identified pipeline UA via plain `requests` (wowhead_http), shared with
+# every other scraper. 202 bot-check pages come back as BLOCKED.
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401
+import wowhead_http
 
 REQUEST_DELAY = 2.0  # seconds between requests
 
@@ -352,21 +347,21 @@ def _build_items_from_gatherer(
 def fetch_guide(url: str) -> str | None:
     """Fetch a Wowhead guide page with polite request headers and error handling."""
     logger.info("Fetching: %s", url)
-    try:
-        response = requests.get(url, headers=HEADERS, timeout=30)
-        response.raise_for_status()
-        logger.info("Received %d bytes", len(response.text))
-        return response.text
-    except requests.RequestException as exc:
-        logger.error("Failed to fetch %s: %s", url, exc)
+    html = wowhead_http.fetch(url, timeout=30, retry_delays=(30,))
+    if html == BLOCKED or not html:
+        logger.error("Failed to fetch %s (%s)", url,
+                     "blocked/transient" if html == BLOCKED else "not found")
         return None
+    logger.info("Received %d bytes", len(html))
+    return html
 
 
-def scrape_expansion(expansion: str, url: str) -> dict[str, Any]:
-    """Scrape a single expansion guide page and return structured data."""
+def scrape_expansion(expansion: str, url: str) -> dict[str, Any] | None:
+    """Scrape a single expansion guide page and return structured data, or
+    None if the page couldn't be fetched (caller must not overwrite output)."""
     html = fetch_guide(url)
     if html is None:
-        return {"decor_items": [], "quests": [], "npcs": [], "achievements": [], "dungeons": [], "way_commands": []}
+        return None
 
     # Parse WH.Gatherer.addData() blocks
     gatherer = _parse_gatherer_data(html)
@@ -396,11 +391,16 @@ def scrape_expansion(expansion: str, url: str) -> dict[str, Any]:
 
 def main() -> None:
     """Main entry point: scrape all configured guides and save to JSON."""
+    wowhead_http.report_health_at_exit("scrape_wowhead")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for expansion, url in GUIDE_URLS.items():
         logger.info("=== Scraping %s guide ===", expansion)
         result = scrape_expansion(expansion, url)
+        if result is None:
+            logger.error("Skipping %s: fetch failed — existing output left untouched", expansion)
+            time.sleep(REQUEST_DELAY)
+            continue
 
         output_file = OUTPUT_DIR / f"wowhead_{expansion}.json"
         with open(output_file, "w", encoding="utf-8") as fh:

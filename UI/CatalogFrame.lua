@@ -91,8 +91,10 @@ local FILTER_SECTIONS = {
         title = "MY COLLECTION",
         type = "boolean_pair",
         items = {
-            { key = "collected",    label = "Hide Collected",      color = {1.00, 0.27, 0.27} },
-            { key = "notCollected", label = "Show Only Collected", color = {0.12, 1.00, 0.00} },
+            -- countKey: each toggle shows how many items you'd SEE with it on,
+            -- i.e. the opposite bucket from the one it hides.
+            { key = "collected",    label = "Hide Collected",      color = {1.00, 0.27, 0.27}, countKey = "notCollected" },
+            { key = "notCollected", label = "Show Only Collected", color = {0.12, 1.00, 0.00}, countKey = "collected" },
         },
         toggle = "CatalogGrid_ToggleCollection",
     },
@@ -873,6 +875,7 @@ function SectionBuilders.boolean_pair(content, sectionDef)
             check      = chk,
             label      = chk._label,
             namePrefix = itemDef.label,
+            countKey   = itemDef.countKey,
         }
         yOff = newY
     end
@@ -2813,7 +2816,7 @@ function NS.UI.UpdateFilterCounts(counts)
         elseif secDef.type == "boolean_pair" then
             -- Keyed counts from a sub-table (e.g. collection.collected)
             for key, widget in pairs(filterWidgets[secDef.id]) do
-                local c = counts.collection and counts.collection[key] or 0
+                local c = counts.collection and counts.collection[widget.countKey or key] or 0
                 widget.label:SetText(widget.namePrefix .. "  |cff888888(" .. c .. ")|r")
             end
 

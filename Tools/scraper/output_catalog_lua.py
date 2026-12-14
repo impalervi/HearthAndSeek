@@ -8,6 +8,7 @@ Reads from data/enriched_catalog.json and outputs to ../../Data/CatalogData.lua
 Output: HearthAndSeek/Data/CatalogData.lua
 """
 
+import html as html_lib
 import json
 import logging
 import re
@@ -33,6 +34,10 @@ EXTRA_JSON = SCRIPT_DIR / "data" / "enriched_catalog_extra.json"
 BOSS_DUMP_JSON = SCRIPT_DIR / "data" / "boss_dump.json"
 FACTION_QUEST_OVERRIDES_JSON = SCRIPT_DIR / "data" / "faction_quest_overrides.json"
 VENDOR_REQUIREMENTS_JSON = SCRIPT_DIR / "data" / "vendor_requirements.json"
+# Categories we assigned (visual review) to items the game leaves
+# uncategorized: decorID -> {"categoryIDs": [..], "subcategoryIDs": [..]}.
+# Applied only while the game still gives the item no category.
+ASSIGNED_CATEGORIES_JSON = SCRIPT_DIR / "data" / "assigned_categories.json"
 SILVERMOON_VENDORS_JSON = SCRIPT_DIR / "data" / "silvermoon_vendors.json"
 THEMES_JSON = SCRIPT_DIR / "data" / "item_themes.json"
 KEYWORDS_JSON = SCRIPT_DIR / "data" / "item_keywords.json"
@@ -129,6 +134,13 @@ def get_source_detail(item: dict[str, Any], source_type: str) -> str:
     for s in (item.get("sources") or []):
         if s.get("type") == source_type and s.get("value"):
             return s["value"]
+    # "Other" items the in-game source text labels by game mode or creature
+    # (12.1.7: "Game Mode: Talebound", "Creature: Greatfeather Pepe",
+    # "Gather: Argus")
+    if source_type == "Other":
+        for s in (item.get("sources") or []):
+            if s.get("type") in ("Game Mode", "Creature", "Gather") and s.get("value"):
+                return s["value"]
     # Last resort: return the first non-empty detail we can find
     for field in ("quest", "vendor", "achievement", "profession"):
         if item.get(field):
@@ -402,6 +414,101 @@ ZONE_TO_EXPANSION: dict[str, str] = {
     "K'aresh": "The War Within",
     "Undermine": "The War Within",
     "Liberation of Undermine": "The War Within",
+
+    # Zones first seen in the 12.1.7 scan (decor vendors added to old zones)
+    "Shattrath City": "The Burning Crusade",
+    "The Nexus": "Wrath of the Lich King",
+    "Timeless Isle": "Mists of Pandaria",
+    "Nagrand": "Warlords of Draenor",
+    "The Everbloom": "Warlords of Draenor",
+    "Vindicaar, Argus": "Legion",
+    "Vault of the Wardens": "Legion",
+    "The Postmaster's Office, Dalaran": "Legion",
+    "Boralus Harbor": "Battle for Azeroth",
+    "Drustvar": "Battle for Azeroth",
+    "Vol'dun": "Battle for Azeroth",
+    "Ardenweald": "Shadowlands",
+    "Bastion": "Shadowlands",
+    "Maldraxxus": "Shadowlands",
+    "Oribos": "Shadowlands",
+    "Dalaran (Northrend)": "Wrath of the Lich King",
+    "Temple of Ula'tek": "Midnight",
+    "The Unbinding of Kith'ix": "Midnight",
+    "The Labyrinth of Kindo'Jan": "Midnight",
+
+    # Zones that had a uiMapID / continent but no expansion entry
+    "Deadwind Pass": "Classic",
+    "Dustwallow Marsh": "Classic",
+    "Northshire": "Classic",
+    "Silithus": "Classic",
+    "The Cape of Stranglethorn": "Classic",
+    "Westfall": "Classic",
+    "Winterspring": "Classic",
+    "Gilneas": "Cataclysm",
+    "Gilneas City": "Cataclysm",
+    "Crystalsong Forest": "Wrath of the Lich King",
+    "Icecrown": "Wrath of the Lich King",
+    "Gorgrond": "Warlords of Draenor",
+    "Mac'Aree": "Legion",
+    "The Azure Span": "Dragonflight",
+    "The Voidstorm": "Midnight",
+    # Dungeons named by Wowhead comments (12.1.7 cleanup)
+    "Auchindoun": "Warlords of Draenor",
+    "Operation: Mechagon": "Battle for Azeroth",
+    "Ruby Life Pools": "Dragonflight",
+    "Darkflame Cleft": "The War Within",
+    # Dungeons named by WoWDB encounters (deterministic source fallback)
+    "Den of Nalorakk": "Midnight",            # Zul'Aman
+    "Temple of Sethraliss": "Battle for Azeroth",  # Vol'dun
+    # Game modes used as the item's "zone" (no map)
+    "Talebound": "Midnight",
+}
+
+# Crafted items have no zone; the recipe's skill tier names the expansion
+# ("Midnight Tailoring (50)", "Outland Alchemy (75)").
+PROFESSION_TIER_EXPANSION: list[tuple[str, str]] = [
+    ("Midnight", "Midnight"),
+    ("Khaz Algar", "The War Within"),
+    ("Dragon Isles", "Dragonflight"),
+    ("Shadowlands", "Shadowlands"),
+    ("Battle for Azeroth", "Battle for Azeroth"),
+    ("Kul Tiran", "Battle for Azeroth"),
+    ("Zandalari", "Battle for Azeroth"),
+    ("Junkyard Tinkering", "Battle for Azeroth"),  # Mechagon
+    ("Legion", "Legion"),
+    ("Draenor", "Warlords of Draenor"),
+    ("Pandaria", "Mists of Pandaria"),
+    ("Cataclysm", "Cataclysm"),
+    ("Northrend", "Wrath of the Lich King"),
+    ("Outland", "The Burning Crusade"),
+    ("Classic", "Classic"),
+]
+
+# Per-item expansion where no zone, vendor or profession tier tells us.
+# FALLBACK ONLY: get_expansion() uses an entry only when the deterministic
+# expansion is Unknown (main() logs entries that became redundant / disagree).
+EXPANSION_OVERRIDES: dict[int, str] = {
+    # Garrison missions ("Missive: Assault on ...") in Draenor
+    925:  "Warlords of Draenor",   # Elodor Barrel
+    8176: "Warlords of Draenor",   # Shadowmoon Open-Air Shed
+    8238: "Warlords of Draenor",   # Draenei Farmer's Trellis
+    # "<Profession> at Midnight" achievement rewards sold by "World Vendors"
+    15402: "Midnight",             # Midnight Alchemist's Shop Sign
+    15405: "Midnight",             # Midnight Enchanter's Shop Sign
+    15411: "Midnight",             # Midnight Leatherworker's Shop Sign
+    15459: "Midnight",             # Midnight Tailor's Shop Sign
+    28632: "Legion",               # Eredath Worktable ("Gather: Argus")
+    # Zone-less Amani / Ral'kala / Delves drops (12.1.x) -- Midnight (user)
+    1433: "Midnight", 5131: "Midnight", 8992: "Midnight", 15161: "Midnight",
+    15284: "Midnight", 15491: "Midnight", 15748: "Midnight", 18615: "Midnight",
+    22147: "Midnight", 24889: "Midnight", 24890: "Midnight", 25129: "Midnight",
+    25337: "Midnight",
+    26013: "Midnight",             # Scarecrow Pepe (user)
+    5796:  "Midnight",             # Sin'dorei Golden Welcome (no zone)
+    # Only source is the 12.1 housing quest "A Curated Gift" (Arcanostorage
+    # Sphere), like 5796
+    1154: "Midnight", 1730: "Midnight", 2587: "Midnight", 9290: "Midnight",
+    10368: "Midnight",
 }
 
 # ---------------------------------------------------------------------------
@@ -588,6 +695,14 @@ ZONE_TO_MAPID: dict[str, int] = {
     # Class halls / special
     "Acherus: The Ebon Hold": 647,
     "Undercity": 90,
+    # Zones first seen in the 12.1.7 scan
+    "Shattrath City": 111,
+    "Dalaran (Northrend)": 125,
+    "Timeless Isle": 554,
+    "Vindicaar, Argus": 831,  # The Vindicaar (same map as Toraan the Revered)
+    "Bastion": 1533,
+    "Maldraxxus": 1536,
+    "Ardenweald": 1565,
 }
 
 # Midnight zone mapIDs that are real navigable zones despite being nested
@@ -690,6 +805,12 @@ VENDOR_COORDS: dict[str, dict] = {
     "Berazus":                 {"npcID": 89939,  "x": 47.9, "y": 23.8, "mapID": 630,  "zone": "Azsuna"},
     "Rasil Fireborne":         {"npcID": 112716, "x": 43.5, "y": 49.6, "mapID": 627,  "zone": "Dalaran"},
     "Halenthos Brightstride":  {"npcID": 252043, "x": 67.6, "y": 34.0, "mapID": 627,  "zone": "Dalaran"},
+    # World Cup decor vendor at the Silvermoon football pitch (npc=267859)
+    "Richmond":                {"npcID": 267859, "x": 39.4, "y": 59.2, "mapID": 2393, "zone": "Silvermoon City"},
+    # Alterac Valley quartermaster, Alliance (npc=13217)
+    "Thanthaldis Snowgleam":   {"npcID": 13217,  "x": 44.6, "y": 46.4, "mapID": 25,   "zone": "Hillsbrad Foothills"},
+    # Retail Dalaran toy shop (user, 2026-12-12); Wowhead npc=96483
+    "Jepetto Joybuzz":         {"npcID": 96483,  "x": 43.4, "y": 45.4, "mapID": 627,  "zone": "Dalaran"},
     "Val'zuun":                {"npcID": 105333, "x": 67.5, "y": 63.4, "mapID": 628,  "zone": "Dalaran Sewers"},
     "Ransa Greyfeather":       {"npcID": 106902, "x": 38.2, "y": 46.2, "mapID": 750,  "zone": "Highmountain"},
     "Torv Dubstomp":           {"npcID": 108017, "x": 54.9, "y": 78.2, "mapID": 652,  "zone": "Highmountain"},
@@ -726,6 +847,18 @@ VENDOR_COORDS: dict[str, dict] = {
     "Provisioner Fray":        {"npcID": 135808, "x": 67.7, "y": 22.0, "mapID": 1161, "zone": "Boralus"},
     "Pearl Barlow":            {"npcID": 252345, "x": 70.8, "y": 15.8, "mapID": 1161, "zone": "Boralus"},
     "Janey Forrest":           {"npcID": 246721, "x": 56.4, "y": 46.0, "mapID": 1161, "zone": "Boralus"},
+    # 12.1.7 scan: Wowhead coords are on the Boralus map (whZone 8568); the
+    # dump says "Boralus Harbor"/"Tiragarde Sound", rezoned to "Boralus".
+    "Churbro":                 {"npcID": 239840, "x": 70.8, "y": 16.4, "mapID": 1161, "zone": "Boralus"},
+    "Victor Esquivias":        {"npcID": 143244, "x": 71.4, "y": 15.4, "mapID": 1161, "zone": "Boralus"},
+    # 12.1.7 scan, positions confirmed by the user in-game (2026-12-12)
+    "Kiatke":                  {"npcID": 101759, "x": 52.0, "y": 41.6, "mapID": 85,   "zone": "Orgrimmar"},
+    "Sellemental":             {"npcID": 275126, "x": 38.8, "y": 41.6, "mapID": 627,  "zone": "Dalaran"},
+    # Wrath Timewalking vendor in Northrend Dalaran (Wowhead zone 4395); the
+    # bare "Dalaran" zone table entry is a different map.
+    "Auzin":                   {"npcID": 98690,  "x": 49.2, "y": 46.4, "mapID": 125,  "zone": "Dalaran (Northrend)"},
+    # Upper deck next to Vindicator Jaelaana (same map and spot as her pin)
+    "Adjutant Vortus":         {"npcID": 127518, "x": 42.8, "y": 66.4, "mapID": 831,  "zone": "Vindicaar, Argus"},
     "Delphine":                {"npcID": 252316, "x": 53.5, "y": 31.4, "mapID": 895,  "zone": "Tiragarde Sound"},
     "Provisioner Lija":        {"npcID": 135459, "x": 39.2, "y": 79.6, "mapID": 863,  "zone": "Nazmir"},
     "Provisioner Mukra":       {"npcID": 148924, "x": 51.3, "y": 95.2, "mapID": 1165, "zone": "Dazar'alor"},
@@ -856,7 +989,10 @@ VENDOR_COORDS: dict[str, dict] = {
 # per-zone NPC data is added here automatically — no manual maintenance
 # required. Curated manual entries below take precedence over auto-loaded
 # ones (so you can still override a bad auto-pick if needed).
-VENDOR_COORDS_BY_ZONE: dict[tuple[str, str], dict] = {}
+VENDOR_COORDS_BY_ZONE: dict[tuple[str, str], dict] = {
+    # Kiatke stands in both capitals (one npcID); VENDOR_COORDS has Orgrimmar.
+    ("Kiatke", "Stormwind City"): {"npcID": 101759, "x": 76.0, "y": 17.4, "mapID": 84, "zone": "Stormwind City"},
+}
 
 
 def _autoload_vendor_zones() -> None:
@@ -875,6 +1011,9 @@ def _autoload_vendor_zones() -> None:
                 key = (vendor_name, zone)
                 if key in VENDOR_COORDS_BY_ZONE:
                     continue  # manual override wins
+                curated = VENDOR_COORDS.get(vendor_name)
+                if curated and curated.get("zone") == zone:
+                    continue  # curated name entry for this zone wins too
                 npc_id = info.get("npcID")
                 if not npc_id:
                     continue
@@ -1001,6 +1140,46 @@ MANUAL_ITEM_FIXUPS: dict[int, dict[str, Any]] = {
     },
 }
 
+# Kiatke (Cataclysm Timewalking) stands in both capitals; the in-game source
+# text lists "Zone: Stormwind City" and "Zone: Orgrimmar". Orgrimmar spot
+# confirmed in-game (2026-12-12); Stormwind from Wowhead (npc=101759).
+_KIATKE_FACTION_VENDORS = {
+    "Alliance": {"name": "Kiatke", "npcID": 101759,
+                 "zone": "Stormwind City", "x": 76.0, "y": 17.4},
+    "Horde":    {"name": "Kiatke", "npcID": 101759,
+                 "zone": "Orgrimmar", "x": 52.0, "y": 41.6},
+}
+for _did in (31693, 31694, 31695, 31696):
+    MANUAL_ITEM_FIXUPS[_did] = {"factionVendors": _KIATKE_FACTION_VENDORS}
+
+# Sources inferred ONLY from highly upvoted (+5 or more) Wowhead item comments
+# live in data/comment_sources.json (decorID -> structured fields + evidence).
+# They are a FALLBACK: apply_comment_sources() uses an entry only when every
+# deterministic pass (in-game dump, WoWDB, Wowhead sourcemore) left the item
+# without a real source. New candidates come from suggest_comment_sources.py.
+COMMENT_SOURCES_JSON = SCRIPT_DIR / "data" / "comment_sources.json"
+# Item fields a comment entry may set (everything else, e.g. evidence, is
+# documentation only).
+COMMENT_SOURCE_FIELDS = ("sources", "vendor", "npcID", "faction")
+
+
+def load_comment_sources(path: Path = COMMENT_SOURCES_JSON) -> dict[int, dict]:
+    """decorID -> comment-derived entry ({} if the file is missing/unreadable)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            raw = json.load(fh).get("items", {})
+    except (OSError, ValueError) as exc:
+        logger.warning("%s unavailable (%s) -- no comment-derived fallbacks",
+                       path.name, exc)
+        return {}
+    out: dict[int, dict] = {}
+    for did, entry in raw.items():
+        try:
+            out[int(did)] = entry
+        except (TypeError, ValueError):
+            logger.warning("%s: bad decorID key %r skipped", path.name, did)
+    return out
+
 # ---------------------------------------------------------------------------
 # WoWDB vendor sources — the SOURCE OF TRUTH for item sources (CLAUDE.md).
 # Produced by `scrape_wowdb.py --vendors` (run by the pipeline's `--all`):
@@ -1039,10 +1218,31 @@ def wowdb_sources(decor_id) -> dict:
     return entry if isinstance(entry, dict) else {}
 
 
+# WoWDB lists some sellers with the placeholder name "Unknown Vendor"; the
+# real names come from their Wowhead NPC pages (checked 2026-12-12).
+WOWDB_UNNAMED_NPCS: dict[int, str] = {
+    256009: "Rendron",            # Skinning Supplies, Silvermoon City
+    224353: "Mimzy Miscellanea",  # Warehouse Peddler
+}
+WOWDB_PLACEHOLDER_VENDOR = "Unknown Vendor"
+
+
 def wowdb_vendors(decor_id) -> list[dict]:
-    """WoWDB vendor entries for a decor, minus any on a stale map."""
-    return [v for v in (wowdb_sources(decor_id).get("vendors") or [])
-            if v.get("mapID") not in STALE_UIMAPS]
+    """WoWDB vendor entries for a decor, minus any on a stale map, with
+    placeholder names replaced where the NPC is known."""
+    out = []
+    for v in wowdb_sources(decor_id).get("vendors") or []:
+        if v.get("mapID") in STALE_UIMAPS:
+            continue
+        if v.get("name") == WOWDB_PLACEHOLDER_VENDOR:
+            real = WOWDB_UNNAMED_NPCS.get(v.get("npcID"))
+            if real:
+                v = {**v, "name": real}
+            else:
+                logger.warning("WoWDB vendor npcID %s for decorID %s has no name "
+                               "(add it to WOWDB_UNNAMED_NPCS)", v.get("npcID"), decor_id)
+        out.append(v)
+    return out
 
 
 def wowdb_located(v: dict) -> bool:
@@ -1051,12 +1251,38 @@ def wowdb_located(v: dict) -> bool:
     return v.get("mapID") is not None and v["mapID"] not in HOUSING_UIMAPS
 
 
+# uiMapIDs WoWDB uses for vendor pins that don't match the item's zone map
+# (verified 2026-12-12): Gabbi on 1535, Lonalo on 86 (x=99.9), Lali the
+# Assistant on 433 (The Veiled Stair), Innkeeper Belm on 469, Sergeant
+# Crowler on 579. Pins on these maps are replaced by the curated pin.
+WOWDB_OFFMAP_UIMAPS = {1535, 86, 433, 469, 579}
+
+
+def curated_pin_for_offmap_wowdb(v: dict, zone: str | None) -> dict | None:
+    """WoWDB sometimes places a vendor on the wrong map (WOWDB_OFFMAP_UIMAPS)
+    or at the very edge of one (x or y outside 1..99). For such an entry
+    return the curated {x, y, mapID} for the same vendor in the same zone,
+    else None. Any other WoWDB pin is kept: WoWDB is the source of truth."""
+    if not zone:
+        return None
+    x, y = v.get("x"), v.get("y")
+    on_edge = any(c is not None and not (1 <= c <= 99) for c in (x, y))
+    if v.get("mapID") not in WOWDB_OFFMAP_UIMAPS and not on_edge:
+        return None
+    cur = resolve_vendor_override(v.get("name", ""), zone)
+    if not cur or cur.get("zone") != zone or cur.get("x") is None:
+        return None
+    return {"x": cur["x"], "y": cur["y"], "mapID": cur.get("mapID") or v.get("mapID")}
+
+
 def apply_wowdb_classification(catalog: list[dict]) -> tuple[int, int]:
     """Pre-pass (before source types / indexes are derived) for items that
     have NO vendor today but WoWDB lists one:
-      - sourceType would be "Other" and WoWDB's ONLY source kind is Vendor ->
-        add a Vendor source so the item becomes a Vendor item everywhere
-        (sourceType, by-source index, "Purchase from" line). User decision A.
+      - sourceType would be "Other" and WoWDB's ONLY source kind is Vendor
+        (optionally alongside Shop, e.g. Sanctuary Chess: store bundle AND
+        sold for gold, confirmed by Wowhead's Sold By) -> add a Vendor source
+        so the item becomes a Vendor item everywhere (sourceType, by-source
+        index, "Purchase from" line). User decision A.
       - Quest / Achievement / Prey items missing their unlock vendor -> set the
         vendor only (their sources are untouched, so they stay Quest etc.).
     Neighborhood items and faction-paired items are never touched.
@@ -1076,7 +1302,7 @@ def apply_wowdb_classification(catalog: list[dict]) -> tuple[int, int]:
         pick = next((v for v in vendors if wowdb_located(v)), vendors[0])
         st = get_primary_source_type(item)
         kinds = set(wowdb_sources(item.get("decorID")).get("kinds") or [])
-        if st == "Other" and kinds == {"Vendor"}:
+        if st == "Other" and "Vendor" in kinds and kinds <= {"Vendor", "Shop"}:
             item.setdefault("sources", []).insert(
                 0, {"type": "Vendor", "value": pick["name"]})
             item["vendor"] = pick["name"]
@@ -1238,6 +1464,285 @@ def promote_wowhead_npc_fallback(
     return True
 
 
+# ---------------------------------------------------------------------------
+# Deterministic source fallbacks for items without a real source
+# ---------------------------------------------------------------------------
+# The in-game dump leaves some items with no source, or only a placeholder
+# ("Unknown: Promotion", vendor "World Vendors" / "Eastern Kingdoms World
+# Vendors"). Before any comment-derived fallback (data/comment_sources.json)
+# is considered, these passes fill them from scraped data, in this order:
+#   1. WoWDB Encounter ("Instance - Boss")        -> Drop (EJ boss, instance)
+#   2. Wowhead sourcemore NPC + vendor evidence   -> Vendor (+ location)
+#   3. Wowhead "contained in item" (type 3)       -> Treasure (container)
+#   4. WoWDB free-text Drop / Treasure            -> Drop / Treasure
+# Items that already have a real source are never touched.
+
+# Dump vendor names that only name a region, not an NPC.
+_PLACEHOLDER_VENDOR_RE = re.compile(r"(?:^|\s)World Vendors$")
+# Source types that are a real acquisition on their own. "Unknown" (e.g.
+# "Promotion"), "Category" (except Prey), "Renown", "Zones" etc. are not.
+_REAL_SOURCE_TYPES = {"Quest", "Achievement", "Profession", "Drop", "Treasure",
+                      "Shop", "Faction", "Game Mode", "Creature", "Gather",
+                      "Building"}
+# Wowhead sourcemore object type 3 = "contained in item" (a container item).
+WH_CONTAINED_IN_ITEM = "Unknown(3)"
+# A WoWDB free-text "Drop" that names a container is a Treasure source.
+_CONTAINER_WORD_RE = re.compile(
+    r"\b(chest|cache|coffer|strongbox|safebox|box|crate|kit|requisition|"
+    r"satchel|sack|bag|stash|sphere|trove|hoard|pouch|package|parcel)\b", re.I)
+
+
+def is_placeholder_vendor(name: str | None) -> bool:
+    return bool(name) and bool(_PLACEHOLDER_VENDOR_RE.search(name))
+
+
+def has_real_source(item: dict[str, Any]) -> bool:
+    """True when the item has an acquisition source we can show: a quest,
+    achievement, profession, a named (non-placeholder) vendor, faction-paired
+    vendors, or a real source entry (Drop, Treasure, Shop, Game Mode, ...)."""
+    if item.get("quest") or item.get("achievement") or item.get("profession"):
+        return True
+    if item.get("factionVendors"):
+        return True
+    vendor = item.get("vendor")
+    if vendor and not is_placeholder_vendor(vendor):
+        return True
+    for s in item.get("sources") or []:
+        stype, value = s.get("type"), s.get("value") or ""
+        if stype in _REAL_SOURCE_TYPES:
+            return True
+        if stype == "Vendor" and value and not is_placeholder_vendor(value):
+            return True
+        if stype == "Category" and value.lower() == "prey":
+            return True
+        if stype == "Unknown" and value in ("Shop", "In-Game Shop"):
+            return True
+    raw = item.get("sourceTextRaw") or ""
+    return "Shop|r" in raw or "In-Game Shop|r" in raw
+
+
+def _known_zone(name: str | None) -> str | None:
+    return name if name and name in ZONE_TO_EXPANSION else None
+
+
+def split_zone_suffix(text: str) -> tuple[str, str | None]:
+    """'Self-Assembling Homeware Kit (Mechagon)' -> ('Self-Assembling
+    Homeware Kit', 'Mechagon') when the parenthesised part is a known zone;
+    otherwise (text, None) ('Twitch drop (Feb 26 to Mar 24)' stays whole)."""
+    m = re.match(r"^(.*?)\s*\(([^()]*)\)\s*$", text or "")
+    if m and m.group(1) and _known_zone(m.group(2).strip()):
+        return m.group(1).strip(), m.group(2).strip()
+    return text, None
+
+
+def wowdb_drop_zone(decor_id) -> str | None:
+    """First known zone WoWDB gives for a decor's free-text Drop/Treasure
+    sources (a "(Zone)" span or suffix), e.g. 'Isle of Dorn'."""
+    for d in wowdb_sources(decor_id).get("drops") or []:
+        zone = _known_zone(d.get("zone")) or split_zone_suffix(d.get("text") or "")[1]
+        if zone:
+            return zone
+    return None
+
+
+_BOSS_DUMP: list | None = None
+
+
+def resolve_encounter(enc: dict) -> tuple[str, str | None]:
+    """WoWDB {instance, boss} -> (EJ boss name, EJ instance name), matched
+    case-insensitively against boss_dump.json (the in-game Encounter Journal);
+    WoWDB's own spelling when the journal doesn't list the boss."""
+    global _BOSS_DUMP
+    if _BOSS_DUMP is None:
+        try:
+            with open(BOSS_DUMP_JSON, encoding="utf-8") as fh:
+                _BOSS_DUMP = json.load(fh)
+        except (OSError, ValueError):
+            _BOSS_DUMP = []
+    boss = (enc.get("boss") or "").strip()
+    inst = (enc.get("instance") or "").strip() or None
+    by_boss = [b for b in _BOSS_DUMP if (b.get("bossName") or "").lower() == boss.lower()]
+    exact = [b for b in by_boss
+             if inst and (b.get("instanceName") or "").lower() == inst.lower()]
+    pick = (exact or by_boss or [None])[0]
+    if pick is None:
+        return boss, inst
+    return pick["bossName"], pick.get("instanceName") or inst
+
+
+def _promote_encounter(item: dict) -> str | None:
+    encs = [e for e in wowdb_sources(item.get("decorID")).get("encounters") or []
+            if e.get("boss")]
+    if not encs:
+        return None
+    boss, inst = resolve_encounter(encs[0])
+    item.setdefault("sources", []).insert(0, {"type": "Drop", "value": boss})
+    zone = _known_zone(inst) or _known_zone(encs[0].get("zone")) or inst
+    if zone and not item.get("zone"):
+        item["zone"] = zone
+    return f"WoWDB encounter -> Drop '{boss}' ({zone or 'no zone'})"
+
+
+def _promote_npc_vendor(item: dict, extra: dict, dennia_verified: set) -> str | None:
+    """Wowhead sourcemore NPC -> the item's vendor, when there is evidence the
+    NPC SELLS it (WoWDB lists it, WoWDB's kinds include Vendor, or Wowhead has
+    vendor costs). Boss NPCs (PROMOTED_NPC_DROPS) and unverified Dennia
+    Silvertongue (Wowhead over-attributes her) are never promoted."""
+    decor_id = item.get("decorID")
+    if item.get("_allVendors"):
+        return None  # Phase 7 found the real sellers; serialize picks one
+    wdb = wowdb_sources(decor_id)
+    w_by_npc = {v.get("npcID"): v for v in wowdb_vendors(decor_id)}
+    cands = [s for s in (extra.get("additionalSources") or [])
+             if s.get("sourceType") == "NPC" and s.get("sourceDetail")
+             and s.get("sourceID") not in PROMOTED_NPC_DROPS
+             and not (s["sourceDetail"] == "Dennia Silvertongue"
+                      and decor_id not in dennia_verified)]
+    if not cands:
+        return None
+    sells = ("Vendor" in (wdb.get("kinds") or [])
+             or any(c.get("sourceID") in w_by_npc for c in cands)
+             or bool(extra.get("wowheadVendorCosts")))
+    if not sells:
+        return None
+    # Prefer an NPC WoWDB lists, then one with coordinates, then Wowhead order.
+    pick = sorted(cands, key=lambda c: (c.get("sourceID") not in w_by_npc,
+                                        (c.get("coords") or {}).get("x") is None))[0]
+    name = pick["sourceDetail"]
+    item["vendor"] = name
+    if pick.get("sourceID"):
+        item["npcID"] = pick["sourceID"]
+    w = w_by_npc.get(pick.get("sourceID"))
+    if w and wowdb_located(w):
+        zone = MAPID_TO_ZONE.get(w["mapID"]) or w.get("zone")
+        item["npcX"], item["npcY"] = w["x"], w["y"]
+        where = "WoWDB"
+    else:
+        coords = pick.get("coords") or {}
+        zone = pick.get("zone") or (WH_ZONE_ID_TO_NAME.get(pick.get("whZoneID"))
+                                    if pick.get("whZoneID") is not None else None)
+        if coords.get("x") is not None and coords.get("y") is not None:
+            item["npcX"], item["npcY"] = coords["x"], coords["y"]
+        where = "Wowhead"
+    if zone and not item.get("zone"):
+        item["zone"] = zone
+    if w and w.get("faction") and not item.get("faction"):
+        item["faction"] = w["faction"].lower()
+    srcs = [s for s in (item.get("sources") or [])
+            if not (s.get("type") == "Vendor" and is_placeholder_vendor(s.get("value")))]
+    srcs.insert(0, {"type": "Vendor", "value": name})
+    item["sources"] = srcs
+    return f"Wowhead NPC -> Vendor '{name}' ({zone or 'no zone'}, location from {where})"
+
+
+def _promote_container(item: dict, extra: dict) -> str | None:
+    conts = [s for s in (extra.get("additionalSources") or [])
+             if s.get("sourceType") == WH_CONTAINED_IN_ITEM and s.get("sourceDetail")]
+    if not conts:
+        return None
+    name = conts[0]["sourceDetail"]
+    item.setdefault("sources", []).insert(0, {"type": "Treasure", "value": name})
+    zone = wowdb_drop_zone(item.get("decorID"))
+    if zone and not item.get("zone"):
+        item["zone"] = zone
+    return f"Wowhead contained-in-item -> Treasure '{name}' ({zone or 'no zone'})"
+
+
+def _promote_wowdb_drop(item: dict) -> str | None:
+    drops = [d for d in wowdb_sources(item.get("decorID")).get("drops") or []
+             if d.get("text")]
+    if not drops:
+        return None
+    d = drops[0]
+    text, suffix_zone = split_zone_suffix(d["text"])
+    stype = ("Treasure" if d.get("kind") == "Treasure" or _CONTAINER_WORD_RE.search(text)
+             else "Drop")
+    item.setdefault("sources", []).insert(0, {"type": stype, "value": text})
+    zone = _known_zone(d.get("zone")) or suffix_zone
+    if zone and not item.get("zone"):
+        item["zone"] = zone
+    return f"WoWDB {d.get('kind')} text -> {stype} '{text}' ({zone or 'no zone'})"
+
+
+def apply_deterministic_source_fallbacks(
+    catalog: list[dict], extra_by_item: dict[int, dict], dennia_verified: set,
+) -> dict[int, str]:
+    """Give items with no real source one from scraped data (see the block
+    comment above for the order). Returns decorID -> what was applied."""
+    applied: dict[int, str] = {}
+    for item in catalog:
+        if has_real_source(item):
+            continue
+        extra = extra_by_item.get(item.get("itemID")) or {}
+        if extra.get("error"):
+            extra = {}
+        how = (_promote_encounter(item)
+               or _promote_npc_vendor(item, extra, dennia_verified)
+               or _promote_container(item, extra)
+               or _promote_wowdb_drop(item))
+        if how:
+            applied[item["decorID"]] = how
+    return applied
+
+
+def _norm(s: str | None) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+
+
+def apply_comment_sources(catalog: list[dict], entries: dict[int, dict],
+                          logger_=None) -> tuple[list[int], list[int]]:
+    """Apply comment-derived entries (data/comment_sources.json) as a
+    FALLBACK: only to items that still have no real source after every
+    deterministic pass. An entry's zone is used only when the item has none
+    (also for superseded entries: the comment's zone then only fills a gap).
+    WARNs when deterministic data disagrees with an entry.
+    Returns (applied decorIDs, superseded decorIDs)."""
+    log = logger_ or logger
+    by_id = {item.get("decorID"): item for item in catalog}
+    applied: list[int] = []
+    superseded: list[int] = []
+    for did, entry in sorted(entries.items()):
+        item = by_id.get(did)
+        if item is None:
+            log.warning("comment_sources: decorID %s not in catalog -- entry unused", did)
+            continue
+        c_src = (entry.get("sources") or [{}])[0]
+        c_zone = entry.get("zone")
+        if has_real_source(item):
+            superseded.append(did)
+            d_type = get_primary_source_type(item)
+            d_detail = get_source_detail(item, d_type)
+            d_zone = item.get("zone") or ""
+            same_src = (d_type == c_src.get("type")
+                        and _norm(d_detail) == _norm(c_src.get("value")))
+            same_zone = not c_zone or not d_zone or c_zone == d_zone
+            if not same_src:
+                log.warning("comment_sources %s '%s': superseded; deterministic %s '%s' "
+                            "DISAGREES with comment %s '%s'", did, item.get("name"),
+                            d_type, d_detail, c_src.get("type"), c_src.get("value"))
+            if not same_zone:
+                log.warning("comment_sources %s '%s': deterministic zone '%s' DISAGREES "
+                            "with comment zone '%s'", did, item.get("name"), d_zone, c_zone)
+            if same_src and same_zone:
+                log.info("  comment_sources %s '%s': superseded by deterministic %s '%s' "
+                         "(agrees)", did, item.get("name"), d_type, d_detail)
+            if c_zone and not d_zone:
+                item["zone"] = c_zone
+                log.info("  comment_sources %s '%s': deterministic data has no zone -- "
+                         "using comment zone '%s'", did, item.get("name"), c_zone)
+            continue
+        for field in COMMENT_SOURCE_FIELDS:
+            if field in entry:
+                value = entry[field]
+                item[field] = json.loads(json.dumps(value)) if isinstance(value, (list, dict)) else value
+        if c_zone and not item.get("zone"):
+            item["zone"] = c_zone
+        applied.append(did)
+        log.info("  comment_sources %s '%s': APPLIED %s '%s' (no deterministic source)",
+                 did, item.get("name"), c_src.get("type"), c_src.get("value"))
+    return applied, superseded
+
+
 # Reverse lookup: mapID → zone name (for updating item zones when vendor mapID differs)
 # Prefer shorter / canonical zone names, skip aliases
 MAPID_TO_ZONE: dict[int, str] = {}
@@ -1330,6 +1835,10 @@ FP_ONLY_VENDORS: dict[str, dict] = {
     "Balen Starfinder":    {"npcID": 255216, "zone": "Founder's Point"},
     "Argan Hammerfist":    {"npcID": 255218, "zone": "Founder's Point"},
     "Klasa":               {"npcID": 256750, "zone": "Founder's Point"},
+    # Holiday vendors (12.1.7 scan); Horde counterparts in RS_ONLY_VENDORS
+    "Burlee Jinglepocket": {"npcID": 277593, "zone": "Founder's Point"},  # Winter Veil
+    "Kay Stouthammer":     {"npcID": 271603, "zone": "Founder's Point"},  # Brewfest
+    "Holly Twinklebright": {"npcID": 271604, "zone": "Founder's Point"},
 }
 RS_ONLY_VENDORS: dict[str, dict] = {
     "Gronthul":            {"npcID": 255278, "zone": "Razorwind Shores"},
@@ -1338,6 +1847,10 @@ RS_ONLY_VENDORS: dict[str, dict] = {
     "Jehzar Starfall":     {"npcID": 255298, "zone": "Razorwind Shores"},
     "Lefton Farrer":       {"npcID": 255299, "zone": "Razorwind Shores"},
     "Lonomia":             {"npcID": 240465, "zone": "Razorwind Shores"},
+    # Holiday vendors (12.1.7 scan); Alliance counterparts in FP_ONLY_VENDORS
+    "Roz Copperpinch":     {"npcID": 277592, "zone": "Razorwind Shores"},  # Winter Veil
+    "Fizz Alechux":        {"npcID": 271372, "zone": "Razorwind Shores"},  # Brewfest
+    "Jolli Maxiboom":      {"npcID": 271366, "zone": "Razorwind Shores"},
 }
 # Covenant-locked vendors (Shadowlands) — maps vendor name to covenant ID.
 # 1=Kyrian, 2=Venthyr, 3=Night Fae, 4=Necrolord
@@ -1544,12 +2057,31 @@ def _auto_generate_faction_vendors(catalog: list[dict[str, Any]]) -> int:
 
 
 def get_expansion(item: dict[str, Any]) -> str:
+    """The deterministic expansion (zone / vendor zone / profession tier);
+    EXPANSION_OVERRIDES only when that is Unknown."""
+    expansion = deterministic_expansion(item)
+    if expansion == "Unknown":
+        return EXPANSION_OVERRIDES.get(item.get("decorID"), "Unknown")
+    return expansion
+
+
+def deterministic_expansion(item: dict[str, Any]) -> str:
     zone = item.get("zone") or ""
     if not zone:
         zone = _fixup_zone(item)
     if not zone:
-        return "Unknown"
-    return ZONE_TO_EXPANSION.get(zone, "Unknown")
+        # The curated vendor entry supplies the zone at serialization time
+        # (e.g. Chel the Chip -> Zul'Aman); use it here too.
+        vname = get_vendor_name(item)
+        vc = resolve_vendor_override(vname, "") if vname else None
+        zone = (vc or {}).get("zone") or ""
+    if zone in ZONE_TO_EXPANSION:
+        return ZONE_TO_EXPANSION[zone]
+    prof = item.get("profession") or ""
+    for tier, expansion in PROFESSION_TIER_EXPANSION:
+        if prof.startswith(tier):
+            return expansion
+    return "Unknown"
 
 
 # ---------------------------------------------------------------------------
@@ -1621,6 +2153,46 @@ DUNGEON_ENTRANCES: dict[str, tuple[str, float, float] | tuple[str, float, float,
     "The Dreamrift":                ("Harandar",              61.8,  62.2, 2413),
     "March on Quel'Danas":          ("Isle of Quel'Danas",    52.8,  88.4, 2424),
 }
+
+# Entrance pins dumped in-game (`/hseek dump entrances` -> parse_entrance_dump.py).
+# Fills DungeonEntrances for instances DUNGEON_ENTRANCES doesn't list; the
+# curated table always wins.
+ENTRANCE_DUMP_JSON = SCRIPT_DIR / "data" / "dungeon_entrances_dump.json"
+UIMAP_TYPE_ZONE = 3  # Enum.UIMapType.Zone
+
+
+def _on_map_edge(e: dict, margin: float = 3.0) -> bool:
+    return any(not (margin <= e.get(k, 50.0) <= 100 - margin) for k in ("x", "y"))
+
+
+def load_dumped_entrances(path: Path = ENTRANCE_DUMP_JSON) -> dict[str, tuple]:
+    """{instance name: (outdoor zone, x, y, uiMapID)} from the in-game dump.
+    An instance pinned on several maps (zone, continent, sub-zone) uses its
+    zone-level map, preferring maps the catalog knows by name. Pins at a
+    map's edge are border markers pointing into a neighbouring zone (Den of
+    Nalorakk shows on Eastern Plaguelands at x=99.8) and lose to any other."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            dumped = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    by_name: dict[str, list[dict]] = defaultdict(list)
+    for e in dumped:
+        if e.get("name") and e.get("mapID"):
+            by_name[e["name"]].append(e)
+    result: dict[str, tuple] = {}
+    for name, cands in by_name.items():
+        best = min(cands, key=lambda e: (_on_map_edge(e),
+                                         e.get("mapType") != UIMAP_TYPE_ZONE,
+                                         e["mapID"] not in MAPID_TO_ZONE,
+                                         e["mapID"]))
+        zone = MAPID_TO_ZONE.get(best["mapID"]) or best.get("mapName") or ""
+        # An instance named like the outdoor zone it sits in (City of Threads)
+        # would turn that zone's vendors into "go to the dungeon door".
+        if zone and zone != name:
+            result[name] = (zone, best["x"], best["y"], best["mapID"])
+    return result
+
 
 DROP_NPC_IDS: dict[str, int] = {
     "Vanessa VanCleef": 49541,
@@ -1803,6 +2375,7 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     "Magisters' Terrace": "Quel'Thalas",
     "Harandar": "Quel'Thalas",
     "Voidstorm": "Quel'Thalas",
+    "The Voidstorm": "Quel'Thalas",
     "The Voidspire": "Quel'Thalas",
     "The Dreamrift": "Quel'Thalas",
     "Windrunner Spire": "Quel'Thalas",
@@ -1828,11 +2401,35 @@ ZONE_TO_CONTINENT: dict[str, str] = {
     # Neighborhoods (player housing)
     "Founder's Point": "Neighborhoods",
     "Razorwind Shores": "Neighborhoods",
+    # Zones first seen in the 12.1.7 scan
+    "Shattrath City": "Outland",
+    "The Nexus": "Northrend",
+    "Dalaran (Northrend)": "Northrend",
+    "Auchindoun": "Draenor",
+    "Operation: Mechagon": "Mechagon",
+    "Ruby Life Pools": "Dragon Isles",
+    "Darkflame Cleft": "Khaz Algar",
+    "Den of Nalorakk": "Quel'Thalas",
+    "Temple of Sethraliss": "Zandalar",
+    "Timeless Isle": "Pandaria",
+    "The Everbloom": "Draenor",
+    "Vindicaar, Argus": "Broken Isles",
+    "Vault of the Wardens": "Broken Isles",
+    "The Postmaster's Office, Dalaran": "Broken Isles",
+    "Boralus Harbor": "Kul Tiras",
+    "Ardenweald": "The Shadowlands",
+    "Bastion": "The Shadowlands",
+    "Maldraxxus": "The Shadowlands",
+    "Oribos": "The Shadowlands",
+    "Temple of Ula'tek": "Quel'Thalas",
+    "The Unbinding of Kith'ix": "Quel'Thalas",
+    "The Labyrinth of Kindo'Jan": "Quel'Thalas",
 }
 
 CONTINENT_ORDER = [
     "Eastern Kingdoms",
     "Kalimdor",
+    "Outland",
     "Northrend",
     "Pandaria",
     "Draenor",
@@ -2224,6 +2821,10 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             pv = next((v for v in cands if v["mapID"] == cur_map), cands[0])
             item_npc_x, item_npc_y = pv["x"], pv["y"]
             item_map_id = pv["mapID"]
+            fix = curated_pin_for_offmap_wowdb(
+                pv, MAPID_TO_ZONE.get(pv["mapID"]) or pv.get("zone"))
+            if fix:
+                item_npc_x, item_npc_y, item_map_id = fix["x"], fix["y"], fix["mapID"]
             coords_mismatch = False
             zname = MAPID_TO_ZONE.get(pv["mapID"])
             if zname:
@@ -2246,9 +2847,24 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
             zname = MAPID_TO_ZONE.get(v["mapID"]) or v.get("zone")
             if zname:
                 av["zone"] = zname
+            fix = curated_pin_for_offmap_wowdb(v, zname)
+            if fix:
+                av.update(fix)
+            elif v["mapID"] in WOWDB_OFFMAP_UIMAPS:
+                # Wrong map and nothing curated to replace it: better no pin
+                # than a wrong one (the vendor is still listed by name)
+                for k in ("x", "y", "mapID"):
+                    av.pop(k, None)
             if v.get("faction"):
                 av["faction"] = v["faction"]
             additional_vendors.append(av)
+
+    # The vendor passes above can settle the zone (curated / WoWDB location);
+    # an expansion still unknown from the pre-pass comes from that zone.
+    if expansion == "Unknown" and item_zone in ZONE_TO_EXPANSION:
+        expansion = ZONE_TO_EXPANSION[item_zone]
+    item["_finalExpansion"] = expansion   # read by the ByExpansion index
+    item["_finalZone"] = item_zone or ""  # read by the ByZone index
 
     # Required fields: always emitted (runtime code assumes these exist)
     required_fields = [
@@ -2504,7 +3120,8 @@ def serialize_item(item: dict[str, Any], source_type: str, source_detail: str,
                     fv_y = rs_override["y"]
                     fv_zone = rs_override["zone"]
                 else:
-                    fvc = VENDOR_COORDS.get(fv_name)
+                    # Zone-aware: one npc can stand in two cities (Kiatke).
+                    fvc = resolve_vendor_override(fv_name, fv_zone)
                     if fvc:
                         fv_npc_id = fvc["npcID"]
                         # Don't override housing-zone entries with non-housing coords
@@ -2599,6 +3216,9 @@ def main() -> None:
     # Normalize known zone typos (Blizzard source data has occasional misspellings)
     ZONE_RENAMES = {
         "Harandarr": "Harandar",
+        # The game's drop text names the raid's inner map; the instance (and
+        # its Encounter Journal entrance) is The Unbinding of Kith'ix (12.1.5)
+        "Temple of Ula'tek": "The Unbinding of Kith'ix",
     }
     zone_rename_count = 0
     for item in catalog:
@@ -2674,7 +3294,9 @@ def main() -> None:
         # name differs, prefer it. A manual override on `name` in
         # overrides.json still wins because it's already been merged
         # into the item dict by enrich_catalog before this step.
-        wh_name = extra.get("itemName")
+        # Unescape: itemName values cached before the extractor decoded
+        # entities hold "&quot;" / "&amp;".
+        wh_name = html_lib.unescape(extra.get("itemName") or "")
         if wh_name and item.get("name") and wh_name != item["name"]:
             if not item.get("_nameOverridden"):  # marker set by overrides.json merge
                 logger.info(
@@ -2847,6 +3469,14 @@ def main() -> None:
             if vr.get("unlockQuest"):
                 item["vendorUnlockQuest"] = vr["unlockQuest"]
             vr_applied += 1
+        # 12.1.7 source text can name the gate itself ("Required Achievement:
+        # Sojourner of Isle of Dorn"); use it when the scan found none.
+        if not item.get("vendorUnlockAchievement"):
+            for s in item.get("sources") or []:
+                if s.get("type") == "Required Achievement" and s.get("value"):
+                    item["vendorUnlockAchievement"] = s["value"]
+                    vr_applied += 1
+                    break
     if vr_applied:
         logger.info("Applied vendor unlock requirements to %d items", vr_applied)
 
@@ -3076,12 +3706,56 @@ def main() -> None:
     if manual_fix_count:
         logger.info("Applied MANUAL_ITEM_FIXUPS to %d items", manual_fix_count)
 
+    assigned = {}
+    if ASSIGNED_CATEGORIES_JSON.exists():
+        with open(ASSIGNED_CATEGORIES_JSON, encoding="utf-8") as fh:
+            assigned = json.load(fh)
+    assigned_count = 0
+    for item in catalog:
+        if item.get("categoryIDs") or item.get("subcategoryIDs"):
+            continue  # the game's own category always wins
+        ac = assigned.get(str(item.get("decorID")))
+        if ac:
+            item["categoryIDs"] = list(ac["categoryIDs"])
+            item["subcategoryIDs"] = list(ac["subcategoryIDs"])
+            assigned_count += 1
+    if assigned_count:
+        logger.info("Applied assigned categories to %d uncategorized items",
+                    assigned_count)
+
     # WoWDB is the source of truth for item sources: give vendor-less items the
     # vendor WoWDB lists, BEFORE source types / indexes are derived below.
     wdb_reclass, wdb_filled = apply_wowdb_classification(catalog)
     logger.info("WoWDB sources: %d 'Other' items reclassified to Vendor, "
                 "%d quest/achievement items given their unlock vendor",
                 wdb_reclass, wdb_filled)
+
+    # Items still without a real source: fill them from scraped data (WoWDB
+    # encounters / drop text, Wowhead sourcemore NPCs and containers) ...
+    det_applied = apply_deterministic_source_fallbacks(
+        catalog, extra_data, dennia_verified)
+    for _did, _how in sorted(det_applied.items()):
+        logger.info("  decorID=%s '%s': %s", _did,
+                    decor_id_to_item[_did].get("name"), _how)
+        _zone = decor_id_to_item[_did].get("zone")
+        if _zone and _zone not in ZONE_TO_EXPANSION:
+            logger.warning("Unmapped zone->expansion (mapped to Unknown): %s", _zone)
+        if _zone and _zone not in ZONE_TO_CONTINENT:
+            logger.warning("Unmapped zone->continent (mapped to Unknown): %s", _zone)
+    logger.info("Deterministic source fallbacks: %d item(s) gained a source",
+                len(det_applied))
+    # ... and only then fall back to comment-derived sources.
+    comment_applied, comment_superseded = apply_comment_sources(
+        catalog, load_comment_sources())
+    logger.info("Comment-derived sources: %d applied, %d superseded by "
+                "deterministic data", len(comment_applied), len(comment_superseded))
+    for item in catalog:
+        # Placeholder-vendor items with Phase-7 sellers get a real vendor at
+        # serialization; everything else here is a suggest_comment_sources.py
+        # candidate.
+        if not has_real_source(item) and not item.get("_allVendors"):
+            logger.info("  still no source: decorID=%s '%s'",
+                        item.get("decorID"), item.get("name"))
 
     # Auto-generate factionVendors for neighborhood items missing them
     auto_fv_count = _auto_generate_faction_vendors(catalog)
@@ -3193,6 +3867,12 @@ def main() -> None:
             if not item.get("npcID") and source_detail in DROP_NPC_IDS:
                 item["npcID"] = DROP_NPC_IDS[source_detail]
                 npc_fixup_count += 1
+        # Game-mode items (Talebound) have no zone; the mode is their "zone"
+        if not item.get("zone"):
+            for s in item.get("sources") or []:
+                if s.get("type") == "Game Mode" and s.get("value"):
+                    item["zone"] = s["value"]
+                    break
         # Apply TREASURE_FIXUPS zone to item dict so expansion/index picks it up
         tf = TREASURE_FIXUPS.get(item["decorID"])
         if tf and source_type == "Treasure" and "zone" in tf:
@@ -3204,12 +3884,36 @@ def main() -> None:
         profession_name = parse_profession_name(prof_detail) if source_type == "Profession" else ""
         items_with_meta.append((item, source_type, source_detail, expansion,
                                 achievement_name, vendor_name, profession_name))
+    # EXPANSION_OVERRIDES is a fallback: report entries the data now covers.
+    for item, *_ in items_with_meta:
+        override = EXPANSION_OVERRIDES.get(item["decorID"])
+        if not override:
+            continue
+        det = deterministic_expansion(item)
+        if det == "Unknown":
+            continue
+        if det == override:
+            logger.info("  EXPANSION_OVERRIDES %s '%s': redundant (data gives %s)",
+                        item["decorID"], item.get("name"), det)
+        else:
+            logger.warning("EXPANSION_OVERRIDES %s '%s': unused; data gives %s, "
+                           "override says %s", item["decorID"], item.get("name"),
+                           det, override)
     if npc_fixup_count:
         logger.info("Applied boss NPC ID fixups to %d Drop items", npc_fixup_count)
     if treasure_hunt_count:
         logger.info("Converted %d Treasure Hunt items to Vendor source type", treasure_hunt_count)
     if faction_vendor_count:
         logger.info("Cleared flat vendor fields for %d items with factionVendors", faction_vendor_count)
+
+    # Serialize items first: serialize_item settles the final expansion
+    # (from the resolved vendor zone), which the ByExpansion index must use.
+    serialized_items = [
+        serialize_item(item, source_type, source_detail, expansion,
+                       ach_name, vnd_name, prof_name)
+        for item, source_type, source_detail, expansion, ach_name, vnd_name, prof_name
+        in items_with_meta
+    ]
 
     # Build index structures
     by_source: dict[str, list[tuple[int, str]]] = defaultdict(list)
@@ -3224,9 +3928,11 @@ def main() -> None:
     for item, source_type, source_detail, expansion, ach_name, vnd_name, prof_name in items_with_meta:
         decor_id = item["decorID"]
         name = item.get("name", "")
-        zone = item.get("zone") or ""
+        # The zone serialize_item settled on (curated / WoWDB vendor location),
+        # i.e. the item.zone the Zone filter matches at runtime
+        zone = item.get("_finalZone", item.get("zone") or "")
         by_source[source_type].append((decor_id, name))
-        by_expansion[expansion].append((decor_id, name))
+        by_expansion[item.get("_finalExpansion", expansion)].append((decor_id, name))
         if zone:
             by_zone[zone].append((decor_id, name))
         if prof_name:
@@ -3260,9 +3966,7 @@ def main() -> None:
 
     # Items table
     lines.append("NS.CatalogData.Items = {")
-    for item, source_type, source_detail, expansion, ach_name, vnd_name, prof_name in items_with_meta:
-        lines.append(serialize_item(item, source_type, source_detail, expansion,
-                                    ach_name, vnd_name, prof_name))
+    lines.extend(serialized_items)
     lines.append("}")
     lines.append("")
 
@@ -3385,10 +4089,14 @@ def main() -> None:
     # DungeonEntrances (dungeons/raids that appear in the catalog, plus
     # instance zones referenced by VENDOR_COORDS)
     vendor_zones = {vc.get("zone") for vc in VENDOR_COORDS.values() if vc.get("zone")}
+    all_entrances = {**load_dumped_entrances(), **DUNGEON_ENTRANCES}
     active_entrances = {
-        zone: ent for zone, ent in DUNGEON_ENTRANCES.items()
+        zone: ent for zone, ent in all_entrances.items()
         if zone in by_zone or zone in vendor_zones
     }
+    from_dump = sorted(z for z in active_entrances if z not in DUNGEON_ENTRANCES)
+    if from_dump:
+        logger.info("  DungeonEntrances from the in-game dump: %s", ", ".join(from_dump))
     if active_entrances:
         lines.append("NS.CatalogData.DungeonEntrances = {")
         for zone in sorted(active_entrances.keys()):
@@ -3404,7 +4112,7 @@ def main() -> None:
         lines.append("}")
         lines.append("")
         logger.info("  DungeonEntrances: %d (of %d defined)",
-                     len(active_entrances), len(DUNGEON_ENTRANCES))
+                     len(active_entrances), len(all_entrances))
 
     # BossFloorMaps (from in-game EJ dump via parse_boss_dump.py)
     #
