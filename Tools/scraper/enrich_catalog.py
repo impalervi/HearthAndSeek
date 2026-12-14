@@ -32,15 +32,12 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote
 
-import requests
-
-# See enrich_wowhead_extra.py for rationale: curl_cffi impersonates
-# Chrome's TLS fingerprint so Cloudflare accepts our requests.
-try:
-    from curl_cffi import requests as _CURL_CFFI  # type: ignore
-    _SCRAPER = _CURL_CFFI.Session(impersonate="chrome")
-except ImportError:
-    _SCRAPER = None
+# All Wowhead HTTP goes through wowhead_http: identified UA via plain
+# `requests` (browser UAs / curl_cffi impersonation now get a 202 bot check),
+# and 202/403/429/5xx/network errors come back as the BLOCKED sentinel, which
+# callers must never cache. See wowhead_http.py.
+import wowhead_http
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401  (HEADERS re-exported)
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -60,23 +57,6 @@ MERGED_DECOR_FILE = DATA_DIR / "merged_decor.json"
 # Rate limiting: pause between Wowhead requests (in seconds)
 REQUEST_DELAY = 2.0
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
-    "sec-ch-ua": '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
-    "sec-ch-ua-mobile": "?0",
-    "sec-ch-ua-platform": '"Windows"',
-    "sec-fetch-dest": "document",
-    "sec-fetch-mode": "navigate",
-    "sec-fetch-site": "none",
-    "sec-fetch-user": "?1",
-    "upgrade-insecure-requests": "1",
-}
 
 # Generic / placeholder vendor names that should not be looked up on Wowhead
 SKIP_VENDORS = {
@@ -120,6 +100,19 @@ WOWHEAD_ZONE_CORRECTIONS: dict[int, str] = {
 # zone (sub-zones, phases, revisions).  For IDs that appear with multiple zone
 # names, the majority-vote winner is used.
 WH_ZONE_ID_TO_NAME: dict[int, str] = {
+    # Recovered from unmapped sold-by locations (verified via wowhead.com/zone=<id>);
+    # a missing entry silently DROPS that vendor location during Phase 7.
+    139:   "Eastern Plaguelands",
+    141:   "Teldrassil",
+    4706:  "Ruins of Gilneas",
+    7543:  "Broken Shore",
+    7695:  "Icecrown Citadel",
+    8022:  "Mardum, the Shattered Abyss",
+    8499:  "Zuldazar",
+    15105: "Amirdrassil",
+    16365: "The Coiled Isle",
+    16535: "Vaults of Atal'Utek",
+    16943: "Naigtal",
     # Eastern Kingdoms
     4: "Blasted Lands",
     10: "Duskwood",
@@ -161,7 +154,7 @@ WH_ZONE_ID_TO_NAME: dict[int, str] = {
     7004: "Frostwall",
     7078: "Lunarfall",
     7332: "Stormshield",
-    7333: "Stormshield",
+    7333: "Warspear",  # was "Stormshield" (majority-vote collision with 7332); verified wowhead.com/zone=7333
     # Legion
     7334: "Mardum, the Shattered Abyss",
     7502: "Dalaran Sewers",
@@ -181,7 +174,7 @@ WH_ZONE_ID_TO_NAME: dict[int, str] = {
     # Battle for Azeroth
     8500: "Nazmir",
     8567: "Tiragarde Sound",
-    8568: "Tiragarde Sound",
+    8568: "Boralus",  # was "Tiragarde Sound" (collision with 8567); verified wowhead.com/zone=8568
     8670: "Dazar'alor",
     9042: "Stormsong Valley",
     9598: "Dazar'alor",
@@ -191,7 +184,7 @@ WH_ZONE_ID_TO_NAME: dict[int, str] = {
     # Amirdrassil / misc
     1657: "Amirdrassil",
     # Dragonflight
-    1537: "Dun Morogh",
+    1537: "Ironforge",  # was "Dun Morogh" (city inside zone); verified wowhead.com/zone=1537
     4755: "Thaldraszus",
     13644: "The Waking Shores",
     13645: "Silvermoon City",
@@ -216,7 +209,9 @@ WH_ZONE_ID_TO_NAME: dict[int, str] = {
     16105: "Founder's Point",
     16215: "Silvermoon City",
     # Housing
-    10290: "Founder's Point",
+    10290: "Founder's Point",  # NOT Mechagon despite wowhead.com/zone=10290's title: Wowhead tags
+    #   housing-neighborhood vendor locations with this ID (17 items). Relabeling it broke
+    #   roaming FP/RS faction pairs; the lone real Mechagon vendor is covered by VENDOR_COORDS.
     14022: "Founder's Point",
     15524: "Razorwind Shores",
 }
@@ -406,8 +401,12 @@ _last_request_time = 0.0
 
 def _rate_limited_get(url: str, expect_json: bool = False) -> Optional[Any]:
     """
-    Fetch a URL with rate limiting and error handling.
-    Returns parsed JSON if expect_json=True, else raw response text.
+    Fetch a Wowhead URL with rate limiting (identified UA, plain requests).
+
+    Returns parsed JSON if expect_json=True, else raw response text, for a
+    genuine 200; None for a 404/410 (safe to cache as "not found"); or the
+    BLOCKED sentinel ("__BLOCKED__") for a 202 bot check / 403 / 429 (after
+    30/60/120s back-off) / 5xx / network error -- callers must NOT cache that.
     """
     global _last_request_time
 
@@ -415,50 +414,11 @@ def _rate_limited_get(url: str, expect_json: bool = False) -> Optional[Any]:
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
 
-    client = _SCRAPER if _SCRAPER is not None else requests
     try:
-        resp = client.get(url, headers=HEADERS, timeout=20)
+        return wowhead_http.fetch(url, expect_json=expect_json, timeout=20,
+                                  retry_delays=(30, 60, 120))
+    finally:
         _last_request_time = time.time()
-
-        # Exponential backoff on rate limit (403/429)
-        if resp.status_code in (429, 403):
-            for attempt, delay in enumerate((30, 60, 120), 1):
-                logger.warning("Rate limited (%d). Retry %d/3 in %ds...",
-                               resp.status_code, attempt, delay)
-                time.sleep(delay)
-                resp = client.get(url, headers=HEADERS, timeout=20)
-                _last_request_time = time.time()
-                if resp.status_code not in (429, 403):
-                    break
-
-        if resp.status_code in (429, 403):
-            # Still blocked after 3 retries — return sentinel so caller can
-            # distinguish "blocked" from "not found" and avoid caching.
-            logger.warning("Still blocked (%d) after 3 retries for %s",
-                           resp.status_code, url)
-            return "__BLOCKED__"
-
-        if resp.status_code != 200:
-            logger.warning("HTTP %d for %s", resp.status_code, url)
-            return None
-
-        if expect_json:
-            return resp.json()
-        return resp.text
-
-    except requests.RequestException as exc:
-        logger.error("Request failed for %s: %s", url, exc)
-        return None
-    except json.JSONDecodeError:
-        logger.warning("Invalid JSON from %s", url)
-        return None
-    except Exception as exc:
-        # curl_cffi raises its own exception hierarchy (TooManyRedirects,
-        # ConnectTimeout, etc.) that isn't a subclass of RequestException.
-        # Treat any other fetch error as a transient failure so the pipeline
-        # can continue instead of crashing mid-run.
-        logger.warning("Fetch error for %s: %s", url, exc)
-        return None
 
 
 # ---------------------------------------------------------------------------
@@ -496,8 +456,8 @@ def _search_wowhead(query: str):
     """
     url = f"https://www.wowhead.com/search?q={quote(query)}"
     html = _rate_limited_get(url, expect_json=False)
-    if html == "__BLOCKED__":
-        return "__BLOCKED__"
+    if html == BLOCKED:
+        return BLOCKED
     if not html:
         return []
     return _extract_json_arrays_from_html(html)
@@ -593,7 +553,7 @@ def lookup_quest_by_name(quest_name: str) -> Optional[int]:
             return cached.get("id")
 
     arrays = _search_wowhead(quest_name)
-    if arrays == "__BLOCKED__":
+    if arrays == BLOCKED:
         logger.warning("Wowhead blocked lookup for quest '%s' — skipping (not cached)", quest_name)
         return None
     if not arrays:
@@ -676,6 +636,9 @@ def lookup_quest_by_item_reward(quest_name: str, item_id: int) -> Optional[int]:
     if cached_results is None:
         # Fetch from Wowhead and cache the raw quest results
         arrays = _search_wowhead(quest_name)
+        if arrays == BLOCKED:
+            logger.warning("Wowhead blocked quest search '%s' — skipping (not cached)", quest_name)
+            return None
         quest_lower = quest_name.lower().strip()
         all_matching_quests = []
         for arr in arrays:
@@ -746,6 +709,9 @@ def lookup_npc_id(vendor_name: str) -> Optional[dict]:
             return None
 
     arrays = _search_wowhead(vendor_name)
+    if arrays == BLOCKED:
+        logger.warning("Wowhead blocked NPC search '%s' — skipping (not cached)", vendor_name)
+        return None
     if not arrays:
         cache_put("npc_search", vendor_name, {"npc_id": None})
         return None
@@ -805,6 +771,9 @@ def lookup_npc_id_all(vendor_name: str) -> list[dict]:
         return cached
 
     arrays = _search_wowhead(vendor_name)
+    if arrays == BLOCKED:
+        logger.warning("Wowhead blocked NPC search '%s' — skipping (not cached)", vendor_name)
+        return []
     if not arrays:
         cache_put("npc_search_all", vendor_name, [])
         return []
@@ -907,6 +876,8 @@ def fetch_npc_coords(npc_id: int) -> Optional[dict]:
     url = f"https://nether.wowhead.com/tooltip/npc/{npc_id}"
     data = _rate_limited_get(url, expect_json=True)
 
+    if data == BLOCKED:
+        return None  # transient — not cached, a later run retries
     if not data or not isinstance(data, dict):
         cache_put("npc_tooltip", str(npc_id), {"coords": None, "whZoneID": None})
         return None
@@ -959,6 +930,8 @@ def fetch_npc_coords_from_page(npc_id: int) -> Optional[dict]:
     url = f"https://www.wowhead.com/npc={npc_id}"
     html = _rate_limited_get(url, expect_json=False)
 
+    if html == BLOCKED:
+        return None  # transient — not cached, a later run retries
     if not html:
         cache_put("npc_page_coords", str(npc_id), {"coords": None, "whZoneID": None})
         return None
@@ -1010,6 +983,118 @@ def fetch_npc_coords_from_page(npc_id: int) -> Optional[dict]:
 
     cache_put("npc_page_coords", str(npc_id), {"coords": None, "whZoneID": None})
     return None
+
+
+# Neighbourhood radius (map-percent) for picking an NPC's densest sighting.
+MAPPER_DENSITY_RADIUS = 3.0
+
+# Wowhead zone IDs whose vendor locations are STALE: the zone was destroyed /
+# the NPCs relocated, but Wowhead still lists the old location. A vendor entry
+# here must be dropped entirely — kept without coords it would still inflate
+# that zone's alert counts (the Lord Candren bug class).
+STALE_VENDOR_WH_ZONES = {
+    1657,  # Darnassus — burned (BfA); relocated vendors keep an old pin here
+}
+
+
+def _densest_sighting(xs: list, ys: list) -> tuple:
+    """Return the actual sighting point with the most other sightings within
+    MAPPER_DENSITY_RADIUS. Always a REAL location the NPC was seen at, and
+    always in its densest cluster — unlike a per-axis median, which for a
+    two-cluster NPC (two spawn points / merged floors) lands in the empty gap
+    between them. Ties go to the earliest sighting (stable)."""
+    r2 = MAPPER_DENSITY_RADIUS * MAPPER_DENSITY_RADIUS
+    best_i, best_n = 0, -1
+    for i in range(len(xs)):
+        xi, yi = xs[i], ys[i]
+        n = 0
+        for j in range(len(xs)):
+            dx = xs[j] - xi
+            dy = ys[j] - yi
+            if dx * dx + dy * dy <= r2:
+                n += 1
+        if n > best_n:
+            best_i, best_n = i, n
+    return xs[best_i], ys[best_i]
+
+
+def parse_mapper_zone_coords(html: str) -> dict:
+    """
+    Parse the `g_mapperData = {...};` block of a Wowhead NPC page into
+    {whZoneID(int): {"x": float, "y": float}} — ONE representative point per
+    zone: the NPC's densest real sighting (see _densest_sighting). Roaming
+    vendors get a spot inside their patrol blob rather than its fringe, and
+    multi-cluster NPCs get their dominant cluster, never the gap between.
+
+    g_mapperData shape: {"<whZoneID>": [{"count": N, "coords": [[x, y], ...]},
+    ...]} — one entry per floor/layer. Pure (no I/O) so it's unit-testable.
+    """
+    result: dict = {}
+    if not html:
+        return result
+    m = re.search(r"g_mapperData\s*=\s*(\{.*?\});", html, re.DOTALL)
+    if not m:
+        return result
+    try:
+        mapper = json.loads(m.group(1))
+    except (json.JSONDecodeError, TypeError):
+        return result
+    if not isinstance(mapper, dict):
+        return result
+    for zone_key, layers in mapper.items():
+        xs: list = []
+        ys: list = []
+        for layer in layers if isinstance(layers, list) else []:
+            if not isinstance(layer, dict):
+                continue
+            for pair in layer.get("coords") or []:
+                if isinstance(pair, list) and len(pair) >= 2:
+                    try:
+                        xs.append(float(pair[0]))
+                        ys.append(float(pair[1]))
+                    except (TypeError, ValueError):
+                        continue
+        if not xs:
+            continue
+        try:
+            zid = int(zone_key)
+        except (TypeError, ValueError):
+            continue
+        x, y = _densest_sighting(xs, ys)
+        result[zid] = {"x": x, "y": y}
+    return result
+
+
+def fetch_npc_zone_coords(npc_id: int) -> dict:
+    """
+    Per-zone coordinates for an NPC: {whZoneID: {"x", "y"}} covering EVERY
+    zone the NPC appears in (unlike fetch_npc_coords, which returns a single
+    zone + first point). Lets multi-city vendors get correct coords in each
+    city. Cached per NPC under its own prefix (additive cache only).
+
+    A BLOCKED fetch (bot check / 403 / 429 / 5xx / network) is NOT cached,
+    so a later run can retry; a genuine 404 or a page with no mapper data IS
+    cached as {} (no-location NPC).
+    """
+    cached = cache_get("npc_zone_coords", str(npc_id))
+    if cached is not None:
+        out: dict = {}
+        for k, v in cached.items():
+            try:
+                out[int(k)] = v
+            except (TypeError, ValueError):
+                continue
+        return out
+
+    html = _rate_limited_get(f"https://www.wowhead.com/npc={npc_id}", expect_json=False)
+    if html == BLOCKED:
+        return {}  # transient — not cached, a later run retries
+    if not html:  # genuine 404: cacheable "no location"
+        cache_put("npc_zone_coords", str(npc_id), {})
+        return {}
+    result = parse_mapper_zone_coords(html)
+    cache_put("npc_zone_coords", str(npc_id), {str(k): v for k, v in result.items()})
+    return result
 
 
 def _extract_coords_from_mapper(mapper: dict) -> Optional[dict]:
@@ -1065,10 +1150,10 @@ def fetch_item_quest_rewards(item_id: int) -> list[dict]:
     url = f"https://www.wowhead.com/item={item_id}"
     html = _rate_limited_get(url, expect_json=False)
 
-    if html == "__BLOCKED__":
+    if html == BLOCKED:
         logger.warning("Wowhead blocked item %d quest rewards — skipping (not cached)", item_id)
         return []
-    if not html:
+    if not html:  # genuine 404 only (BLOCKED handled above)
         cache_put("item_questreward", cache_key, [])
         return []
 
@@ -1097,10 +1182,10 @@ def fetch_item_sold_by(item_id: int) -> list[dict]:
     url = f"https://www.wowhead.com/item={item_id}/sold-by"
     html = _rate_limited_get(url, expect_json=False)
 
-    if html == "__BLOCKED__":
+    if html == BLOCKED:
         logger.warning("Wowhead blocked item %d sold-by — skipping (not cached)", item_id)
         return []
-    if not html:
+    if not html:  # genuine 404 only (BLOCKED handled above)
         cache_put("item_soldby", cache_key, [])
         return []
 
@@ -1249,12 +1334,47 @@ def lookup_npc_full(
             elif cached.get("npc_id") is None:
                 return None
 
+    # Any nested fetch (search / tooltip / page) that came back BLOCKED makes
+    # this result incomplete — return it for this run but don't cache it.
+    block_mark = wowhead_http.block_marker()
+
+    def _prior_npc_full() -> Optional[dict]:
+        """A previously cached, resolved npc_full entry usable for THIS
+        lookup. The cache is keyed by name only, so with hint_zones the prior
+        must sit in one of the hinted zones (it may have been cached by the
+        lookup for another zone of a shared-name vendor)."""
+        prior = cache_get("npc_full", vendor_name)
+        if not (isinstance(prior, dict) and prior.get("npc_id") and "faction" in prior):
+            return None
+        if hint_zones and WH_ZONE_ID_TO_NAME.get(prior.get("whZoneID")) not in hint_zones:
+            return None
+        return prior
+
+    def _put_npc_full(data: dict) -> Optional[dict]:
+        """Cache `data` and return it -- unless a nested fetch was blocked:
+        then nothing is cached and, if an earlier run cached a resolved
+        entry for these zones (the hint_zones path bypasses that cache on
+        read), that prior entry is returned instead of the degraded result."""
+        if wowhead_http.blocked_since(block_mark):
+            prior = _prior_npc_full()
+            if prior is not None:
+                logger.warning("  -> Wowhead blocked part of NPC lookup '%s' — keeping "
+                               "previously cached result (npcID=%s)", vendor_name,
+                               prior.get("npc_id"))
+                wowhead_http.note_fallback()
+                return prior
+            logger.warning("  -> Wowhead blocked part of NPC lookup '%s' — result not cached",
+                           vendor_name)
+            return data
+        cache_put("npc_full", vendor_name, data)
+        return data
+
     # Step 1: Find NPC ID(s) — use zone-aware disambiguation when possible
     if hint_zones:
         all_candidates = lookup_npc_id_all(vendor_name)
         if not all_candidates:
-            cache_put("npc_full", vendor_name, {"npc_id": None})
-            return None
+            kept = _put_npc_full({"npc_id": None})
+            return kept if kept and kept.get("npc_id") else None
         if len(all_candidates) > 1:
             logger.info("  -> %d NPC matches for '%s', disambiguating by zone...",
                         len(all_candidates), vendor_name)
@@ -1265,8 +1385,8 @@ def lookup_npc_full(
     else:
         npc_info = lookup_npc_id(vendor_name)
         if not npc_info or not npc_info.get("npc_id"):
-            cache_put("npc_full", vendor_name, {"npc_id": None})
-            return None
+            kept = _put_npc_full({"npc_id": None})
+            return kept if kept and kept.get("npc_id") else None
 
     npc_id = npc_info["npc_id"]
 
@@ -1290,8 +1410,7 @@ def lookup_npc_full(
         "react": react,
         "faction": faction,
     }
-    cache_put("npc_full", vendor_name, result)
-    return result
+    return _put_npc_full(result)
 
 
 # ---------------------------------------------------------------------------
@@ -1308,6 +1427,9 @@ def lookup_item_id(item_name: str) -> Optional[int]:
         return cached.get("id")
 
     arrays = _search_wowhead(item_name)
+    if arrays == BLOCKED:
+        logger.warning("Wowhead blocked item search '%s' — skipping (not cached)", item_name)
+        return None
     if not arrays:
         cache_put("item", item_name, {"id": None})
         return None
@@ -1331,6 +1453,38 @@ def lookup_item_id(item_name: str) -> Optional[int]:
 # Main enrichment logic
 # ---------------------------------------------------------------------------
 
+def carry_over_blocked_vendor_zones(
+    shared_name_vendors: dict[str, dict[str, dict]],
+    blocked_pairs: set[tuple[str, str]],
+    vendor_zones: dict[str, set[str]],
+    previous_path: Path,
+) -> int:
+    """vendor_zones.json is rewritten in full each run. For a (vendor, zone)
+    whose lookup was BLOCKED this run, copy the previous run's entry into
+    `shared_name_vendors` (in place) instead of silently dropping it.
+    Returns the number of entries carried over."""
+    if not blocked_pairs or not previous_path.exists():
+        return 0
+    try:
+        with open(previous_path, "r", encoding="utf-8") as fh:
+            previous = json.load(fh)
+    except (OSError, ValueError) as exc:
+        logger.warning("Could not read previous %s: %s", previous_path.name, exc)
+        return 0
+    if not isinstance(previous, dict):
+        return 0
+    carried = 0
+    for vendor_name, zone in sorted(blocked_pairs):
+        if len(vendor_zones.get(vendor_name, set())) <= 1:
+            continue  # no longer a shared-name vendor
+        prev_entry = (previous.get(vendor_name) or {}).get(zone)
+        if not prev_entry or zone in shared_name_vendors.get(vendor_name, {}):
+            continue
+        shared_name_vendors.setdefault(vendor_name, {})[zone] = prev_entry
+        carried += 1
+    return carried
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Enrich catalog_dump.json with Wowhead data (quests, NPCs, coords).",
@@ -1347,6 +1501,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Main entry point: enrich catalog_dump.json and write enriched_catalog.json."""
     args = parse_args()
+    wowhead_http.report_health_at_exit("enrich_catalog")
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -1533,6 +1688,9 @@ def main() -> None:
     # Silvermoon City), we need distinct NPC entries so items get the NPC
     # that matches their own zone — not whichever one was picked globally.
     npc_map_by_zone: dict[tuple[str, str], dict] = {}
+    # (vendor, zone) pairs whose lookup was BLOCKED and unresolved: their
+    # vendor_zones.json entry is carried over from the previous run below.
+    blocked_vendor_zones: set[tuple[str, str]] = set()
 
     for i, vendor_name in enumerate(sorted(unique_vendors), 1):
         zones = vendor_zones.get(vendor_name) or set()
@@ -1544,7 +1702,10 @@ def main() -> None:
         # the underlying search results are shared across zones.
         any_resolved_for_name = False
         for zone in sorted(zones):
+            zone_block_mark = wowhead_http.block_marker()
             npc_data = lookup_npc_full(vendor_name, hint_zones={zone})
+            if not (npc_data and npc_data.get("npc_id")) and                     wowhead_http.blocked_since(zone_block_mark):
+                blocked_vendor_zones.add((vendor_name, zone))
             if npc_data and npc_data.get("npc_id"):
                 npc_map_by_zone[(vendor_name, zone)] = npc_data
                 any_resolved_for_name = True
@@ -1620,6 +1781,12 @@ def main() -> None:
             }
 
     vendor_zones_path = DATA_DIR / "vendor_zones.json"
+    carried = carry_over_blocked_vendor_zones(
+        shared_name_vendors, blocked_vendor_zones, vendor_zones, vendor_zones_path)
+    if carried:
+        wowhead_http.note_fallback(carried)
+        logger.warning("Shared-name vendor map: %d blocked (vendor, zone) lookup(s) kept "
+                       "from the previous %s", carried, vendor_zones_path.name)
     try:
         with open(vendor_zones_path, "w", encoding="utf-8") as fh:
             json.dump(shared_name_vendors, fh, indent=2, ensure_ascii=False, sort_keys=True)
@@ -2305,8 +2472,16 @@ def main() -> None:
                 elif react == [-1, 1]:
                     faction = "Horde"
 
+                # Per-zone coordinates from the NPC's page (one fetch per NPC,
+                # cached). Without these, additional vendors carried no x/y and
+                # could never be pinned unless the same NPC was also a primary
+                # vendor elsewhere.
+                zone_coords = fetch_npc_zone_coords(npc_id) if npc_id else {}
+
                 # Expand each location into a separate vendor entry
                 for wh_id in locations:
+                    if wh_id in STALE_VENDOR_WH_ZONES:
+                        continue  # destroyed/relocated zone: vendor isn't there
                     zone_name = WH_ZONE_ID_TO_NAME.get(wh_id)
                     if not zone_name:
                         continue
@@ -2316,13 +2491,22 @@ def main() -> None:
                         continue
                     seen_zones.add(dedup_key)
 
-                    all_vendors.append({
+                    entry = {
                         "npcID": npc_id,
                         "name": npc_name,
                         "zone": zone_name,
                         "whZoneID": wh_id,
                         "faction": faction,
-                    })
+                    }
+                    # Exact zone-key match only. (A zone-NAME fallback was tried
+                    # and removed: it contributed zero coords, and since several
+                    # IDs share a name — including relocation remaps — it could
+                    # pull coordinates from a different map's frame.)
+                    pt = zone_coords.get(wh_id)
+                    if pt:
+                        entry["x"] = pt["x"]
+                        entry["y"] = pt["y"]
+                    all_vendors.append(entry)
 
             if len(all_vendors) >= 2:
                 item["_allVendors"] = all_vendors

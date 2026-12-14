@@ -1,0 +1,2648 @@
+[
+ {
+  "name": "Aberrus, the Shadowed Crucible",
+  "journalInstanceID": 1208,
+  "mapID": 2133,
+  "mapName": "Zaralek Cavern",
+  "mapType": 3,
+  "x": 48.5,
+  "y": 11.9
+ },
+ {
+  "name": "Ahn'kahet: The Old Kingdom",
+  "journalInstanceID": 271,
+  "mapID": 115,
+  "mapName": "Dragonblight",
+  "mapType": 3,
+  "x": 28.4,
+  "y": 51.7
+ },
+ {
+  "name": "Algeth'ar Academy",
+  "journalInstanceID": 1201,
+  "mapID": 2025,
+  "mapName": "Thaldraszus",
+  "mapType": 3,
+  "x": 58.3,
+  "y": 42.4
+ },
+ {
+  "name": "Altar of Fangs",
+  "journalInstanceID": 1322,
+  "mapID": 2509,
+  "mapName": "Vaults of Atal'Utek",
+  "mapType": 3,
+  "x": 47.2,
+  "y": 68.1
+ },
+ {
+  "name": "Amirdrassil, the Dream's Hope",
+  "journalInstanceID": 1207,
+  "mapID": 2200,
+  "mapName": "Emerald Dream",
+  "mapType": 3,
+  "x": 27.3,
+  "y": 31.0
+ },
+ {
+  "name": "Antorus, the Burning Throne",
+  "journalInstanceID": 946,
+  "mapID": 885,
+  "mapName": "Antoran Wastes",
+  "mapType": 3,
+  "x": 54.8,
+  "y": 62.5
+ },
+ {
+  "name": "Ara-Kara, City of Echoes",
+  "journalInstanceID": 1271,
+  "mapID": 2213,
+  "mapName": "City of Threads",
+  "mapType": 3,
+  "x": 52.2,
+  "y": 45.8
+ },
+ {
+  "name": "Ara-Kara, City of Echoes",
+  "journalInstanceID": 1271,
+  "mapID": 2216,
+  "mapName": "City of Threads - Lower",
+  "mapType": 3,
+  "x": 52.2,
+  "y": 45.8
+ },
+ {
+  "name": "Ara-Kara, City of Echoes",
+  "journalInstanceID": 1271,
+  "mapID": 2255,
+  "mapName": "Azj-Kahet",
+  "mapType": 3,
+  "x": 49.5,
+  "y": 81.0
+ },
+ {
+  "name": "Ara-Kara, City of Echoes",
+  "journalInstanceID": 1271,
+  "mapID": 2256,
+  "mapName": "Azj-Kahet - Lower",
+  "mapType": 3,
+  "x": 49.5,
+  "y": 81.0
+ },
+ {
+  "name": "Assault on Violet Hold",
+  "journalInstanceID": 777,
+  "mapID": 627,
+  "mapName": "Dalaran",
+  "mapType": 4,
+  "x": 65.6,
+  "y": 67.4
+ },
+ {
+  "name": "Atal'Dazar",
+  "journalInstanceID": 968,
+  "mapID": 862,
+  "mapName": "Zuldazar",
+  "mapType": 3,
+  "x": 43.5,
+  "y": 39.5
+ },
+ {
+  "name": "Auchenai Crypts",
+  "journalInstanceID": 247,
+  "mapID": 107,
+  "mapName": "Nagrand",
+  "mapType": 3,
+  "x": 92.0,
+  "y": 92.4
+ },
+ {
+  "name": "Auchenai Crypts",
+  "journalInstanceID": 247,
+  "mapID": 108,
+  "mapName": "Terokkar Forest",
+  "mapType": 3,
+  "x": 34.7,
+  "y": 65.6
+ },
+ {
+  "name": "Auchindoun",
+  "journalInstanceID": 547,
+  "mapID": 535,
+  "mapName": "Talador",
+  "mapType": 3,
+  "x": 46.3,
+  "y": 73.9
+ },
+ {
+  "name": "Azjol-Nerub",
+  "journalInstanceID": 272,
+  "mapID": 115,
+  "mapName": "Dragonblight",
+  "mapType": 3,
+  "x": 26.0,
+  "y": 50.8
+ },
+ {
+  "name": "Baradin Hold",
+  "journalInstanceID": 75,
+  "mapID": 244,
+  "mapName": "Tol Barad",
+  "mapType": 3,
+  "x": 46.1,
+  "y": 47.9
+ },
+ {
+  "name": "Bastion of Twilight",
+  "journalInstanceID": 72,
+  "mapID": 48,
+  "mapName": "Loch Modan",
+  "mapType": 3,
+  "x": 81.2,
+  "y": 22.1
+ },
+ {
+  "name": "Bastion of Twilight",
+  "journalInstanceID": 72,
+  "mapID": 56,
+  "mapName": "Wetlands",
+  "mapType": 3,
+  "x": 93.0,
+  "y": 99.6
+ },
+ {
+  "name": "Bastion of Twilight",
+  "journalInstanceID": 72,
+  "mapID": 241,
+  "mapName": "Twilight Highlands",
+  "mapType": 3,
+  "x": 34.1,
+  "y": 77.9
+ },
+ {
+  "name": "Battle of Dazar'alor",
+  "journalInstanceID": 1176,
+  "mapID": 895,
+  "mapName": "Tiragarde Sound",
+  "mapType": 3,
+  "x": 74.4,
+  "y": 28.4
+ },
+ {
+  "name": "Battle of Dazar'alor",
+  "journalInstanceID": 1176,
+  "mapID": 1161,
+  "mapName": "Boralus",
+  "mapType": 3,
+  "x": 70.4,
+  "y": 35.6
+ },
+ {
+  "name": "Black Temple",
+  "journalInstanceID": 751,
+  "mapID": 104,
+  "mapName": "Shadowmoon Valley",
+  "mapType": 3,
+  "x": 71.1,
+  "y": 46.3
+ },
+ {
+  "name": "Blackfathom Deeps",
+  "journalInstanceID": 227,
+  "mapID": 62,
+  "mapName": "Darkshore",
+  "mapType": 3,
+  "x": 33.0,
+  "y": 94.7
+ },
+ {
+  "name": "Blackfathom Deeps",
+  "journalInstanceID": 227,
+  "mapID": 63,
+  "mapName": "Ashenvale",
+  "mapType": 3,
+  "x": 14.2,
+  "y": 13.8
+ },
+ {
+  "name": "Blackfathom Deeps",
+  "journalInstanceID": 227,
+  "mapID": 77,
+  "mapName": "Felwood",
+  "mapType": 3,
+  "x": 15.1,
+  "y": 76.6
+ },
+ {
+  "name": "Blackrock Caverns",
+  "journalInstanceID": 66,
+  "mapID": 34,
+  "mapName": "Blackrock Mountain",
+  "mapType": 5,
+  "x": 71.2,
+  "y": 53.4
+ },
+ {
+  "name": "Blackrock Depths",
+  "journalInstanceID": 228,
+  "mapID": 35,
+  "mapName": "Blackrock Mountain",
+  "mapType": 5,
+  "x": 39.3,
+  "y": 18.2
+ },
+ {
+  "name": "Blackrock Foundry",
+  "journalInstanceID": 457,
+  "mapID": 543,
+  "mapName": "Gorgrond",
+  "mapType": 3,
+  "x": 51.6,
+  "y": 27.2
+ },
+ {
+  "name": "Blackwing Descent",
+  "journalInstanceID": 73,
+  "mapID": 32,
+  "mapName": "Searing Gorge",
+  "mapType": 3,
+  "x": 39.0,
+  "y": 96.8
+ },
+ {
+  "name": "Blackwing Descent",
+  "journalInstanceID": 73,
+  "mapID": 36,
+  "mapName": "Burning Steppes",
+  "mapType": 3,
+  "x": 23.1,
+  "y": 26.4
+ },
+ {
+  "name": "Blackwing Lair",
+  "journalInstanceID": 742,
+  "mapID": 33,
+  "mapName": "Blackrock Mountain",
+  "mapType": 5,
+  "x": 64.0,
+  "y": 71.5
+ },
+ {
+  "name": "Bloodmaul Slag Mines",
+  "journalInstanceID": 385,
+  "mapID": 525,
+  "mapName": "Frostfire Ridge",
+  "mapType": 3,
+  "x": 49.9,
+  "y": 24.8
+ },
+ {
+  "name": "Bloodmaul Slag Mines",
+  "journalInstanceID": 385,
+  "mapID": 543,
+  "mapName": "Gorgrond",
+  "mapType": 3,
+  "x": 7.5,
+  "y": 42.7
+ },
+ {
+  "name": "Brackenhide Hollow",
+  "journalInstanceID": 1196,
+  "mapID": 2024,
+  "mapName": "The Azure Span",
+  "mapType": 3,
+  "x": 11.5,
+  "y": 48.9
+ },
+ {
+  "name": "Castle Nathria",
+  "journalInstanceID": 1190,
+  "mapID": 1525,
+  "mapName": "Revendreth",
+  "mapType": 3,
+  "x": 46.4,
+  "y": 41.5
+ },
+ {
+  "name": "Cathedral of Eternal Night",
+  "journalInstanceID": 900,
+  "mapID": 646,
+  "mapName": "Broken Shore",
+  "mapType": 3,
+  "x": 64.8,
+  "y": 16.8
+ },
+ {
+  "name": "Cinderbrew Meadery",
+  "journalInstanceID": 1272,
+  "mapID": 2248,
+  "mapName": "Isle of Dorn",
+  "mapType": 3,
+  "x": 76.6,
+  "y": 43.8
+ },
+ {
+  "name": "City of Threads",
+  "journalInstanceID": 1274,
+  "mapID": 2213,
+  "mapName": "City of Threads",
+  "mapType": 3,
+  "x": 44.2,
+  "y": 11.9
+ },
+ {
+  "name": "City of Threads",
+  "journalInstanceID": 1274,
+  "mapID": 2216,
+  "mapName": "City of Threads - Lower",
+  "mapType": 3,
+  "x": 44.2,
+  "y": 11.9
+ },
+ {
+  "name": "City of Threads",
+  "journalInstanceID": 1274,
+  "mapID": 2255,
+  "mapName": "Azj-Kahet",
+  "mapType": 3,
+  "x": 46.7,
+  "y": 69.2
+ },
+ {
+  "name": "City of Threads",
+  "journalInstanceID": 1274,
+  "mapID": 2256,
+  "mapName": "Azj-Kahet - Lower",
+  "mapType": 3,
+  "x": 46.7,
+  "y": 69.2
+ },
+ {
+  "name": "Court of Stars",
+  "journalInstanceID": 800,
+  "mapID": 680,
+  "mapName": "Suramar",
+  "mapType": 3,
+  "x": 50.8,
+  "y": 65.5
+ },
+ {
+  "name": "Crucible of Storms",
+  "journalInstanceID": 1177,
+  "mapID": 942,
+  "mapName": "Stormsong Valley",
+  "mapType": 3,
+  "x": 83.9,
+  "y": 46.9
+ },
+ {
+  "name": "Darkflame Cleft",
+  "journalInstanceID": 1210,
+  "mapID": 2214,
+  "mapName": "The Ringing Deeps",
+  "mapType": 3,
+  "x": 55.5,
+  "y": 21.6
+ },
+ {
+  "name": "Darkflame Cleft",
+  "journalInstanceID": 1210,
+  "mapID": 2215,
+  "mapName": "Hallowfall",
+  "mapType": 3,
+  "x": 97.0,
+  "y": 38.8
+ },
+ {
+  "name": "Darkheart Thicket",
+  "journalInstanceID": 762,
+  "mapID": 641,
+  "mapName": "Val'sharah",
+  "mapType": 3,
+  "x": 59.1,
+  "y": 31.4
+ },
+ {
+  "name": "Dawn of the Infinite",
+  "journalInstanceID": 1209,
+  "mapID": 2025,
+  "mapName": "Thaldraszus",
+  "mapType": 3,
+  "x": 61.1,
+  "y": 84.5
+ },
+ {
+  "name": "De Other Side",
+  "journalInstanceID": 1188,
+  "mapID": 1565,
+  "mapName": "Ardenweald",
+  "mapType": 3,
+  "x": 68.7,
+  "y": 66.6
+ },
+ {
+  "name": "Den of Nalorakk",
+  "journalInstanceID": 1311,
+  "mapID": 23,
+  "mapName": "Eastern Plaguelands",
+  "mapType": 3,
+  "x": 99.8,
+  "y": 16.6
+ },
+ {
+  "name": "Den of Nalorakk",
+  "journalInstanceID": 1311,
+  "mapID": 2437,
+  "mapName": "Zul'Aman",
+  "mapType": 3,
+  "x": 29.8,
+  "y": 84.5
+ },
+ {
+  "name": "Dire Maul",
+  "journalInstanceID": 230,
+  "mapID": 69,
+  "mapName": "Feralas",
+  "mapType": 3,
+  "x": 59.5,
+  "y": 40.3
+ },
+ {
+  "name": "Dire Maul",
+  "journalInstanceID": 230,
+  "mapID": 199,
+  "mapName": "Southern Barrens",
+  "mapType": 3,
+  "x": 0.7,
+  "y": 89.8
+ },
+ {
+  "name": "Dragon Soul",
+  "journalInstanceID": 187,
+  "mapID": 75,
+  "mapName": "Caverns of Time",
+  "mapType": 5,
+  "x": 60.9,
+  "y": 21.2
+ },
+ {
+  "name": "Drak'Tharon Keep",
+  "journalInstanceID": 273,
+  "mapID": 116,
+  "mapName": "Grizzly Hills",
+  "mapType": 3,
+  "x": 17.6,
+  "y": 21.2
+ },
+ {
+  "name": "Drak'Tharon Keep",
+  "journalInstanceID": 273,
+  "mapID": 121,
+  "mapName": "Zul'Drak",
+  "mapType": 3,
+  "x": 28.7,
+  "y": 86.9
+ },
+ {
+  "name": "Eco-Dome Al'dani",
+  "journalInstanceID": 1303,
+  "mapID": 2371,
+  "mapName": "K'aresh",
+  "mapType": 3,
+  "x": 65.2,
+  "y": 68.4
+ },
+ {
+  "name": "Eco-Dome Al'dani",
+  "journalInstanceID": 1303,
+  "mapID": 2472,
+  "mapName": "Tazavesh",
+  "mapType": 3,
+  "x": 43.9,
+  "y": 3.9
+ },
+ {
+  "name": "End Time",
+  "journalInstanceID": 184,
+  "mapID": 75,
+  "mapName": "Caverns of Time",
+  "mapType": 5,
+  "x": 57.0,
+  "y": 25.8
+ },
+ {
+  "name": "Eye of Azshara",
+  "journalInstanceID": 716,
+  "mapID": 630,
+  "mapName": "Azsuna",
+  "mapType": 3,
+  "x": 61.2,
+  "y": 41.1
+ },
+ {
+  "name": "Firelands",
+  "journalInstanceID": 78,
+  "mapID": 198,
+  "mapName": "Mount Hyjal",
+  "mapType": 3,
+  "x": 46.8,
+  "y": 78.4
+ },
+ {
+  "name": "Freehold",
+  "journalInstanceID": 1001,
+  "mapID": 895,
+  "mapName": "Tiragarde Sound",
+  "mapType": 3,
+  "x": 84.6,
+  "y": 78.8
+ },
+ {
+  "name": "Gate of the Setting Sun",
+  "journalInstanceID": 303,
+  "mapID": 376,
+  "mapName": "Valley of the Four Winds",
+  "mapType": 3,
+  "x": 15.3,
+  "y": 15.4
+ },
+ {
+  "name": "Gate of the Setting Sun",
+  "journalInstanceID": 303,
+  "mapID": 422,
+  "mapName": "Dread Wastes",
+  "mapType": 3,
+  "x": 75.8,
+  "y": 20.3
+ },
+ {
+  "name": "Gate of the Setting Sun",
+  "journalInstanceID": 303,
+  "mapID": 1530,
+  "mapName": "Vale of Eternal Blossoms",
+  "mapType": 3,
+  "x": 15.5,
+  "y": 72.5
+ },
+ {
+  "name": "Gnomeregan",
+  "journalInstanceID": 231,
+  "mapID": 27,
+  "mapName": "Dun Morogh",
+  "mapType": 3,
+  "x": 31.4,
+  "y": 38.0
+ },
+ {
+  "name": "Gnomeregan",
+  "journalInstanceID": 231,
+  "mapID": 469,
+  "mapName": "New Tinkertown",
+  "mapType": 3,
+  "x": 32.8,
+  "y": 37.0
+ },
+ {
+  "name": "Grim Batol",
+  "journalInstanceID": 71,
+  "mapID": 56,
+  "mapName": "Wetlands",
+  "mapType": 3,
+  "x": 74.0,
+  "y": 69.3
+ },
+ {
+  "name": "Grim Batol",
+  "journalInstanceID": 71,
+  "mapID": 241,
+  "mapName": "Twilight Highlands",
+  "mapType": 3,
+  "x": 19.2,
+  "y": 54.1
+ },
+ {
+  "name": "Grimrail Depot",
+  "journalInstanceID": 536,
+  "mapID": 543,
+  "mapName": "Gorgrond",
+  "mapType": 3,
+  "x": 55.2,
+  "y": 31.7
+ },
+ {
+  "name": "Gruul's Lair",
+  "journalInstanceID": 746,
+  "mapID": 105,
+  "mapName": "Blade's Edge Mountains",
+  "mapType": 3,
+  "x": 69.1,
+  "y": 24.1
+ },
+ {
+  "name": "Gruul's Lair",
+  "journalInstanceID": 746,
+  "mapID": 109,
+  "mapName": "Netherstorm",
+  "mapType": 3,
+  "x": 6.9,
+  "y": 51.7
+ },
+ {
+  "name": "Gundrak",
+  "journalInstanceID": 274,
+  "mapID": 120,
+  "mapName": "The Storm Peaks",
+  "mapType": 3,
+  "x": 88.0,
+  "y": 68.4
+ },
+ {
+  "name": "Gundrak",
+  "journalInstanceID": 274,
+  "mapID": 121,
+  "mapName": "Zul'Drak",
+  "mapType": 3,
+  "x": 76.4,
+  "y": 21.4
+ },
+ {
+  "name": "Halls of Atonement",
+  "journalInstanceID": 1185,
+  "mapID": 1525,
+  "mapName": "Revendreth",
+  "mapType": 3,
+  "x": 78.5,
+  "y": 49.1
+ },
+ {
+  "name": "Halls of Infusion",
+  "journalInstanceID": 1204,
+  "mapID": 2025,
+  "mapName": "Thaldraszus",
+  "mapType": 3,
+  "x": 59.2,
+  "y": 60.6
+ },
+ {
+  "name": "Halls of Lightning",
+  "journalInstanceID": 275,
+  "mapID": 120,
+  "mapName": "The Storm Peaks",
+  "mapType": 3,
+  "x": 45.3,
+  "y": 21.5
+ },
+ {
+  "name": "Halls of Origination",
+  "journalInstanceID": 70,
+  "mapID": 71,
+  "mapName": "Tanaris",
+  "mapType": 3,
+  "x": 24.6,
+  "y": 92.3
+ },
+ {
+  "name": "Halls of Origination",
+  "journalInstanceID": 70,
+  "mapID": 1527,
+  "mapName": "Uldum",
+  "mapType": 3,
+  "x": 69.1,
+  "y": 52.8
+ },
+ {
+  "name": "Halls of Reflection",
+  "journalInstanceID": 276,
+  "mapID": 118,
+  "mapName": "Icecrown",
+  "mapType": 3,
+  "x": 55.3,
+  "y": 90.8
+ },
+ {
+  "name": "Halls of Reflection",
+  "journalInstanceID": 276,
+  "mapID": 123,
+  "mapName": "Wintergrasp",
+  "mapType": 3,
+  "x": 79.1,
+  "y": 4.4
+ },
+ {
+  "name": "Halls of Stone",
+  "journalInstanceID": 277,
+  "mapID": 120,
+  "mapName": "The Storm Peaks",
+  "mapType": 3,
+  "x": 39.6,
+  "y": 26.9
+ },
+ {
+  "name": "Halls of Valor",
+  "journalInstanceID": 721,
+  "mapID": 634,
+  "mapName": "Stormheim",
+  "mapType": 3,
+  "x": 72.6,
+  "y": 70.5
+ },
+ {
+  "name": "Heart of Fear",
+  "journalInstanceID": 330,
+  "mapID": 422,
+  "mapName": "Dread Wastes",
+  "mapType": 3,
+  "x": 38.9,
+  "y": 35.0
+ },
+ {
+  "name": "Hellfire Citadel",
+  "journalInstanceID": 669,
+  "mapID": 534,
+  "mapName": "Tanaan Jungle",
+  "mapType": 3,
+  "x": 47.0,
+  "y": 52.6
+ },
+ {
+  "name": "Hellfire Ramparts",
+  "journalInstanceID": 248,
+  "mapID": 100,
+  "mapName": "Hellfire Peninsula",
+  "mapType": 3,
+  "x": 47.9,
+  "y": 53.4
+ },
+ {
+  "name": "Highmaul",
+  "journalInstanceID": 477,
+  "mapID": 550,
+  "mapName": "Nagrand",
+  "mapType": 3,
+  "x": 33.0,
+  "y": 38.4
+ },
+ {
+  "name": "Hour of Twilight",
+  "journalInstanceID": 186,
+  "mapID": 75,
+  "mapName": "Caverns of Time",
+  "mapType": 5,
+  "x": 68.4,
+  "y": 29.5
+ },
+ {
+  "name": "Icecrown Citadel",
+  "journalInstanceID": 758,
+  "mapID": 118,
+  "mapName": "Icecrown",
+  "mapType": 3,
+  "x": 53.8,
+  "y": 87.1
+ },
+ {
+  "name": "Iron Docks",
+  "journalInstanceID": 558,
+  "mapID": 543,
+  "mapName": "Gorgrond",
+  "mapType": 3,
+  "x": 45.4,
+  "y": 13.5
+ },
+ {
+  "name": "Karazhan",
+  "journalInstanceID": 745,
+  "mapID": 17,
+  "mapName": "Blasted Lands",
+  "mapType": 3,
+  "x": 22.2,
+  "y": 21.8
+ },
+ {
+  "name": "Karazhan",
+  "journalInstanceID": 745,
+  "mapID": 42,
+  "mapName": "Deadwind Pass",
+  "mapType": 3,
+  "x": 47.0,
+  "y": 74.9
+ },
+ {
+  "name": "Karazhan",
+  "journalInstanceID": 745,
+  "mapID": 50,
+  "mapName": "Northern Stranglethorn",
+  "mapType": 3,
+  "x": 91.5,
+  "y": 3.6
+ },
+ {
+  "name": "Karazhan",
+  "journalInstanceID": 745,
+  "mapID": 224,
+  "mapName": "Stranglethorn Vale",
+  "mapType": 3,
+  "x": 76.1,
+  "y": 3.4
+ },
+ {
+  "name": "Kings' Rest",
+  "journalInstanceID": 1041,
+  "mapID": 862,
+  "mapName": "Zuldazar",
+  "mapType": 3,
+  "x": 37.6,
+  "y": 39.5
+ },
+ {
+  "name": "Liberation of Undermine",
+  "journalInstanceID": 1296,
+  "mapID": 2346,
+  "mapName": "Undermine",
+  "mapType": 3,
+  "x": 41.6,
+  "y": 48.8
+ },
+ {
+  "name": "Lost City of the Tol'vir",
+  "journalInstanceID": 69,
+  "mapID": 1527,
+  "mapName": "Uldum",
+  "mapType": 3,
+  "x": 60.5,
+  "y": 64.2
+ },
+ {
+  "name": "Lower Blackrock Spire",
+  "journalInstanceID": 229,
+  "mapID": 33,
+  "mapName": "Blackrock Mountain",
+  "mapType": 5,
+  "x": 80.5,
+  "y": 41.9
+ },
+ {
+  "name": "Magisters' Terrace",
+  "journalInstanceID": 1300,
+  "mapID": 2424,
+  "mapName": "Isle of Quel'Danas",
+  "mapType": 3,
+  "x": 63.5,
+  "y": 15.4
+ },
+ {
+  "name": "Magtheridon's Lair",
+  "journalInstanceID": 747,
+  "mapID": 100,
+  "mapName": "Hellfire Peninsula",
+  "mapType": 3,
+  "x": 46.6,
+  "y": 52.8
+ },
+ {
+  "name": "Maisara Caverns",
+  "journalInstanceID": 1315,
+  "mapID": 2437,
+  "mapName": "Zul'Aman",
+  "mapType": 3,
+  "x": 43.8,
+  "y": 39.5
+ },
+ {
+  "name": "Mana-Tombs",
+  "journalInstanceID": 250,
+  "mapID": 107,
+  "mapName": "Nagrand",
+  "mapType": 3,
+  "x": 96.9,
+  "y": 85.0
+ },
+ {
+  "name": "Mana-Tombs",
+  "journalInstanceID": 250,
+  "mapID": 108,
+  "mapName": "Terokkar Forest",
+  "mapType": 3,
+  "x": 39.6,
+  "y": 58.1
+ },
+ {
+  "name": "Manaforge Omega",
+  "journalInstanceID": 1302,
+  "mapID": 2371,
+  "mapName": "K'aresh",
+  "mapType": 3,
+  "x": 41.7,
+  "y": 21.5
+ },
+ {
+  "name": "Maraudon",
+  "journalInstanceID": 232,
+  "mapID": 66,
+  "mapName": "Desolace",
+  "mapType": 3,
+  "x": 29.2,
+  "y": 62.5
+ },
+ {
+  "name": "March on Quel'Danas",
+  "journalInstanceID": 1308,
+  "mapID": 2424,
+  "mapName": "Isle of Quel'Danas",
+  "mapType": 3,
+  "x": 52.6,
+  "y": 85.3
+ },
+ {
+  "name": "Maw of Souls",
+  "journalInstanceID": 727,
+  "mapID": 634,
+  "mapName": "Stormheim",
+  "mapType": 3,
+  "x": 52.5,
+  "y": 45.4
+ },
+ {
+  "name": "Mists of Tirna Scithe",
+  "journalInstanceID": 1184,
+  "mapID": 1565,
+  "mapName": "Ardenweald",
+  "mapType": 3,
+  "x": 35.5,
+  "y": 54.1
+ },
+ {
+  "name": "Mogu'shan Palace",
+  "journalInstanceID": 321,
+  "mapID": 371,
+  "mapName": "The Jade Forest",
+  "mapType": 3,
+  "x": 14.5,
+  "y": 48.6
+ },
+ {
+  "name": "Mogu'shan Palace",
+  "journalInstanceID": 321,
+  "mapID": 433,
+  "mapName": "The Veiled Stair",
+  "mapType": 3,
+  "x": 20.8,
+  "y": 25.0
+ },
+ {
+  "name": "Mogu'shan Palace",
+  "journalInstanceID": 321,
+  "mapID": 1530,
+  "mapName": "Vale of Eternal Blossoms",
+  "mapType": 3,
+  "x": 81.1,
+  "y": 30.6
+ },
+ {
+  "name": "Mogu'shan Vaults",
+  "journalInstanceID": 317,
+  "mapID": 379,
+  "mapName": "Kun-Lai Summit",
+  "mapType": 3,
+  "x": 59.6,
+  "y": 39.2
+ },
+ {
+  "name": "Molten Core",
+  "journalInstanceID": 741,
+  "mapID": 35,
+  "mapName": "Blackrock Mountain",
+  "mapType": 5,
+  "x": 53.8,
+  "y": 81.3
+ },
+ {
+  "name": "Murder Row",
+  "journalInstanceID": 1304,
+  "mapID": 2393,
+  "mapName": "Silvermoon City",
+  "mapType": 3,
+  "x": 57.2,
+  "y": 61.0
+ },
+ {
+  "name": "Naxxramas",
+  "journalInstanceID": 754,
+  "mapID": 115,
+  "mapName": "Dragonblight",
+  "mapType": 3,
+  "x": 87.3,
+  "y": 51.0
+ },
+ {
+  "name": "Naxxramas",
+  "journalInstanceID": 754,
+  "mapID": 116,
+  "mapName": "Grizzly Hills",
+  "mapType": 3,
+  "x": 3.1,
+  "y": 52.8
+ },
+ {
+  "name": "Neltharion's Lair",
+  "journalInstanceID": 767,
+  "mapID": 650,
+  "mapName": "Highmountain",
+  "mapType": 3,
+  "x": 49.6,
+  "y": 68.5
+ },
+ {
+  "name": "Neltharus",
+  "journalInstanceID": 1199,
+  "mapID": 2022,
+  "mapName": "The Waking Shores",
+  "mapType": 3,
+  "x": 25.7,
+  "y": 56.3
+ },
+ {
+  "name": "Nerub-ar Palace",
+  "journalInstanceID": 1273,
+  "mapID": 2213,
+  "mapName": "City of Threads",
+  "mapType": 3,
+  "x": 35.0,
+  "y": 72.4
+ },
+ {
+  "name": "Nerub-ar Palace",
+  "journalInstanceID": 1273,
+  "mapID": 2216,
+  "mapName": "City of Threads - Lower",
+  "mapType": 3,
+  "x": 35.0,
+  "y": 72.4
+ },
+ {
+  "name": "Nerub-ar Palace",
+  "journalInstanceID": 1273,
+  "mapID": 2255,
+  "mapName": "Azj-Kahet",
+  "mapType": 3,
+  "x": 43.6,
+  "y": 90.3
+ },
+ {
+  "name": "Nerub-ar Palace",
+  "journalInstanceID": 1273,
+  "mapID": 2256,
+  "mapName": "Azj-Kahet - Lower",
+  "mapType": 3,
+  "x": 43.6,
+  "y": 90.3
+ },
+ {
+  "name": "Nexus-Point Xenas",
+  "journalInstanceID": 1316,
+  "mapID": 2405,
+  "mapName": "Voidstorm",
+  "mapType": 3,
+  "x": 65.0,
+  "y": 61.8
+ },
+ {
+  "name": "Ny'alotha, the Waking City",
+  "journalInstanceID": 1180,
+  "mapID": 388,
+  "mapName": "Townlong Steppes",
+  "mapType": 3,
+  "x": 97.7,
+  "y": 89.3
+ },
+ {
+  "name": "Ny'alotha, the Waking City",
+  "journalInstanceID": 1180,
+  "mapID": 422,
+  "mapName": "Dread Wastes",
+  "mapType": 3,
+  "x": 87.3,
+  "y": 7.7
+ },
+ {
+  "name": "Ny'alotha, the Waking City",
+  "journalInstanceID": 1180,
+  "mapID": 1530,
+  "mapName": "Vale of Eternal Blossoms",
+  "mapType": 3,
+  "x": 40.0,
+  "y": 45.6
+ },
+ {
+  "name": "Old Hillsbrad Foothills",
+  "journalInstanceID": 251,
+  "mapID": 75,
+  "mapName": "Caverns of Time",
+  "mapType": 5,
+  "x": 26.3,
+  "y": 32.8
+ },
+ {
+  "name": "Onyxia's Lair",
+  "journalInstanceID": 760,
+  "mapID": 64,
+  "mapName": "Thousand Needles",
+  "mapType": 3,
+  "x": 74.6,
+  "y": 24.7
+ },
+ {
+  "name": "Onyxia's Lair",
+  "journalInstanceID": 760,
+  "mapID": 70,
+  "mapName": "Dustwallow Marsh",
+  "mapType": 3,
+  "x": 52.2,
+  "y": 75.9
+ },
+ {
+  "name": "Onyxia's Lair",
+  "journalInstanceID": 760,
+  "mapID": 199,
+  "mapName": "Southern Barrens",
+  "mapType": 3,
+  "x": 68.4,
+  "y": 99.1
+ },
+ {
+  "name": "Operation: Floodgate",
+  "journalInstanceID": 1298,
+  "mapID": 2214,
+  "mapName": "The Ringing Deeps",
+  "mapType": 3,
+  "x": 42.1,
+  "y": 39.5
+ },
+ {
+  "name": "Operation: Floodgate",
+  "journalInstanceID": 1298,
+  "mapID": 2215,
+  "mapName": "Hallowfall",
+  "mapType": 3,
+  "x": 85.3,
+  "y": 54.4
+ },
+ {
+  "name": "Operation: Mechagon",
+  "journalInstanceID": 1178,
+  "mapID": 1462,
+  "mapName": "Mechagon Island",
+  "mapType": 3,
+  "x": 72.9,
+  "y": 36.5
+ },
+ {
+  "name": "Pit of Saron",
+  "journalInstanceID": 278,
+  "mapID": 118,
+  "mapName": "Icecrown",
+  "mapType": 3,
+  "x": 54.7,
+  "y": 91.7
+ },
+ {
+  "name": "Pit of Saron",
+  "journalInstanceID": 278,
+  "mapID": 123,
+  "mapName": "Wintergrasp",
+  "mapType": 3,
+  "x": 77.9,
+  "y": 6.2
+ },
+ {
+  "name": "Plaguefall",
+  "journalInstanceID": 1183,
+  "mapID": 1536,
+  "mapName": "Maldraxxus",
+  "mapType": 3,
+  "x": 59.4,
+  "y": 65.0
+ },
+ {
+  "name": "Priory of the Sacred Flame",
+  "journalInstanceID": 1267,
+  "mapID": 2215,
+  "mapName": "Hallowfall",
+  "mapType": 3,
+  "x": 41.3,
+  "y": 49.3
+ },
+ {
+  "name": "Ragefire Chasm",
+  "journalInstanceID": 226,
+  "mapID": 1,
+  "mapName": "Durotar",
+  "mapType": 3,
+  "x": 46.2,
+  "y": 0.0
+ },
+ {
+  "name": "Ragefire Chasm",
+  "journalInstanceID": 226,
+  "mapID": 10,
+  "mapName": "Northern Barrens",
+  "mapType": 3,
+  "x": 80.2,
+  "y": 0.1
+ },
+ {
+  "name": "Ragefire Chasm",
+  "journalInstanceID": 226,
+  "mapID": 76,
+  "mapName": "Azshara",
+  "mapType": 3,
+  "x": 18.7,
+  "y": 97.2
+ },
+ {
+  "name": "Ragefire Chasm",
+  "journalInstanceID": 226,
+  "mapID": 85,
+  "mapName": "Orgrimmar",
+  "mapType": 3,
+  "x": 51.7,
+  "y": 58.5
+ },
+ {
+  "name": "Ragefire Chasm",
+  "journalInstanceID": 226,
+  "mapID": 86,
+  "mapName": "Orgrimmar",
+  "mapType": 6,
+  "x": 66.7,
+  "y": 51.5
+ },
+ {
+  "name": "Ragefire Chasm",
+  "journalInstanceID": 226,
+  "mapID": 1534,
+  "mapName": "Orgrimmar",
+  "mapType": 6,
+  "x": 51.8,
+  "y": 58.3
+ },
+ {
+  "name": "Razorfen Downs",
+  "journalInstanceID": 233,
+  "mapID": 64,
+  "mapName": "Thousand Needles",
+  "mapType": 3,
+  "x": 46.7,
+  "y": 23.3
+ },
+ {
+  "name": "Razorfen Downs",
+  "journalInstanceID": 233,
+  "mapID": 70,
+  "mapName": "Dustwallow Marsh",
+  "mapType": 3,
+  "x": 28.9,
+  "y": 74.8
+ },
+ {
+  "name": "Razorfen Downs",
+  "journalInstanceID": 233,
+  "mapID": 199,
+  "mapName": "Southern Barrens",
+  "mapType": 3,
+  "x": 51.9,
+  "y": 98.3
+ },
+ {
+  "name": "Razorfen Kraul",
+  "journalInstanceID": 234,
+  "mapID": 64,
+  "mapName": "Thousand Needles",
+  "mapType": 3,
+  "x": 28.0,
+  "y": 17.0
+ },
+ {
+  "name": "Razorfen Kraul",
+  "journalInstanceID": 234,
+  "mapID": 70,
+  "mapName": "Dustwallow Marsh",
+  "mapType": 3,
+  "x": 13.2,
+  "y": 69.5
+ },
+ {
+  "name": "Razorfen Kraul",
+  "journalInstanceID": 234,
+  "mapID": 199,
+  "mapName": "Southern Barrens",
+  "mapType": 3,
+  "x": 40.8,
+  "y": 94.5
+ },
+ {
+  "name": "Ruby Life Pools",
+  "journalInstanceID": 1202,
+  "mapID": 2022,
+  "mapName": "The Waking Shores",
+  "mapType": 3,
+  "x": 60.1,
+  "y": 75.7
+ },
+ {
+  "name": "Ruins of Ahn'Qiraj",
+  "journalInstanceID": 743,
+  "mapID": 81,
+  "mapName": "Silithus",
+  "mapType": 3,
+  "x": 36.4,
+  "y": 94.0
+ },
+ {
+  "name": "Ruins of Ahn'Qiraj",
+  "journalInstanceID": 743,
+  "mapID": 327,
+  "mapName": "Ahn'Qiraj: The Fallen Kingdom",
+  "mapType": 6,
+  "x": 58.9,
+  "y": 14.2
+ },
+ {
+  "name": "Ruins of Ahn'Qiraj",
+  "journalInstanceID": 743,
+  "mapID": 1527,
+  "mapName": "Uldum",
+  "mapType": 3,
+  "x": 15.1,
+  "y": 9.4
+ },
+ {
+  "name": "Sanctum of Domination",
+  "journalInstanceID": 1193,
+  "mapID": 1543,
+  "mapName": "The Maw",
+  "mapType": 3,
+  "x": 69.7,
+  "y": 32.0
+ },
+ {
+  "name": "Sanguine Depths",
+  "journalInstanceID": 1189,
+  "mapID": 1525,
+  "mapName": "Revendreth",
+  "mapType": 3,
+  "x": 51.1,
+  "y": 30.1
+ },
+ {
+  "name": "Scarlet Halls",
+  "journalInstanceID": 311,
+  "mapID": 18,
+  "mapName": "Tirisfal Glades",
+  "mapType": 3,
+  "x": 85.3,
+  "y": 32.3
+ },
+ {
+  "name": "Scarlet Halls",
+  "journalInstanceID": 311,
+  "mapID": 19,
+  "mapName": "Scarlet Monastery Entrance",
+  "mapType": 5,
+  "x": 79.1,
+  "y": 61.2
+ },
+ {
+  "name": "Scarlet Halls",
+  "journalInstanceID": 311,
+  "mapID": 22,
+  "mapName": "Western Plaguelands",
+  "mapType": 3,
+  "x": 28.8,
+  "y": 17.5
+ },
+ {
+  "name": "Scarlet Monastery",
+  "journalInstanceID": 316,
+  "mapID": 18,
+  "mapName": "Tirisfal Glades",
+  "mapType": 3,
+  "x": 84.8,
+  "y": 30.4
+ },
+ {
+  "name": "Scarlet Monastery",
+  "journalInstanceID": 316,
+  "mapID": 19,
+  "mapName": "Scarlet Monastery Entrance",
+  "mapType": 5,
+  "x": 68.1,
+  "y": 20.6
+ },
+ {
+  "name": "Scarlet Monastery",
+  "journalInstanceID": 316,
+  "mapID": 22,
+  "mapName": "Western Plaguelands",
+  "mapType": 3,
+  "x": 28.3,
+  "y": 15.6
+ },
+ {
+  "name": "Scholomance",
+  "journalInstanceID": 246,
+  "mapID": 22,
+  "mapName": "Western Plaguelands",
+  "mapType": 3,
+  "x": 69.8,
+  "y": 73.6
+ },
+ {
+  "name": "Scholomance",
+  "journalInstanceID": 246,
+  "mapID": 23,
+  "mapName": "Eastern Plaguelands",
+  "mapType": 3,
+  "x": 7.4,
+  "y": 91.0
+ },
+ {
+  "name": "Scholomance",
+  "journalInstanceID": 246,
+  "mapID": 25,
+  "mapName": "Hillsbrad Foothills",
+  "mapType": 3,
+  "x": 91.2,
+  "y": 6.9
+ },
+ {
+  "name": "Scholomance",
+  "journalInstanceID": 246,
+  "mapID": 26,
+  "mapName": "The Hinterlands",
+  "mapType": 3,
+  "x": 26.2,
+  "y": 8.1
+ },
+ {
+  "name": "Seat of the Triumvirate",
+  "journalInstanceID": 945,
+  "mapID": 882,
+  "mapName": "Eredath",
+  "mapType": 3,
+  "x": 22.2,
+  "y": 56.6
+ },
+ {
+  "name": "Sepulcher of the First Ones",
+  "journalInstanceID": 1195,
+  "mapID": 1970,
+  "mapName": "Zereth Mortis",
+  "mapType": 3,
+  "x": 80.5,
+  "y": 53.4
+ },
+ {
+  "name": "Serpentshrine Cavern",
+  "journalInstanceID": 748,
+  "mapID": 102,
+  "mapName": "Zangarmarsh",
+  "mapType": 3,
+  "x": 51.9,
+  "y": 33.5
+ },
+ {
+  "name": "Serpentshrine Cavern",
+  "journalInstanceID": 748,
+  "mapID": 105,
+  "mapName": "Blade's Edge Mountains",
+  "mapType": 3,
+  "x": 36.5,
+  "y": 99.4
+ },
+ {
+  "name": "Sethekk Halls",
+  "journalInstanceID": 252,
+  "mapID": 108,
+  "mapName": "Terokkar Forest",
+  "mapType": 3,
+  "x": 44.6,
+  "y": 65.6
+ },
+ {
+  "name": "Shado-Pan Monastery",
+  "journalInstanceID": 312,
+  "mapID": 379,
+  "mapName": "Kun-Lai Summit",
+  "mapType": 3,
+  "x": 36.7,
+  "y": 47.5
+ },
+ {
+  "name": "Shado-Pan Monastery",
+  "journalInstanceID": 312,
+  "mapID": 388,
+  "mapName": "Townlong Steppes",
+  "mapType": 3,
+  "x": 79.0,
+  "y": 24.0
+ },
+ {
+  "name": "Shadow Labyrinth",
+  "journalInstanceID": 253,
+  "mapID": 107,
+  "mapName": "Nagrand",
+  "mapType": 3,
+  "x": 96.9,
+  "y": 99.8
+ },
+ {
+  "name": "Shadow Labyrinth",
+  "journalInstanceID": 253,
+  "mapID": 108,
+  "mapName": "Terokkar Forest",
+  "mapType": 3,
+  "x": 39.6,
+  "y": 73.2
+ },
+ {
+  "name": "Shadowfang Keep",
+  "journalInstanceID": 64,
+  "mapID": 21,
+  "mapName": "Silverpine Forest",
+  "mapType": 3,
+  "x": 44.9,
+  "y": 67.9
+ },
+ {
+  "name": "Shadowfang Keep",
+  "journalInstanceID": 64,
+  "mapID": 25,
+  "mapName": "Hillsbrad Foothills",
+  "mapType": 3,
+  "x": 5.9,
+  "y": 52.9
+ },
+ {
+  "name": "Shadowmoon Burial Grounds",
+  "journalInstanceID": 537,
+  "mapID": 535,
+  "mapName": "Talador",
+  "mapType": 3,
+  "x": 95.6,
+  "y": 92.3
+ },
+ {
+  "name": "Shadowmoon Burial Grounds",
+  "journalInstanceID": 537,
+  "mapID": 539,
+  "mapName": "Shadowmoon Valley",
+  "mapType": 3,
+  "x": 31.9,
+  "y": 42.6
+ },
+ {
+  "name": "Shadowmoon Burial Grounds",
+  "journalInstanceID": 537,
+  "mapID": 542,
+  "mapName": "Spires of Arak",
+  "mapType": 3,
+  "x": 75.0,
+  "y": 15.4
+ },
+ {
+  "name": "Shrine of the Storm",
+  "journalInstanceID": 1036,
+  "mapID": 942,
+  "mapName": "Stormsong Valley",
+  "mapType": 3,
+  "x": 78.6,
+  "y": 26.6
+ },
+ {
+  "name": "Siege of Boralus",
+  "journalInstanceID": 1023,
+  "mapID": 895,
+  "mapName": "Tiragarde Sound",
+  "mapType": 3,
+  "x": 75.6,
+  "y": 24.5
+ },
+ {
+  "name": "Siege of Boralus",
+  "journalInstanceID": 1023,
+  "mapID": 1161,
+  "mapName": "Boralus",
+  "mapType": 3,
+  "x": 75.6,
+  "y": 19.5
+ },
+ {
+  "name": "Siege of Niuzao Temple",
+  "journalInstanceID": 324,
+  "mapID": 388,
+  "mapName": "Townlong Steppes",
+  "mapType": 3,
+  "x": 34.7,
+  "y": 81.5
+ },
+ {
+  "name": "Siege of Orgrimmar",
+  "journalInstanceID": 369,
+  "mapID": 371,
+  "mapName": "The Jade Forest",
+  "mapType": 3,
+  "x": 12.0,
+  "y": 52.0
+ },
+ {
+  "name": "Siege of Orgrimmar",
+  "journalInstanceID": 369,
+  "mapID": 433,
+  "mapName": "The Veiled Stair",
+  "mapType": 3,
+  "x": 11.1,
+  "y": 38.4
+ },
+ {
+  "name": "Siege of Orgrimmar",
+  "journalInstanceID": 369,
+  "mapID": 1530,
+  "mapName": "Vale of Eternal Blossoms",
+  "mapType": 3,
+  "x": 74.1,
+  "y": 40.1
+ },
+ {
+  "name": "Skyreach",
+  "journalInstanceID": 476,
+  "mapID": 542,
+  "mapName": "Spires of Arak",
+  "mapType": 3,
+  "x": 35.6,
+  "y": 33.6
+ },
+ {
+  "name": "Spires of Ascension",
+  "journalInstanceID": 1186,
+  "mapID": 1533,
+  "mapName": "Bastion",
+  "mapType": 3,
+  "x": 58.6,
+  "y": 28.6
+ },
+ {
+  "name": "Sporefall",
+  "journalInstanceID": 1305,
+  "mapID": 2413,
+  "mapName": "Harandar",
+  "mapType": 3,
+  "x": 73.6,
+  "y": 66.4
+ },
+ {
+  "name": "Stormstout Brewery",
+  "journalInstanceID": 302,
+  "mapID": 371,
+  "mapName": "The Jade Forest",
+  "mapType": 3,
+  "x": 2.7,
+  "y": 93.8
+ },
+ {
+  "name": "Stormstout Brewery",
+  "journalInstanceID": 302,
+  "mapID": 376,
+  "mapName": "Valley of the Four Winds",
+  "mapType": 3,
+  "x": 36.1,
+  "y": 69.1
+ },
+ {
+  "name": "Stormstout Brewery",
+  "journalInstanceID": 302,
+  "mapID": 418,
+  "mapName": "Krasarang Wilds",
+  "mapType": 3,
+  "x": 35.9,
+  "y": 19.3
+ },
+ {
+  "name": "Stormstout Brewery",
+  "journalInstanceID": 302,
+  "mapID": 422,
+  "mapName": "Dread Wastes",
+  "mapType": 3,
+  "x": 91.1,
+  "y": 59.7
+ },
+ {
+  "name": "Stratholme",
+  "journalInstanceID": 236,
+  "mapID": 23,
+  "mapName": "Eastern Plaguelands",
+  "mapType": 3,
+  "x": 27.1,
+  "y": 11.5
+ },
+ {
+  "name": "Tazavesh, the Veiled Market",
+  "journalInstanceID": 1194,
+  "mapID": 2371,
+  "mapName": "K'aresh",
+  "mapType": 3,
+  "x": 63.6,
+  "y": 70.2
+ },
+ {
+  "name": "Tazavesh, the Veiled Market",
+  "journalInstanceID": 1194,
+  "mapID": 2472,
+  "mapName": "Tazavesh",
+  "mapType": 3,
+  "x": 36.3,
+  "y": 12.1
+ },
+ {
+  "name": "Temple of Ahn'Qiraj",
+  "journalInstanceID": 744,
+  "mapID": 81,
+  "mapName": "Silithus",
+  "mapType": 3,
+  "x": 24.3,
+  "y": 87.3
+ },
+ {
+  "name": "Temple of Ahn'Qiraj",
+  "journalInstanceID": 744,
+  "mapID": 327,
+  "mapName": "Ahn'Qiraj: The Fallen Kingdom",
+  "mapType": 6,
+  "x": 46.8,
+  "y": 7.5
+ },
+ {
+  "name": "Temple of Ahn'Qiraj",
+  "journalInstanceID": 744,
+  "mapID": 1527,
+  "mapName": "Uldum",
+  "mapType": 3,
+  "x": 7.2,
+  "y": 5.0
+ },
+ {
+  "name": "Temple of Sethraliss",
+  "journalInstanceID": 1030,
+  "mapID": 864,
+  "mapName": "Vol'dun",
+  "mapType": 3,
+  "x": 51.9,
+  "y": 25.5
+ },
+ {
+  "name": "Temple of the Jade Serpent",
+  "journalInstanceID": 313,
+  "mapID": 371,
+  "mapName": "The Jade Forest",
+  "mapType": 3,
+  "x": 56.2,
+  "y": 57.9
+ },
+ {
+  "name": "Terrace of Endless Spring",
+  "journalInstanceID": 320,
+  "mapID": 371,
+  "mapName": "The Jade Forest",
+  "mapType": 3,
+  "x": 21.6,
+  "y": 57.9
+ },
+ {
+  "name": "Terrace of Endless Spring",
+  "journalInstanceID": 320,
+  "mapID": 376,
+  "mapName": "Valley of the Four Winds",
+  "mapType": 3,
+  "x": 69.7,
+  "y": 5.4
+ },
+ {
+  "name": "Terrace of Endless Spring",
+  "journalInstanceID": 320,
+  "mapID": 433,
+  "mapName": "The Veiled Stair",
+  "mapType": 3,
+  "x": 48.4,
+  "y": 61.4
+ },
+ {
+  "name": "The Arcatraz",
+  "journalInstanceID": 254,
+  "mapID": 109,
+  "mapName": "Netherstorm",
+  "mapType": 3,
+  "x": 74.4,
+  "y": 57.7
+ },
+ {
+  "name": "The Arcway",
+  "journalInstanceID": 726,
+  "mapID": 680,
+  "mapName": "Suramar",
+  "mapType": 3,
+  "x": 41.2,
+  "y": 61.5
+ },
+ {
+  "name": "The Azure Vault",
+  "journalInstanceID": 1203,
+  "mapID": 2024,
+  "mapName": "The Azure Span",
+  "mapType": 3,
+  "x": 38.9,
+  "y": 64.6
+ },
+ {
+  "name": "The Battle for Mount Hyjal",
+  "journalInstanceID": 750,
+  "mapID": 75,
+  "mapName": "Caverns of Time",
+  "mapType": 5,
+  "x": 39.6,
+  "y": 17.0
+ },
+ {
+  "name": "The Black Morass",
+  "journalInstanceID": 255,
+  "mapID": 75,
+  "mapName": "Caverns of Time",
+  "mapType": 5,
+  "x": 34.4,
+  "y": 84.9
+ },
+ {
+  "name": "The Blinding Vale",
+  "journalInstanceID": 1309,
+  "mapID": 2413,
+  "mapName": "Harandar",
+  "mapType": 3,
+  "x": 26.5,
+  "y": 78.0
+ },
+ {
+  "name": "The Blood Furnace",
+  "journalInstanceID": 256,
+  "mapID": 100,
+  "mapName": "Hellfire Peninsula",
+  "mapType": 3,
+  "x": 46.0,
+  "y": 51.8
+ },
+ {
+  "name": "The Botanica",
+  "journalInstanceID": 257,
+  "mapID": 109,
+  "mapName": "Netherstorm",
+  "mapType": 3,
+  "x": 71.7,
+  "y": 55.1
+ },
+ {
+  "name": "The Culling of Stratholme",
+  "journalInstanceID": 279,
+  "mapID": 75,
+  "mapName": "Caverns of Time",
+  "mapType": 5,
+  "x": 60.1,
+  "y": 82.7
+ },
+ {
+  "name": "The Dawnbreaker",
+  "journalInstanceID": 1270,
+  "mapID": 2215,
+  "mapName": "Hallowfall",
+  "mapType": 3,
+  "x": 54.9,
+  "y": 63.1
+ },
+ {
+  "name": "The Deadmines",
+  "journalInstanceID": 63,
+  "mapID": 50,
+  "mapName": "Northern Stranglethorn",
+  "mapType": 3,
+  "x": 5.3,
+  "y": 2.0
+ },
+ {
+  "name": "The Deadmines",
+  "journalInstanceID": 63,
+  "mapID": 52,
+  "mapName": "Westfall",
+  "mapType": 3,
+  "x": 42.6,
+  "y": 71.6
+ },
+ {
+  "name": "The Deadmines",
+  "journalInstanceID": 63,
+  "mapID": 224,
+  "mapName": "Stranglethorn Vale",
+  "mapType": 3,
+  "x": 22.1,
+  "y": 2.4
+ },
+ {
+  "name": "The Dreamrift",
+  "journalInstanceID": 1314,
+  "mapID": 2413,
+  "mapName": "Harandar",
+  "mapType": 3,
+  "x": 61.4,
+  "y": 62.9
+ },
+ {
+  "name": "The Everbloom",
+  "journalInstanceID": 556,
+  "mapID": 543,
+  "mapName": "Gorgrond",
+  "mapType": 3,
+  "x": 59.6,
+  "y": 45.7
+ },
+ {
+  "name": "The Eye",
+  "journalInstanceID": 749,
+  "mapID": 109,
+  "mapName": "Netherstorm",
+  "mapType": 3,
+  "x": 73.6,
+  "y": 63.7
+ },
+ {
+  "name": "The Eye of Eternity",
+  "journalInstanceID": 756,
+  "mapID": 114,
+  "mapName": "Borean Tundra",
+  "mapType": 3,
+  "x": 27.5,
+  "y": 26.7
+ },
+ {
+  "name": "The Forge of Souls",
+  "journalInstanceID": 280,
+  "mapID": 118,
+  "mapName": "Icecrown",
+  "mapType": 3,
+  "x": 54.8,
+  "y": 89.9
+ },
+ {
+  "name": "The Forge of Souls",
+  "journalInstanceID": 280,
+  "mapID": 123,
+  "mapName": "Wintergrasp",
+  "mapType": 3,
+  "x": 78.1,
+  "y": 2.4
+ },
+ {
+  "name": "The Mechanar",
+  "journalInstanceID": 258,
+  "mapID": 109,
+  "mapName": "Netherstorm",
+  "mapType": 3,
+  "x": 70.5,
+  "y": 69.6
+ },
+ {
+  "name": "The MOTHERLODE!!",
+  "journalInstanceID": 1012,
+  "mapID": 862,
+  "mapName": "Zuldazar",
+  "mapType": 3,
+  "x": 39.3,
+  "y": 71.5
+ },
+ {
+  "name": "The Necrotic Wake",
+  "journalInstanceID": 1182,
+  "mapID": 1533,
+  "mapName": "Bastion",
+  "mapType": 3,
+  "x": 40.1,
+  "y": 55.2
+ },
+ {
+  "name": "The Nexus",
+  "journalInstanceID": 281,
+  "mapID": 114,
+  "mapName": "Borean Tundra",
+  "mapType": 3,
+  "x": 28.6,
+  "y": 27.7
+ },
+ {
+  "name": "The Nighthold",
+  "journalInstanceID": 786,
+  "mapID": 680,
+  "mapName": "Suramar",
+  "mapType": 3,
+  "x": 43.7,
+  "y": 57.3
+ },
+ {
+  "name": "The Nokhud Offensive",
+  "journalInstanceID": 1198,
+  "mapID": 2023,
+  "mapName": "Ohn'ahran Plains",
+  "mapType": 3,
+  "x": 60.8,
+  "y": 39.0
+ },
+ {
+  "name": "The Obsidian Sanctum",
+  "journalInstanceID": 755,
+  "mapID": 115,
+  "mapName": "Dragonblight",
+  "mapType": 3,
+  "x": 60.0,
+  "y": 57.0
+ },
+ {
+  "name": "The Oculus",
+  "journalInstanceID": 282,
+  "mapID": 114,
+  "mapName": "Borean Tundra",
+  "mapType": 3,
+  "x": 26.6,
+  "y": 27.5
+ },
+ {
+  "name": "The Rookery",
+  "journalInstanceID": 1268,
+  "mapID": 2248,
+  "mapName": "Isle of Dorn",
+  "mapType": 3,
+  "x": 45.2,
+  "y": 41.1
+ },
+ {
+  "name": "The Rookery",
+  "journalInstanceID": 1268,
+  "mapID": 2339,
+  "mapName": "Dornogal",
+  "mapType": 3,
+  "x": 31.9,
+  "y": 35.7
+ },
+ {
+  "name": "The Ruby Sanctum",
+  "journalInstanceID": 761,
+  "mapID": 115,
+  "mapName": "Dragonblight",
+  "mapType": 3,
+  "x": 61.3,
+  "y": 52.6
+ },
+ {
+  "name": "The Shattered Halls",
+  "journalInstanceID": 259,
+  "mapID": 100,
+  "mapName": "Hellfire Peninsula",
+  "mapType": 3,
+  "x": 48.1,
+  "y": 51.9
+ },
+ {
+  "name": "The Slave Pens",
+  "journalInstanceID": 260,
+  "mapID": 102,
+  "mapName": "Zangarmarsh",
+  "mapType": 3,
+  "x": 49.0,
+  "y": 35.9
+ },
+ {
+  "name": "The Steamvault",
+  "journalInstanceID": 261,
+  "mapID": 102,
+  "mapName": "Zangarmarsh",
+  "mapType": 3,
+  "x": 50.5,
+  "y": 33.3
+ },
+ {
+  "name": "The Steamvault",
+  "journalInstanceID": 261,
+  "mapID": 105,
+  "mapName": "Blade's Edge Mountains",
+  "mapType": 3,
+  "x": 35.2,
+  "y": 99.3
+ },
+ {
+  "name": "The Stockade",
+  "journalInstanceID": 238,
+  "mapID": 37,
+  "mapName": "Elwynn Forest",
+  "mapType": 3,
+  "x": 20.2,
+  "y": 36.4
+ },
+ {
+  "name": "The Stockade",
+  "journalInstanceID": 238,
+  "mapID": 84,
+  "mapName": "Stormwind City",
+  "mapType": 3,
+  "x": 51.2,
+  "y": 67.8
+ },
+ {
+  "name": "The Stonecore",
+  "journalInstanceID": 67,
+  "mapID": 207,
+  "mapName": "Deepholm",
+  "mapType": 3,
+  "x": 47.4,
+  "y": 52.1
+ },
+ {
+  "name": "The Stonevault",
+  "journalInstanceID": 1269,
+  "mapID": 2214,
+  "mapName": "The Ringing Deeps",
+  "mapType": 3,
+  "x": 42.7,
+  "y": 8.6
+ },
+ {
+  "name": "The Temple of Atal'hakkar",
+  "journalInstanceID": 237,
+  "mapID": 51,
+  "mapName": "Swamp of Sorrows",
+  "mapType": 3,
+  "x": 69.7,
+  "y": 53.5
+ },
+ {
+  "name": "The Unbinding of Kith'ix",
+  "journalInstanceID": 1324,
+  "mapID": 2613,
+  "mapName": "The Underbelly",
+  "mapType": 5,
+  "x": 74.3,
+  "y": 5.9
+ },
+ {
+  "name": "The Underbog",
+  "journalInstanceID": 262,
+  "mapID": 102,
+  "mapName": "Zangarmarsh",
+  "mapType": 3,
+  "x": 54.2,
+  "y": 34.4
+ },
+ {
+  "name": "The Underrot",
+  "journalInstanceID": 1022,
+  "mapID": 863,
+  "mapName": "Nazmir",
+  "mapType": 3,
+  "x": 51.3,
+  "y": 64.6
+ },
+ {
+  "name": "The Venomous Abyss",
+  "journalInstanceID": 1320,
+  "mapID": 2509,
+  "mapName": "Vaults of Atal'Utek",
+  "mapType": 3,
+  "x": 47.2,
+  "y": 22.9
+ },
+ {
+  "name": "The Violet Hold",
+  "journalInstanceID": 283,
+  "mapID": 125,
+  "mapName": "Dalaran",
+  "mapType": 4,
+  "x": 66.2,
+  "y": 67.5
+ },
+ {
+  "name": "The Vortex Pinnacle",
+  "journalInstanceID": 68,
+  "mapID": 1527,
+  "mapName": "Uldum",
+  "mapType": 3,
+  "x": 76.7,
+  "y": 84.4
+ },
+ {
+  "name": "Theater of Pain",
+  "journalInstanceID": 1187,
+  "mapID": 1536,
+  "mapName": "Maldraxxus",
+  "mapType": 3,
+  "x": 53.1,
+  "y": 52.9
+ },
+ {
+  "name": "Throne of the Four Winds",
+  "journalInstanceID": 74,
+  "mapID": 1527,
+  "mapName": "Uldum",
+  "mapType": 3,
+  "x": 37.0,
+  "y": 81.4
+ },
+ {
+  "name": "Throne of the Tides",
+  "journalInstanceID": 65,
+  "mapID": 203,
+  "mapName": "Vashj'ir",
+  "mapType": 3,
+  "x": 48.2,
+  "y": 40.4
+ },
+ {
+  "name": "Throne of the Tides",
+  "journalInstanceID": 65,
+  "mapID": 204,
+  "mapName": "Abyssal Depths",
+  "mapType": 3,
+  "x": 69.3,
+  "y": 25.3
+ },
+ {
+  "name": "Throne of the Tides",
+  "journalInstanceID": 65,
+  "mapID": 205,
+  "mapName": "Shimmering Expanse",
+  "mapType": 3,
+  "x": 26.3,
+  "y": 25.9
+ },
+ {
+  "name": "Throne of Thunder",
+  "journalInstanceID": 362,
+  "mapID": 504,
+  "mapName": "Isle of Thunder",
+  "mapType": 3,
+  "x": 63.8,
+  "y": 32.0
+ },
+ {
+  "name": "Tol Dagor",
+  "journalInstanceID": 1002,
+  "mapID": 1169,
+  "mapName": "Tol Dagor",
+  "mapType": 3,
+  "x": 38.9,
+  "y": 69.8
+ },
+ {
+  "name": "Tomb of Sargeras",
+  "journalInstanceID": 875,
+  "mapID": 646,
+  "mapName": "Broken Shore",
+  "mapType": 3,
+  "x": 64.0,
+  "y": 21.4
+ },
+ {
+  "name": "Trial of the Champion",
+  "journalInstanceID": 284,
+  "mapID": 118,
+  "mapName": "Icecrown",
+  "mapType": 3,
+  "x": 74.2,
+  "y": 20.4
+ },
+ {
+  "name": "Trial of the Champion",
+  "journalInstanceID": 284,
+  "mapID": 120,
+  "mapName": "The Storm Peaks",
+  "mapType": 3,
+  "x": 14.8,
+  "y": 34.3
+ },
+ {
+  "name": "Trial of the Champion",
+  "journalInstanceID": 284,
+  "mapID": 170,
+  "mapName": "Hrothgar's Landing",
+  "mapType": 3,
+  "x": 54.5,
+  "y": 90.1
+ },
+ {
+  "name": "Trial of the Crusader",
+  "journalInstanceID": 757,
+  "mapID": 118,
+  "mapName": "Icecrown",
+  "mapType": 3,
+  "x": 75.2,
+  "y": 21.8
+ },
+ {
+  "name": "Trial of the Crusader",
+  "journalInstanceID": 757,
+  "mapID": 120,
+  "mapName": "The Storm Peaks",
+  "mapType": 3,
+  "x": 15.6,
+  "y": 35.5
+ },
+ {
+  "name": "Trial of the Crusader",
+  "journalInstanceID": 757,
+  "mapID": 170,
+  "mapName": "Hrothgar's Landing",
+  "mapType": 3,
+  "x": 56.2,
+  "y": 92.4
+ },
+ {
+  "name": "Trial of Valor",
+  "journalInstanceID": 861,
+  "mapID": 634,
+  "mapName": "Stormheim",
+  "mapType": 3,
+  "x": 71.1,
+  "y": 72.8
+ },
+ {
+  "name": "Uldaman",
+  "journalInstanceID": 239,
+  "mapID": 15,
+  "mapName": "Badlands",
+  "mapType": 3,
+  "x": 42.0,
+  "y": 11.5
+ },
+ {
+  "name": "Uldaman",
+  "journalInstanceID": 239,
+  "mapID": 48,
+  "mapName": "Loch Modan",
+  "mapType": 3,
+  "x": 43.5,
+  "y": 87.1
+ },
+ {
+  "name": "Uldaman: Legacy of Tyr",
+  "journalInstanceID": 1197,
+  "mapID": 15,
+  "mapName": "Badlands",
+  "mapType": 3,
+  "x": 41.1,
+  "y": 10.3
+ },
+ {
+  "name": "Uldir",
+  "journalInstanceID": 1031,
+  "mapID": 863,
+  "mapName": "Nazmir",
+  "mapType": 3,
+  "x": 54.1,
+  "y": 63.0
+ },
+ {
+  "name": "Ulduar",
+  "journalInstanceID": 759,
+  "mapID": 120,
+  "mapName": "The Storm Peaks",
+  "mapType": 3,
+  "x": 41.6,
+  "y": 17.8
+ },
+ {
+  "name": "Upper Blackrock Spire",
+  "journalInstanceID": 559,
+  "mapID": 33,
+  "mapName": "Blackrock Mountain",
+  "mapType": 5,
+  "x": 79.0,
+  "y": 33.8
+ },
+ {
+  "name": "Utgarde Keep",
+  "journalInstanceID": 285,
+  "mapID": 117,
+  "mapName": "Howling Fjord",
+  "mapType": 3,
+  "x": 57.9,
+  "y": 49.5
+ },
+ {
+  "name": "Utgarde Pinnacle",
+  "journalInstanceID": 286,
+  "mapID": 117,
+  "mapName": "Howling Fjord",
+  "mapType": 3,
+  "x": 57.2,
+  "y": 46.5
+ },
+ {
+  "name": "Vault of Archavon",
+  "journalInstanceID": 753,
+  "mapID": 115,
+  "mapName": "Dragonblight",
+  "mapType": 3,
+  "x": 14.0,
+  "y": 2.4
+ },
+ {
+  "name": "Vault of Archavon",
+  "journalInstanceID": 753,
+  "mapID": 118,
+  "mapName": "Icecrown",
+  "mapType": 3,
+  "x": 41.5,
+  "y": 94.3
+ },
+ {
+  "name": "Vault of Archavon",
+  "journalInstanceID": 753,
+  "mapID": 119,
+  "mapName": "Sholazar Basin",
+  "mapType": 3,
+  "x": 93.9,
+  "y": 62.1
+ },
+ {
+  "name": "Vault of Archavon",
+  "journalInstanceID": 753,
+  "mapID": 123,
+  "mapName": "Wintergrasp",
+  "mapType": 3,
+  "x": 50.0,
+  "y": 11.7
+ },
+ {
+  "name": "Vault of the Incarnates",
+  "journalInstanceID": 1200,
+  "mapID": 2025,
+  "mapName": "Thaldraszus",
+  "mapType": 3,
+  "x": 74.9,
+  "y": 55.1
+ },
+ {
+  "name": "Vault of the Wardens",
+  "journalInstanceID": 707,
+  "mapID": 630,
+  "mapName": "Azsuna",
+  "mapType": 3,
+  "x": 48.1,
+  "y": 82.1
+ },
+ {
+  "name": "Voidscar Arena",
+  "journalInstanceID": 1313,
+  "mapID": 2405,
+  "mapName": "Voidstorm",
+  "mapType": 3,
+  "x": 51.7,
+  "y": 18.7
+ },
+ {
+  "name": "Voidscar Arena",
+  "journalInstanceID": 1313,
+  "mapID": 2444,
+  "mapName": "Slayer's Rise",
+  "mapType": 3,
+  "x": 53.7,
+  "y": 33.4
+ },
+ {
+  "name": "Voidspire",
+  "journalInstanceID": 1307,
+  "mapID": 2405,
+  "mapName": "Voidstorm",
+  "mapType": 3,
+  "x": 45.2,
+  "y": 64.8
+ },
+ {
+  "name": "Wailing Caverns",
+  "journalInstanceID": 240,
+  "mapID": 1,
+  "mapName": "Durotar",
+  "mapType": 3,
+  "x": 3.1,
+  "y": 74.6
+ },
+ {
+  "name": "Wailing Caverns",
+  "journalInstanceID": 240,
+  "mapID": 7,
+  "mapName": "Mulgore",
+  "mapType": 3,
+  "x": 79.4,
+  "y": 17.9
+ },
+ {
+  "name": "Wailing Caverns",
+  "journalInstanceID": 240,
+  "mapID": 10,
+  "mapName": "Northern Barrens",
+  "mapType": 3,
+  "x": 40.5,
+  "y": 68.7
+ },
+ {
+  "name": "Wailing Caverns",
+  "journalInstanceID": 240,
+  "mapID": 199,
+  "mapName": "Southern Barrens",
+  "mapType": 3,
+  "x": 47.0,
+  "y": 20.7
+ },
+ {
+  "name": "Waycrest Manor",
+  "journalInstanceID": 1021,
+  "mapID": 896,
+  "mapName": "Drustvar",
+  "mapType": 3,
+  "x": 33.7,
+  "y": 12.5
+ },
+ {
+  "name": "Well of Eternity",
+  "journalInstanceID": 185,
+  "mapID": 75,
+  "mapName": "Caverns of Time",
+  "mapType": 5,
+  "x": 22.1,
+  "y": 63.8
+ },
+ {
+  "name": "Windrunner Spire",
+  "journalInstanceID": 1299,
+  "mapID": 2395,
+  "mapName": "Eversong Woods",
+  "mapType": 3,
+  "x": 35.5,
+  "y": 78.8
+ },
+ {
+  "name": "Zul'Farrak",
+  "journalInstanceID": 241,
+  "mapID": 64,
+  "mapName": "Thousand Needles",
+  "mapType": 3,
+  "x": 56.3,
+  "y": 97.7
+ },
+ {
+  "name": "Zul'Farrak",
+  "journalInstanceID": 241,
+  "mapID": 71,
+  "mapName": "Tanaris",
+  "mapType": 3,
+  "x": 39.5,
+  "y": 22.1
+ },
+ {
+  "name": "Zul'Farrak",
+  "journalInstanceID": 241,
+  "mapID": 78,
+  "mapName": "Un'Goro Crater",
+  "mapType": 3,
+  "x": 93.1,
+  "y": 35.0
+ },
+ {
+  "name": "Zul'Gurub",
+  "journalInstanceID": 76,
+  "mapID": 17,
+  "mapName": "Blasted Lands",
+  "mapType": 3,
+  "x": 0.5,
+  "y": 54.6
+ },
+ {
+  "name": "Zul'Gurub",
+  "journalInstanceID": 76,
+  "mapID": 50,
+  "mapName": "Northern Stranglethorn",
+  "mapType": 3,
+  "x": 72.1,
+  "y": 32.9
+ },
+ {
+  "name": "Zul'Gurub",
+  "journalInstanceID": 76,
+  "mapID": 224,
+  "mapName": "Stranglethorn Vale",
+  "mapType": 3,
+  "x": 63.9,
+  "y": 21.8
+ }
+]

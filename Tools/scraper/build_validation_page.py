@@ -24,7 +24,7 @@ AESTHETICS = [
     "Arcane Sanctum", "Cottage Hearth", "Enchanted Grove", "Feast Hall",
     "Fel Forge", "Haunted Manor", "Royal Court", "Sacred Temple",
     "Scholar's Archive", "Seafarer's Haven", "Tinker's Workshop",
-    "Void Rift", "War Room", "Primal Camp", "Wild Garden",
+    "Void Rift", "War Room", "Primal Camp", "Wild Garden", "Holiday",
 ]
 
 AESTHETIC_COLORS = {
@@ -35,7 +35,7 @@ AESTHETIC_COLORS = {
     "Scholar's Archive": "#d4a574", "Seafarer's Haven": "#e67e22",
     "Tinker's Workshop": "#3498db", "Void Rift": "#8e44ad",
     "War Room": "#7f8c8d", "Primal Camp": "#795548",
-    "Wild Garden": "#16a085",
+    "Wild Garden": "#16a085", "Holiday": "#c0392b",
 }
 
 

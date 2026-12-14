@@ -14,6 +14,7 @@ Discover, track, and navigate to every Player Housing decoration in World of War
 - **In-game navigation** — coordinates and map pins for vendors, treasures, and drop locations using Blizzard's built-in waypoint system
 - **Quest chain tracking** — step-by-step progress through prerequisite quest chains with navigation to the next quest giver
 - **Smart navigation** — handles cross-continent travel warnings, dungeon entrance pins, and Zidormi timeline zones
+- **Decor vendors on the world map** — pins for every housing decor vendor on zone and city maps; hover a pin to browse what they sell, click to open their items in the catalog
 - **Faction vendor support** — shows Alliance and Horde vendors side by side, including Neighborhood rotating vendors
 - **Browse 1,600+ decorations** in a grid with 3D model previews
 - **Filter and search** — filter by source type, expansion, zone, profession, rarity, and collection status, all with live item counts

@@ -3,7 +3,8 @@
 -- Dev-only dump commands for the data pipeline:
 --   /hseek dump catalog  - Scan housing catalog → HearthAndSeekDB.catalogDump
 --   /hseek dump bosses   - Scan Encounter Journal → HearthAndSeekDB.bossDump
--- Both require NS.DEV_MODE = true in Constants.lua.
+--   /hseek dump entrances - Dungeon entrance pins → HearthAndSeekDB.entranceDump
+-- All require NS.DEV_MODE = true in Constants.lua.
 -------------------------------------------------------------------------------
 local addonName, NS = ...
 
@@ -422,5 +423,84 @@ function Dumper.DumpBossFloorMaps()
         end
 
         queueIdx = queueIdx + 1
+    end)
+end
+
+-------------------------------------------------------------------------------
+-- DumpDungeonEntrances: Records every dungeon / raid entrance pin the game
+-- shows on a zone map (C_EncounterJournal.GetDungeonEntrancesForMap), so the
+-- pipeline can give instance-drop items a Navigate target.
+-- Results are stored in HearthAndSeekDB.entranceDump.
+-------------------------------------------------------------------------------
+local ENTRANCE_MAX_MAPID    = 3000  -- Upper bound of uiMapIDs to scan
+local ENTRANCE_BATCH_SIZE   = 100   -- uiMapIDs per tick
+
+function Dumper.DumpDungeonEntrances()
+    if Dumper._entranceRunning then
+        NS.Utils.PrintMessage("Entrance dump already in progress.")
+        return
+    end
+    -- The world map's entrance pins come from the Encounter Journal data;
+    -- load it first, as the boss dump does.
+    if C_AddOns and C_AddOns.LoadAddOn then
+        pcall(C_AddOns.LoadAddOn, "Blizzard_EncounterJournal")
+    end
+    if not (C_EncounterJournal and C_EncounterJournal.GetDungeonEntrancesForMap
+            and C_Map and C_Map.GetMapInfo) then
+        NS.Utils.PrintMessage("Encounter Journal / map API not available.")
+        return
+    end
+    Dumper._entranceRunning = true
+
+    HearthAndSeekDB.entranceDump = {}
+    local results = HearthAndSeekDB.entranceDump
+    local nextMapID = 1
+    local mapsSeen, zoneMaps, apiErrors, firstError = 0, 0, 0, nil
+
+    local ticker
+    ticker = C_Timer.NewTicker(TICK_INTERVAL, function()
+        local last = math.min(nextMapID + ENTRANCE_BATCH_SIZE - 1, ENTRANCE_MAX_MAPID)
+        for mapID = nextMapID, last do
+            local info = C_Map.GetMapInfo(mapID)
+            if info then
+                mapsSeen = mapsSeen + 1
+                if info.mapType == 3 then zoneMaps = zoneMaps + 1 end
+                local ok, entrances = pcall(C_EncounterJournal.GetDungeonEntrancesForMap, mapID)
+                if not ok then
+                    apiErrors = apiErrors + 1
+                    firstError = firstError or tostring(entrances)
+                end
+                if ok and entrances then
+                    for _, e in ipairs(entrances) do
+                        -- NB: not `e.position and e.position:GetXY()` --
+                        -- `and` keeps only GetXY's first return value.
+                        local x, y
+                        if e.position then x, y = e.position:GetXY() end
+                        if e.name and x and y then
+                            results[#results + 1] = {
+                                name              = e.name,
+                                journalInstanceID = e.journalInstanceID or 0,
+                                mapID             = mapID,
+                                mapName           = info.name or "",
+                                mapType           = info.mapType or -1,
+                                x                 = math.floor(x * 1000 + 0.5) / 10,
+                                y                 = math.floor(y * 1000 + 0.5) / 10,
+                            }
+                        end
+                    end
+                end
+            end
+        end
+        nextMapID = last + 1
+        if nextMapID > ENTRANCE_MAX_MAPID then
+            ticker:Cancel()
+            Dumper._entranceRunning = false
+            NS.Utils.PrintMessage(string.format(
+                "Entrance dump complete: %d entrance pins from %d maps (%d zone maps, %d API errors). /reload to save.",
+                #results, mapsSeen, zoneMaps, apiErrors))
+            if firstError then
+                NS.Utils.PrintMessage("First API error: " .. firstError)
+            end
+        end
     end)
 end

@@ -222,6 +222,12 @@ class TestItemDataIntegrity:
             # it's metadata attached alongside a primary source, not an
             # independent acquisition path.
             "Renown",
+            # Labels added to the in-game sourceText by 12.1.7. They sit
+            # alongside a primary source ("Building", "Gather", "Zones",
+            # "Required Achievement") or describe an "Other" item ("Game
+            # Mode: Talebound", "Creature: Greatfeather Pepe").
+            "Building", "Gather", "Zones", "Required Achievement",
+            "Game Mode", "Creature",
         }
         unknown = all_types - known
         # Unknown types that aren't prefixed with "Unknown" are suspicious

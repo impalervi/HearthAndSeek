@@ -880,6 +880,30 @@
       "Enchanted Grove"
     ]
   },
+  "19688": {
+    "aesthetics": [
+      "Royal Court",
+      "Enchanted Grove"
+    ]
+  },
+  "19689": {
+    "aesthetics": [
+      "Royal Court",
+      "Enchanted Grove"
+    ]
+  },
+  "19690": {
+    "aesthetics": [
+      "Royal Court",
+      "Enchanted Grove"
+    ]
+  },
+  "19691": {
+    "aesthetics": [
+      "Royal Court",
+      "Enchanted Grove"
+    ]
+  },
   "19763": {
     "aesthetics": [
       "Royal Court",
@@ -889,6 +913,12 @@
   "19848": {
     "aesthetics": [
       "Wild Garden"
+    ]
+  },
+  "20166": {
+    "aesthetics": [
+      "Royal Court",
+      "Enchanted Grove"
     ]
   },
   "20332": {
@@ -1327,7 +1357,8 @@
   },
   "25666": {
     "aesthetics": [
-      "Royal Court"
+      "Royal Court",
+      "Holiday"
     ]
   },
   "25765": {
@@ -1572,6 +1603,17 @@
   "27046": {
     "aesthetics": [
       "Tinker's Workshop"
+    ]
+  },
+  "27076": {
+    "aesthetics": [
+      "Haunted Manor"
+    ]
+  },
+  "27077": {
+    "aesthetics": [
+      "Royal Court",
+      "Cottage Hearth"
     ]
   },
   "27973": {

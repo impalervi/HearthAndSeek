@@ -1,0 +1,15 @@
+v2.3.0
+
+New Features
+- Decor vendors on the world map - every housing decor vendor gets a pin on the zone, city and dungeon maps. Hover a pin to see what they sell (collected items are checked off), click it to open their items in Hearth & Seek. Pins turn grey once you own everything a vendor sells.
+- Map filter - turn the vendor pins on or off, or hide items you already own, from the world map's filter menu or under Settings -> World Map.
+- Choose your vendor - items sold by more than one vendor get a vendor dropdown above the Navigate button.
+- Patch 12.1.7 catalog update - 430 new decor items with sources, waypoints and themes, plus a new Holiday aesthetic theme for Winter Veil, Hallow's End and Brewfest decor.
+
+Improvements
+- Many more items now show their expansion, category and source
+- Navigate now leads to the dungeon or raid entrance for more boss drops.
+
+Fixes
+- Corrected vendor locations for many items; neighborhood holiday vendors now show the right vendor for your faction.
+- Zone filter and My Collection counts are now accurate.

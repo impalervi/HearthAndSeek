@@ -32,6 +32,8 @@ local DEFAULTS = {
         showVendorBonus = true,    -- blue exclamation on uncollected decor with bonus
         showVendorUncollected = true, -- yellow exclamation on uncollected decor without bonus
         showTooltipModel = true,     -- 3D model preview beneath decor item tooltips
+        showMapVendorPins = true,        -- decor-vendor pins on the world map
+        mapVendorPinsMissingOnly = false, -- only pin vendors selling something uncollected
         font = nil,                  -- LSM font name for addon text; nil = Blizzard default
         alertsEnabled = true,        -- master switch for zone alerts (per-alert toggles still apply)
         alertFilterZoneOnly = false, -- "Alert Filters" dropdown: restrict to current zone
@@ -225,6 +227,12 @@ SlashCmdList["HEARTHANDSEEK"] = function(msg)
             else
                 NS.Utils.PrintMessage("CatalogDumper module not loaded.")
             end
+        elseif subCmd == "entrances" then
+            if NS.CatalogDumper.DumpDungeonEntrances then
+                NS.CatalogDumper.DumpDungeonEntrances()
+            else
+                NS.Utils.PrintMessage("CatalogDumper module not loaded.")
+            end
         elseif subCmd == "zones" then
             local ztc = NS.CatalogData and NS.CatalogData.ZoneToContinentMap
             if not ztc then
@@ -261,7 +269,7 @@ SlashCmdList["HEARTHANDSEEK"] = function(msg)
                 resolved, unresolved))
             NS.Utils.PrintMessage("Run /reload to persist, then use parse scripts to extract.")
         else
-            NS.Utils.PrintMessage("Dump commands: catalog, new, bosses, categories, zones")
+            NS.Utils.PrintMessage("Dump commands: catalog, new, bosses, categories, entrances, zones")
         end
 
     elseif cmd == "debug" then
@@ -329,6 +337,7 @@ SlashCmdList["HEARTHANDSEEK"] = function(msg)
             NS.Utils.PrintMessage("  /hs dump new - Dump only NEW items not in catalog data")
             NS.Utils.PrintMessage("  /hs dump bosses - Dump boss floor maps")
             NS.Utils.PrintMessage("  /hs dump categories - Dump catalog categories and subcategories")
+            NS.Utils.PrintMessage("  /hs dump entrances - Dump dungeon/raid entrance pins")
             NS.Utils.PrintMessage("  /hs dump zones - Dump zone mapID mappings")
             NS.Utils.PrintMessage("  /hs debug faction <f> - Override faction")
         end

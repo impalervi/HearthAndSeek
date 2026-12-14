@@ -45,8 +45,6 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-import requests
-
 from wh_zone_resolver import resolve_zone_name
 
 # ---------------------------------------------------------------------------
@@ -63,14 +61,10 @@ OUTPUT_FILE = DATA_DIR / "quest_givers.json"
 # Wowhead returns 403 for bulk scraping at lower delays
 REQUEST_DELAY = 1.5
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/json,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+# Identified pipeline UA via plain `requests` (wowhead_http). Browser UAs now
+# get an HTTP 202 AWS-WAF bot-check page from Wowhead.
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401
+import wowhead_http
 
 logging.basicConfig(
     level=logging.INFO,
@@ -119,11 +113,11 @@ _last_request_time = 0.0
 
 def _rate_limited_get(url: str) -> Optional[str]:
     """
-    Fetch a URL with rate limiting and error handling.
-    Returns raw response text or None.
-
-    Handles both 429 (explicit rate limit) and 403 (Wowhead's soft rate limit
-    that appears during bulk scraping) with backoff + retry.
+    Fetch a Wowhead URL with rate limiting (identified UA); 202/403/429 back
+    off 30s then 60s before giving up.
+    Returns text for a genuine 200, None for a 404/410 (cacheable "not
+    found"), or BLOCKED for a 202 bot check / 403 / 429 / 5xx / network
+    error -- callers must log + skip and NOT cache.
     """
     global _last_request_time
 
@@ -131,40 +125,10 @@ def _rate_limited_get(url: str) -> Optional[str]:
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
 
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=30)
-            _last_request_time = time.time()
-
-            if resp.status_code in (429, 403):
-                backoff = 30 * (attempt + 1)
-                if attempt < max_retries - 1:
-                    logger.warning(
-                        "HTTP %d for %s. Waiting %ds (attempt %d/%d)...",
-                        resp.status_code, url, backoff, attempt + 1, max_retries,
-                    )
-                    time.sleep(backoff)
-                    continue
-                else:
-                    logger.warning("HTTP %d for %s after %d retries.", resp.status_code, url, max_retries)
-                    return None
-
-            if resp.status_code == 404:
-                logger.debug("Quest page not found (404): %s", url)
-                return None
-
-            if resp.status_code != 200:
-                logger.warning("HTTP %d for %s", resp.status_code, url)
-                return None
-
-            return resp.text
-
-        except requests.RequestException as exc:
-            logger.error("Request failed for %s: %s", url, exc)
-            return None
-
-    return None
+    try:
+        return wowhead_http.fetch(url, timeout=30, retry_delays=(30, 60))
+    finally:
+        _last_request_time = time.time()
 
 
 # ---------------------------------------------------------------------------
@@ -332,7 +296,8 @@ def fetch_quest_giver(
             "whZoneID": int or None,
             "zoneName": str or None,
         }
-    or None if the quest page couldn't be fetched.
+    or None if the quest page couldn't be fetched (BLOCKED with nothing
+    cached; a BLOCKED re-fetch falls back to the cached entry).
     """
     cache_name = str(quest_id)
 
@@ -365,7 +330,19 @@ def fetch_quest_giver(
     url = f"https://www.wowhead.com/quest={quest_id}"
     html = _rate_limited_get(url)
 
-    if not html:
+    if html == BLOCKED:
+        # Transient: never cache. Under --force the cache still holds the
+        # last good result -- keep it rather than dropping the quest.
+        prior = cache_get("quest_giver", cache_name)
+        if prior is not None:
+            logger.warning("Wowhead blocked quest %d — keeping previously cached data",
+                           quest_id)
+            wowhead_http.note_fallback()
+            return prior
+        logger.warning("Wowhead blocked quest %d — skipping (not cached)", quest_id)
+        return None
+
+    if not html:  # genuine 404
         result = {
             "quest_id": quest_id,
             "npcId": None,
@@ -435,9 +412,20 @@ def main() -> None:
         help="Re-resolve zone names for cached entries using the tooltip API",
     )
     args = parser.parse_args()
+    wowhead_http.report_health_at_exit("enrich_quest_givers")
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Previous output: fallback for quests whose fetch is BLOCKED this run
+    # with nothing cached (the full rewrite below would otherwise drop them).
+    previous_givers: dict = {}
+    if OUTPUT_FILE.exists():
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                previous_givers = json.load(f).get("quest_givers") or {}
+        except (OSError, ValueError, AttributeError) as exc:
+            logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
 
     # Load quest chains
     if not QUEST_CHAINS_JSON.exists():
@@ -505,6 +493,12 @@ def main() -> None:
                     i + 1, len(quest_ids), fetched, cached_hits,
                 )
             data = fetch_quest_giver(quest_id, force=args.force)
+
+        if data is None and previous_givers.get(str(quest_id)):
+            # BLOCKED and uncached: keep last run's output entry.
+            data = previous_givers[str(quest_id)]
+            wowhead_http.note_fallback()
+            logger.warning("  Quest %d: blocked — kept previous output entry", quest_id)
 
         if data and data.get("npcId"):
             results[quest_id] = data

@@ -12,6 +12,9 @@ Executes each stage in order:
   7.  enrich_wowhead_extra.py    - Enrich with drop rates, profession skills, vendor costs
   8.  output_catalog_lua.py      - Generate Data/CatalogData.lua for the addon
   9.  output_quest_chains_lua.py - Generate Data/QuestChains.lua for the addon
+ 10.  suggest_comment_sources.py - OPT-IN (--suggest-comment-sources): collect
+      upvoted Wowhead comments for items still without a source into
+      data/comment_source_candidates.json for review (never applied)
 
 Prerequisites:
   - Run /hs dump in WoW, then /reload to flush SavedVariables to disk
@@ -25,16 +28,18 @@ Usage:
     python run_pipeline.py --force          # Re-fetch all Wowhead data (ignore cache)
     python run_pipeline.py --from enrich_quest_chains  # Resume from a specific stage
     python run_pipeline.py --clear-cache    # Delete Wowhead cache before enrichment
+    python run_pipeline.py --generate-only --suggest-comment-sources
 """
 
 import argparse
 import json
 import logging
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
+
+import pipeline_http
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -91,6 +96,8 @@ STAGES: list[tuple[str, str, str, int]] = [
      "Generate Data/CatalogData.lua", 60),
     ("output_quest_chains_lua", "output_quest_chains_lua.py",
      "Generate Data/QuestChains.lua", 60),
+    ("suggest_comment_sources", "suggest_comment_sources.py",
+     "Collect Wowhead comments for source-less items (review only)", 1800),
 ]
 
 STAGE_NAMES = [name for name, _, _, _ in STAGES]
@@ -104,11 +111,18 @@ ENRICH_STAGES = {
 }
 
 # Stages that accept --force. scrape_wowdb uses --no-cache instead;
-# compute_item_themes has no caching (always recomputes).
-FORCE_STAGES = {"enrich_catalog", "enrich_quest_chains", "enrich_quest_givers", "enrich_wowhead_extra"}
+# compute_item_themes has no caching (always recomputes). enrich_catalog has
+# no --force flag (argparse would reject it and halt the pipeline); its cache
+# is refreshed selectively via --refresh-null.
+FORCE_STAGES = {"enrich_quest_chains", "enrich_quest_givers", "enrich_wowhead_extra",
+                "suggest_comment_sources"}
 
 # Stages that only generate Lua (for --generate-only)
 GENERATE_STAGES = {"output_catalog_lua", "output_quest_chains_lua"}
+
+# Stages that run only when asked for (their flag, or --only <stage>). They
+# fetch from Wowhead and produce review material, not addon data.
+OPT_IN_STAGES = {"suggest_comment_sources"}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -127,16 +141,17 @@ def run_stage(
     description: str,
     timeout: int,
     extra_args: list[str] | None = None,
-) -> tuple[bool, float]:
+) -> tuple[bool, float, dict | None]:
     """
-    Run a single pipeline stage as a subprocess.
+    Run a single pipeline stage as a subprocess, streaming its output live.
 
-    Returns (success: bool, elapsed_seconds: float).
+    Returns (success, elapsed_seconds, health) where health is the stage's
+    merged "HEALTH {json}" fetch report (None if it printed none).
     """
     script_path = SCRIPT_DIR / script_name
     if not script_path.exists():
         logger.error("Script not found: %s", script_path)
-        return False, 0.0
+        return False, 0.0, None
 
     logger.info("")
     logger.info("=" * 60)
@@ -150,32 +165,25 @@ def run_stage(
 
     start = time.monotonic()
     try:
-        result = subprocess.run(
-            cmd,
-            cwd=str(SCRIPT_DIR),
-            capture_output=False,
-            timeout=timeout,
-        )
-        elapsed = time.monotonic() - start
-
-        if result.returncode == 0:
-            logger.info("[OK] %s completed (%.1fs)", stage_name, elapsed)
-            return True, elapsed
-        else:
-            logger.error(
-                "[FAIL] %s exited with code %d (%.1fs)",
-                stage_name, result.returncode, elapsed,
-            )
-            return False, elapsed
-
-    except subprocess.TimeoutExpired:
-        elapsed = time.monotonic() - start
-        logger.error("[TIMEOUT] %s after %.1fs (limit: %ds)", stage_name, elapsed, timeout)
-        return False, elapsed
+        returncode, records = pipeline_http.run_streaming(cmd, str(SCRIPT_DIR), timeout)
     except Exception as exc:
         elapsed = time.monotonic() - start
         logger.error("[ERROR] %s: %s (%.1fs)", stage_name, exc, elapsed)
-        return False, elapsed
+        return False, elapsed, None
+    elapsed = time.monotonic() - start
+    health = pipeline_http.merge_health(records)
+
+    if returncode is None:
+        logger.error("[TIMEOUT] %s after %.1fs (limit: %ds)", stage_name, elapsed, timeout)
+        return False, elapsed, health
+    if returncode == 0:
+        logger.info("[OK] %s completed (%.1fs)", stage_name, elapsed)
+        return True, elapsed, health
+    logger.error(
+        "[FAIL] %s exited with code %d (%.1fs)",
+        stage_name, returncode, elapsed,
+    )
+    return False, elapsed, health
 
 
 def deploy_to_wow() -> bool:
@@ -232,6 +240,7 @@ Examples:
   python run_pipeline.py --force           # Re-fetch all Wowhead data
   python run_pipeline.py --clear-cache     # Nuke Wowhead cache first
   python run_pipeline.py --from enrich_quest_chains  # Resume from stage
+  python run_pipeline.py --generate-only --suggest-comment-sources
 """,
     )
     parser.add_argument(
@@ -263,6 +272,12 @@ Examples:
         help="Run only this single stage.",
     )
     parser.add_argument(
+        "--suggest-comment-sources", action="store_true",
+        help="Also run suggest_comment_sources (opt-in, last): fetch Wowhead "
+             "comments for items still without a source into "
+             "data/comment_source_candidates.json for review.",
+    )
+    parser.add_argument(
         "--dry-run", action="store_true",
         help="Print stages that would run without executing them.",
     )
@@ -274,10 +289,14 @@ def get_stages_to_run(args: argparse.Namespace) -> list[tuple[str, str, str, int
     if args.only:
         return [(n, s, d, t) for n, s, d, t in STAGES if n == args.only]
 
-    if args.generate_only:
-        return [(n, s, d, t) for n, s, d, t in STAGES if n in GENERATE_STAGES]
+    opt_in = OPT_IN_STAGES if getattr(args, "suggest_comment_sources", False) else set()
 
-    stages = list(STAGES)
+    if args.generate_only:
+        return [(n, s, d, t) for n, s, d, t in STAGES
+                if n in GENERATE_STAGES or n in opt_in]
+
+    stages = [(n, s, d, t) for n, s, d, t in STAGES
+              if n not in OPT_IN_STAGES or n in opt_in]
 
     if args.skip_enrich:
         stages = [(n, s, d, t) for n, s, d, t in stages if n not in ENRICH_STAGES]
@@ -345,6 +364,7 @@ def main() -> None:
 
     # Run stages
     results: list[tuple[str, bool, float]] = []
+    stage_health: list[tuple[str, dict | None]] = []
     total_start = time.monotonic()
 
     for stage_name, script_name, description, timeout in stages:
@@ -372,8 +392,10 @@ def main() -> None:
                 # Incremental: only scrape items not already in wowdb_item_tags.json
                 extra_args.append("--new-only")
 
-        success, elapsed = run_stage(stage_name, script_name, description, timeout, extra_args)
+        success, elapsed, health = run_stage(stage_name, script_name, description, timeout,
+                                             extra_args)
         results.append((stage_name, success, elapsed))
+        stage_health.append((stage_name, health))
 
         if not success:
             logger.error("")
@@ -393,6 +415,21 @@ def main() -> None:
         logger.info("  %-28s %s  (%.1fs)", stage_name, status, elapsed)
     logger.info("-" * 60)
     logger.info("Total: %.1fs", total_elapsed)
+
+    # Fetch health: did any stage silently degrade (blocked fetches, stale
+    # cache fallbacks)? A stage can succeed and still ship stale data.
+    health_lines, degraded = pipeline_http.format_health_report(stage_health)
+    logger.info("")
+    logger.info("=" * 60)
+    logger.info("PIPELINE HEALTH")
+    logger.info("=" * 60)
+    for line in health_lines:
+        if line.startswith("WARNING"):
+            logger.warning(line[len("WARNING: "):])
+        else:
+            logger.info(line)
+    if not degraded:
+        logger.info("All fetches healthy (no blocked/failed fetches, no stale fallbacks).")
 
     all_success = all(s for _, s, _ in results)
 

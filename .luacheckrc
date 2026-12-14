@@ -33,9 +33,15 @@ read_globals = {
     "C_Texture",
     "C_Timer",
     "EventRegistry",
+    "CreateVector2D",
     "HousingCatalogDecorEntryMixin",
     "ITEM_QUALITY_COLORS",
+    "MapCanvasDataProviderMixin",
+    "MapCanvasPinMixin",
     "UiMapPoint",
+    "WorldMapFrame",
+    "HideUIPanel",
+    "Menu",
 
     -- Encounter Journal
     "EJ_GetCurrentTier",
@@ -60,6 +66,7 @@ read_globals = {
     "ChatEdit_InsertLink",
     "CopyTable",
     "CreateFrame",
+    "CreateFromMixins",
     "DressUpItemLink",
     "GetAchievementInfo",
     "GetCursorPosition",
@@ -122,4 +129,5 @@ globals = {
     "SlashCmdList",
     "UISpecialFrames",
     "HearthAndSeek_CatalogItem_OnLoad",
+    "HearthAndSeekVendorPinMixin",
 }

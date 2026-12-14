@@ -8,7 +8,7 @@ and is needed whenever new decorations are added to the game.
 
 ## Overview
 
-Items are classified into **15 aesthetic categories** using visual analysis
+Items are classified into **16 aesthetic categories** using visual analysis
 of item thumbnails from WoWDB. An AI model reviews montage grids of item
 images and assigns each item to one or more categories based on its visual
 appearance.
@@ -17,7 +17,7 @@ This approach replaced a text-based algorithm (name patterns + WoWDB tags +
 community set voting) after a blind comparison showed visual classification
 achieves 76.7% accuracy vs 54.7% for the algorithm.
 
-### The 15 Aesthetic Categories
+### The 16 Aesthetic Categories
 
 | Category | Description | Typical Items |
 |----------|-------------|---------------|
@@ -36,6 +36,12 @@ achieves 76.7% accuracy vs 54.7% for the algorithm.
 | War Room | Weapon racks, battle banners, planning tables | Military equipment, mounted trophies, faction heraldry |
 | Primal Camp | Hide, bone, antler, tusks, rough timber | War camp items, frontier lodge, tribal totems, hunting trophies |
 | Wild Garden | Plants, trees, flowers, boulders, grass patches | Garden pots, stone ornaments, bird feeders, vines, landscaping |
+| Holiday | Festival decor tied to a world event | Winter Veil trees, lights and gifts; Hallow's End jack-o'-lanterns and candy buckets; Brewfest kegs and banners; Lunar Festival, Love is in the Air |
+
+Holiday was added in 12.1.7 (theme ID 35). It is usually a second category
+next to the item's style (a jack-o'-lantern is Haunted Manor + Holiday). It
+was back-filled by reviewing every item with a WoWDB "Holiday/Event" or
+"Winter" tag, a holiday keyword in its name, or holiday source text.
 
 ### How Categories Were Originally Discovered
 
@@ -205,6 +211,9 @@ CATEGORIES:
 - War Room: Weapon racks, battle banners, military equipment
 - Primal Camp: Hide, bone, antler, rough timber, tribal, rugged
 - Wild Garden: Plants, flowers, trees, garden items, landscaping
+- Holiday: Festival decor for a world event (Winter Veil, Hallow's End,
+  Brewfest, Lunar Festival, Love is in the Air, ...); add it alongside the
+  item's style category, never instead of it
 
 For each item, provide:
 - decorID (from the label)

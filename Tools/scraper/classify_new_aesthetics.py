@@ -17,7 +17,7 @@ Aesthetic themes:
     22=Feast Hall, 23=Fel Forge, 24=Haunted Manor, 25=Primal Camp,
     26=Royal Court, 27=Sacred Temple, 28=Scholar's Archive,
     29=Seafarer's Haven, 30=Tinker's Workshop, 31=Void Rift,
-    32=War Room, 33=Wild Garden
+    32=War Room, 33=Wild Garden, 35=Holiday
 """
 
 import json
@@ -47,6 +47,7 @@ AESTHETIC_THEMES = {
     31: "Void Rift",
     32: "War Room",
     33: "Wild Garden",
+    35: "Holiday",
 }
 
 AESTHETIC_BY_NAME = {v: k for k, v in AESTHETIC_THEMES.items()}

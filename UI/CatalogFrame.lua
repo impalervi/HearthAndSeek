@@ -91,8 +91,10 @@ local FILTER_SECTIONS = {
         title = "MY COLLECTION",
         type = "boolean_pair",
         items = {
-            { key = "collected",    label = "Hide Collected",      color = {1.00, 0.27, 0.27} },
-            { key = "notCollected", label = "Show Only Collected", color = {0.12, 1.00, 0.00} },
+            -- countKey: each toggle shows how many items you'd SEE with it on,
+            -- i.e. the opposite bucket from the one it hides.
+            { key = "collected",    label = "Hide Collected",      color = {1.00, 0.27, 0.27}, countKey = "notCollected" },
+            { key = "notCollected", label = "Show Only Collected", color = {0.12, 1.00, 0.00}, countKey = "collected" },
         },
         toggle = "CatalogGrid_ToggleCollection",
     },
@@ -873,6 +875,7 @@ function SectionBuilders.boolean_pair(content, sectionDef)
             check      = chk,
             label      = chk._label,
             namePrefix = itemDef.label,
+            countKey   = itemDef.countKey,
         }
         yOff = newY
     end
@@ -2746,6 +2749,29 @@ function NS.UI.ApplyAlertFilterSet(fs, name, zoneItemSet, zoneItemLabel)
 end
 
 -------------------------------------------------------------------------------
+-- Load an explicit item-ID allowlist as the active catalog filters — the same
+-- clean-slate + item-set + footer-label plumbing as ApplyAlertFilterSet above,
+-- minus the alert-specific bits (it doesn't force "uncollected only", and it
+-- doesn't set the alert-dropdown radio marker). Used by the world-map vendor
+-- pins' left-click ("show these items in Hearth & Seek"), which wants to show
+-- a vendor's exact decor list — collected items included — labelled with the
+-- vendor's name rather than a zone.
+-------------------------------------------------------------------------------
+function NS.UI.ApplyItemSetFilter(itemSet, label)
+    NS.UI.ResetAllFilters()                    -- clean slate (also clears the alert marker)
+    if NS.UI.CatalogGrid_ApplyFilterSet then
+        NS.UI.CatalogGrid_ApplyFilterSet({}, {  -- no dimension filters, just the set
+            zoneItemSet   = itemSet,
+            zoneItemLabel = label,
+        })
+    end
+    RestoreFiltersFromSaved()                  -- sync sidebar checkboxes to it
+    if NS.UI.CatalogGrid_ApplyFilters then
+        NS.UI.CatalogGrid_ApplyFilters()       -- grid + counts + footer pills
+    end
+end
+
+-------------------------------------------------------------------------------
 -- UpdateFilterCounts: refresh all filter labels with dynamic counts
 -- Called from CatalogGrid after every filter application.
 -- counts = { sources={}, zones={}, qualities={}, professions={},
@@ -2790,7 +2816,7 @@ function NS.UI.UpdateFilterCounts(counts)
         elseif secDef.type == "boolean_pair" then
             -- Keyed counts from a sub-table (e.g. collection.collected)
             for key, widget in pairs(filterWidgets[secDef.id]) do
-                local c = counts.collection and counts.collection[key] or 0
+                local c = counts.collection and counts.collection[widget.countKey or key] or 0
                 widget.label:SetText(widget.namePrefix .. "  |cff888888(" .. c .. ")|r")
             end
 
@@ -3360,8 +3386,60 @@ function NS.UI.InitCatalog()
     tooltipModelLabel:SetText("Show 3D model on tooltip")
     tooltipModelLabel:SetTextColor(0.9, 0.9, 0.9, 1)
 
+    -- === WORLD MAP section ===
+    -- Same two toggles as the world map's own filter menu; MapVendorPins owns
+    -- the settings and calls _SyncMapPinSettings when either side changes.
+    local mapSep = CreateSettingsSep(settingsPanel, tooltipModelCheck, -10, 2)
+
+    local mapHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    mapHeader:SetPoint("TOPLEFT", mapSep, "BOTTOMLEFT", 0, -8)
+    mapHeader:SetText("WORLD MAP")
+    mapHeader:SetTextColor(1, 0.82, 0, 0.8)
+
+    local mapPinsCheck = CreateFrame("CheckButton", nil, settingsPanel, "UICheckButtonTemplate")
+    mapPinsCheck:SetSize(22, 22)
+    mapPinsCheck:SetPoint("TOPLEFT", mapHeader, "BOTTOMLEFT", -2, -6)
+    mapPinsCheck:SetScript("OnClick", function(self)
+        if NS.MapVendorPins then NS.MapVendorPins.SetEnabled(self:GetChecked()) end
+    end)
+    local mapPinsLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    mapPinsLabel:SetPoint("LEFT", mapPinsCheck, "RIGHT", 2, 0)
+    mapPinsLabel:SetText("Show decor vendors on the map")
+    mapPinsLabel:SetTextColor(0.9, 0.9, 0.9, 1)
+
+    local mapMissingCheck = CreateFrame("CheckButton", nil, settingsPanel, "UICheckButtonTemplate")
+    mapMissingCheck:SetSize(22, 22)
+    mapMissingCheck:SetPoint("TOPLEFT", mapPinsCheck, "BOTTOMLEFT", 0, 2)
+    -- Ticked = show everything (default); unticked = missing-only: hides
+    -- fully-collected vendors' pins and trims the hover card to missing items.
+    mapMissingCheck:SetScript("OnClick", function(self)
+        if NS.MapVendorPins then NS.MapVendorPins.SetMissingOnly(not self:GetChecked()) end
+    end)
+    local mapMissingLabel = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
+    -- Long label: wraps to two lines within the panel (see the separator
+    -- below, which anchors under the label rather than the checkbox).
+    mapMissingLabel:SetPoint("TOPLEFT", mapMissingCheck, "TOPRIGHT", 2, -4)
+    mapMissingLabel:SetPoint("RIGHT", settingsPanel, "RIGHT", -12, 0)
+    mapMissingLabel:SetJustifyH("LEFT")
+    mapMissingLabel:SetWordWrap(true)
+    mapMissingLabel:SetText("Show already collected items")
+    mapMissingLabel:SetTextColor(0.9, 0.9, 0.9, 1)
+
+    local function SyncMapPinSettings()
+        local mvp = NS.MapVendorPins
+        if not mvp then return end
+        local on = mvp.IsEnabled()
+        mapPinsCheck:SetChecked(on)
+        mapMissingCheck:SetChecked(not mvp.IsMissingOnly())
+        mapMissingCheck:SetEnabled(on)
+        mapMissingLabel:SetTextColor(on and 0.9 or 0.5, on and 0.9 or 0.5, on and 0.9 or 0.5, 1)
+    end
+    SyncMapPinSettings()
+    NS.UI._SyncMapPinSettings = SyncMapPinSettings
+
     -- === COLLECTIONS section ===
-    local collectionsSep = CreateSettingsSep(settingsPanel, tooltipModelCheck, -10, 2)
+    -- Under the (two-line) label, re-aligned to the checkbox column.
+    local collectionsSep = CreateSettingsSep(settingsPanel, mapMissingLabel, -8, -22)
 
     local collectionsHeader = settingsPanel:CreateFontString(nil, "OVERLAY", "HearthAndSeek_NormalSmall")
     collectionsHeader:SetPoint("TOPLEFT", collectionsSep, "BOTTOMLEFT", 0, -8)
@@ -3488,7 +3566,10 @@ function NS.UI.InitCatalog()
             if t and b then settingsPanel:SetHeight(t - b + 14) end
         end)
     end
-    settingsPanel:SetScript("OnShow", ResizeSettingsPanel)
+    settingsPanel:SetScript("OnShow", function()
+        SyncMapPinSettings()
+        ResizeSettingsPanel()
+    end)
     NS.UI._ResizeSettingsPanel = ResizeSettingsPanel
 
     -- Toggle settings panel on button click
@@ -3924,30 +4005,131 @@ end
 -------------------------------------------------------------------------------
 -- ToggleCatalog
 -------------------------------------------------------------------------------
+--- The steps taken whenever the catalog goes from hidden to shown: fresh
+--- collection data, the grid/detail refreshed to match, and the one-time
+--- "What's New" callout. skipFilters/skipDetail let OpenCatalog (below) opt
+--- out of the grid-filter and detail-panel refresh when it's about to
+--- immediately redo that work itself (an item-set filter / a focus item),
+--- so neither runs twice.
+local function ShowCatalogFrame(skipFilters, skipDetail)
+    catalogFrame:Show()
+    -- Force fresh collection data on every open
+    if NS.UI.RefreshOwnershipCache then
+        NS.UI.RefreshOwnershipCache()
+    end
+    if not skipFilters and NS.UI.CatalogGrid_ApplyFilters then
+        NS.UI.CatalogGrid_ApplyFilters()
+    end
+    -- Re-render detail panel (quest chain, collected banner, etc.)
+    if not skipDetail and NS.UI.RefreshDetailPanel then
+        NS.UI.RefreshDetailPanel()
+    end
+    -- Show "What's New" callouts on first open after install/update
+    if not NS.UI._whatsNewChecked then
+        NS.UI._whatsNewChecked = true
+        if NS.UI.TryShowWhatsNew then
+            NS.UI.TryShowWhatsNew()
+        end
+    end
+end
+
 function NS.UI.ToggleCatalog()
     if not catalogFrame then return end
     if catalogFrame:IsShown() then
         catalogFrame:Hide()
     else
-        catalogFrame:Show()
-        -- Force fresh collection data on every open
-        if NS.UI.RefreshOwnershipCache then
-            NS.UI.RefreshOwnershipCache()
-        end
-        if NS.UI.CatalogGrid_ApplyFilters then
-            NS.UI.CatalogGrid_ApplyFilters()
-        end
-        -- Re-render detail panel (quest chain, collected banner, etc.)
-        if NS.UI.RefreshDetailPanel then
-            NS.UI.RefreshDetailPanel()
-        end
-        -- Show "What's New" callouts on first open after install/update
-        if not NS.UI._whatsNewChecked then
-            NS.UI._whatsNewChecked = true
-            if NS.UI.TryShowWhatsNew then
-                NS.UI.TryShowWhatsNew()
+        ShowCatalogFrame()
+    end
+end
+
+-------------------------------------------------------------------------------
+-- OpenCatalog: the one "show the catalog, pointed at this content" entry
+-- point, shared by every caller that used to hand-roll the same open
+-- sequence (world-map vendor pins, the Housing Dashboard link, ...).
+--   opts = {
+--     itemSet   = { [decorID] = true, ... },  -- restrict the grid to exactly
+--                                                 these (NS.UI.ApplyItemSetFilter)
+--     label     = "Vendor",                    -- footer label for itemSet
+--     focusItem = item,                        -- shown in the detail panel
+--     overFrame = WorldMapFrame,                -- raise the catalog above this
+--                                                 frame instead of covering it
+--   }
+-------------------------------------------------------------------------------
+local STRATA_RANK = {
+    BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4,
+    DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8,
+}
+
+-- Put the catalog on top of overFrame (e.g. the open world map) so the
+-- player can keep looking at it. The catalog normally lives in MEDIUM,
+-- below most panels; it's moved into overFrame's strata (and raised within
+-- it) and moved back when either window closes. Only when overFrame's
+-- strata is HIGH or below: above that, the catalog's own DIALOG popups/
+-- flyouts would end up hidden behind it, so the caller closes overFrame
+-- instead (the old behavior; moved here from MapVendorPins.lua's
+-- ShowCatalogOverMap, now frame-agnostic).
+local function ShowCatalogOverFrame(cf, overFrame)
+    local rank = STRATA_RANK[overFrame:GetFrameStrata()]
+    if not rank or rank > STRATA_RANK.HIGH then return false end
+    if (STRATA_RANK[cf:GetFrameStrata()] or 0) < rank then
+        cf._strataBeforeOverFrame = cf._strataBeforeOverFrame or cf:GetFrameStrata()
+        cf:SetFrameStrata(overFrame:GetFrameStrata())
+    end
+    cf:Raise()
+    -- The dropdown click-catcher (HIGH strata, level 100 -- see
+    -- InitFilterBar) normally sits above the whole catalog by strata alone
+    -- (the catalog is usually MEDIUM). Once the catalog is raised into HIGH,
+    -- a level just above the catalog frame isn't enough (its grid, detail
+    -- widgets and resize grip sit on higher levels), so move the catcher up
+    -- a strata: DIALOG at level 1, still below the DIALOG dropdown panels.
+    if clickCatcher and not cf._clickCatcherBefore then
+        cf._clickCatcherBefore = {
+            strata = clickCatcher:GetFrameStrata(),
+            level = clickCatcher:GetFrameLevel(),
+        }
+        clickCatcher:SetFrameStrata("DIALOG")
+        clickCatcher:SetFrameLevel(1)
+    end
+    if not cf._overFrameStrataHooked then
+        cf._overFrameStrataHooked = true
+        local function restore()
+            if cf._strataBeforeOverFrame then
+                cf:SetFrameStrata(cf._strataBeforeOverFrame)
+                cf._strataBeforeOverFrame = nil
+            end
+            if clickCatcher and cf._clickCatcherBefore then
+                clickCatcher:SetFrameStrata(cf._clickCatcherBefore.strata)
+                clickCatcher:SetFrameLevel(cf._clickCatcherBefore.level)
+                cf._clickCatcherBefore = nil
             end
         end
+        cf:HookScript("OnHide", restore)
+        overFrame:HookScript("OnHide", restore)
+    end
+    return true
+end
+
+function NS.UI.OpenCatalog(opts)
+    opts = opts or {}
+    if not catalogFrame then return end
+    if not catalogFrame:IsShown() then
+        ShowCatalogFrame(opts.itemSet ~= nil, opts.focusItem ~= nil)
+    end
+    if opts.overFrame and opts.overFrame:IsShown() then
+        if not ShowCatalogOverFrame(catalogFrame, opts.overFrame) then
+            -- overFrame sits above any strata the catalog can safely use:
+            -- close it (as Blizzard does when you open a quest from the
+            -- map), or the catalog would be hidden behind it.
+            HideUIPanel(opts.overFrame)
+        end
+    end
+    if NS.UI.CloseAlertsManager then NS.UI.CloseAlertsManager() end
+    if NS.UI.CloseCollectionsManager then NS.UI.CloseCollectionsManager() end
+    if opts.itemSet and NS.UI.ApplyItemSetFilter then
+        NS.UI.ApplyItemSetFilter(opts.itemSet, opts.label or "Vendor")
+    end
+    if opts.focusItem and NS.UI.CatalogDetail_ShowItem then
+        NS.UI.CatalogDetail_ShowItem(opts.focusItem)
     end
 end
 

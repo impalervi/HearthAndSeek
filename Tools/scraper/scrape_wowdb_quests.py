@@ -29,8 +29,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-import requests
+import requests  # noqa: F401
 from bs4 import BeautifulSoup, Tag
+
+import pipeline_http
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -455,14 +457,22 @@ def fetch_page(page: int) -> str | None:
         url = f"{BASE_URL}{QUERY_PARAMS}&page={page}"
 
     logger.info("Fetching page %d: %s", page, url)
-    try:
-        response = requests.get(url, headers=HEADERS, timeout=30)
-        response.raise_for_status()
-        logger.info("Page %d: received %d bytes", page, len(response.text))
-        return response.text
-    except requests.RequestException as exc:
-        logger.error("Failed to fetch page %d: %s", page, exc)
+    # Network errors / 5xx get pipeline_http's bounded 5/15/45 s retries.
+    response, error, retries = pipeline_http.get_with_retries(
+        url, headers=HEADERS, timeout=30, log=logger)
+    if retries:
+        pipeline_http.HEALTH.record("retried")
+    if response is None or response.status_code != 200:
+        logger.error("Failed to fetch page %d: %s", page,
+                     error or f"HTTP {response.status_code}")
+        pipeline_http.HEALTH.record("blocked")
         return None
+    pipeline_http.HEALTH.record("ok")
+    logger.info("Page %d: received %d bytes", page, len(response.text))
+    return response.text
+
+
+failed_pages = 0  # set by scrape_all_pages()
 
 
 def scrape_all_pages() -> list[dict[str, Any]]:
@@ -475,11 +485,14 @@ def scrape_all_pages() -> list[dict[str, Any]]:
     """
     all_items: list[dict[str, Any]] = []
     seen_ids: set[int] = set()
+    global failed_pages
+    failed_pages = 0
 
     for page in range(1, TOTAL_PAGES + 1):
         html = fetch_page(page)
         if html is None:
             logger.warning("Skipping page %d due to fetch failure.", page)
+            failed_pages += 1
             continue
 
         items = _parse_list_page(html)
@@ -515,12 +528,31 @@ def main() -> None:
     """Main entry point: scrape all WoWDB quest decor pages and save to JSON."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    pipeline_http.report_health_at_exit("scrape_wowdb_quests")
     logger.info("=== Scraping WoWDB Quest Decor Catalog ===")
     items = scrape_all_pages()
 
     # Remove the detail_url field from output (internal use only)
     for item in items:
         item.pop("detail_url", None)
+
+    if failed_pages and OUTPUT_FILE.exists():
+        # Items listed only on a page that failed would vanish from this full
+        # rewrite: carry them over from the previous output instead.
+        try:
+            with open(OUTPUT_FILE, encoding="utf-8") as fh:
+                previous = json.load(fh)
+        except (OSError, ValueError) as exc:
+            logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
+            previous = []
+        seen = {it.get("decor_id") for it in items if it.get("decor_id")}
+        carried = [it for it in previous
+                   if isinstance(it, dict) and it.get("decor_id") and it["decor_id"] not in seen]
+        if carried:
+            items.extend(carried)
+            pipeline_http.note_fallback(len(carried))
+            logger.warning("%d page(s) failed -- kept %d item(s) from the previous %s",
+                           failed_pages, len(carried), OUTPUT_FILE.name)
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as fh:
         json.dump(items, fh, indent=2, ensure_ascii=False)

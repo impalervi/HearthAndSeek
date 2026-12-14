@@ -43,6 +43,23 @@ NS.UI = NS.UI or {}
 local WHATS_NEW = {
     -- Newest version first. Each block = one addon release.
     {
+        version = "2.3.0",
+        entries = {
+            {
+                text = "|cffffd200What's New|r\n\n|cffffd200Decor Vendors on the World Map|r\nOpen your world map to see every decor vendor in the zone. Hover a pin to browse what they sell, click it to open their items here. Turn it off in the map's filter menu or in |cffffd200Settings -> World Map|r.",
+                anchorTo = "settingsBtn",
+                targetPoint = "BottomEdgeCenter",
+                alignment = "Right",
+            },
+            {
+                text = "|cffffd200What's New|r\n\n|cffffd200Patch 12.1.7 Decor|r\n430 new decor items added, each sorted into themes (see Collections -> Recently Added). New |cffffd200Holiday|r theme under Aesthetic for Winter Veil, Hallow's End and Brewfest decor.",
+                anchorTo = "searchBox",
+                targetPoint = "BottomEdgeCenter",
+                alignment = "Left",
+            },
+        },
+    },
+    {
         version = "2.2.0",
         entries = {
             -- NOTE: plain ASCII only in callout text — WoW's default fonts

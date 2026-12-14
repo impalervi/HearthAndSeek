@@ -22,6 +22,7 @@ Theme IDs reference:
                26=Royal Court, 27=Sacred Temple, 28=Scholar's Archive,
                29=Seafarer's Haven, 30=Tinker's Workshop, 31=Void Rift,
                32=War Room, 33=Wild Garden
+    Added later: 34=Vulpera (Culture), 35=Holiday (Aesthetic)
 """
 
 import json
@@ -44,7 +45,11 @@ THEME_NAMES = {
     26: "Royal Court", 27: "Sacred Temple", 28: "Scholar's Archive",
     29: "Seafarer's Haven", 30: "Tinker's Workshop", 31: "Void Rift",
     32: "War Room", 33: "Wild Garden",
+    34: "Vulpera", 35: "Holiday",
 }
+# IDs are append-only, so a group's IDs aren't one contiguous range.
+CULTURE_IDS = list(range(1, 19)) + [34]
+AESTHETIC_IDS = list(range(19, 34)) + [35]
 
 
 def _strip_wow_codes(text):
@@ -98,11 +103,9 @@ def list_unthemed():
 
     print(f"\n  Theme reference:")
     print(f"  Culture:   ", end="")
-    for tid in range(1, 19):
-        print(f"{tid}={THEME_NAMES[tid]}", end=", " if tid < 18 else "\n")
+    print(", ".join(f"{t}={THEME_NAMES[t]}" for t in CULTURE_IDS))
     print(f"  Aesthetic: ", end="")
-    for tid in range(19, 34):
-        print(f"{tid}={THEME_NAMES[tid]}", end=", " if tid < 33 else "\n")
+    print(", ".join(f"{t}={THEME_NAMES[t]}" for t in AESTHETIC_IDS))
     print(f"\n  To annotate: python categorize_new_items.py --annotate")
 
 
@@ -189,9 +192,9 @@ def _print_theme_list():
     """Print the full theme reference."""
     print(f"\n  {'ID':>3}  {'Theme':<25}  Group")
     print(f"  {'-'*3}  {'-'*25}  {'-'*10}")
-    for tid in range(1, 19):
+    for tid in CULTURE_IDS:
         print(f"  {tid:>3}  {THEME_NAMES[tid]:<25}  Culture")
-    for tid in range(19, 34):
+    for tid in AESTHETIC_IDS:
         print(f"  {tid:>3}  {THEME_NAMES[tid]:<25}  Aesthetic")
     print()
 

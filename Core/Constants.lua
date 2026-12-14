@@ -14,7 +14,7 @@ NS.DEV_MODE = false
 -- Addon metadata
 -------------------------------------------------------------------------------
 NS.ADDON_NAME    = "HearthAndSeek"
-NS.ADDON_VERSION = "2.2.0"
+NS.ADDON_VERSION = "2.3.0"
 -- Addon logo (128x128 RGBA TGA/PNG) — usable in |T...|t texture escapes.
 NS.LOGO_TEXTURE  = "Interface\\AddOns\\HearthAndSeek\\Media\\Icons\\HearthAndSeek"
 NS.ADDON_PREFIX  = "|T" .. NS.LOGO_TEXTURE .. ":16|t |cffffd700[Hearth & Seek]|r "
@@ -158,6 +158,7 @@ NS.ZidormiZones = {
 NS.ContinentColors = {
     ["Eastern Kingdoms"]    = "CC8800",
     ["Kalimdor"]            = "CC8800",
+    ["Outland"]             = "4CB34C",
     ["Northrend"]           = "69CCF0",
     ["Pandaria"]            = "00FF96",
     ["Draenor"]             = "B32D2D",
@@ -221,6 +222,8 @@ NS.ProfessionIcons = {
 -- theme tags use it for both Aesthetic and Culture chips.
 --   IDs  1-18 = Culture themes   (NS.CatalogData.ThemeGroupThemes[1])
 --   IDs 19-33 = Aesthetic themes (NS.CatalogData.ThemeGroupThemes[2])
+--   IDs 34+   = themes added later (34 Vulpera, Culture; 35 Holiday, Aesthetic);
+--               IDs never shift
 -- Names live in NS.CatalogData.ThemeNames (generated). Keep the two in sync.
 -------------------------------------------------------------------------------
 NS.ThemeColors = {
@@ -259,6 +262,9 @@ NS.ThemeColors = {
     [31] = { 0.45, 0.25, 0.70 },  -- Void Rift — deep indigo
     [32] = { 0.80, 0.35, 0.30 },  -- War Room — crimson
     [33] = { 0.35, 0.72, 0.35 },  -- Wild Garden — forest green
+    -- Themes added later (either group) get the next ID (IDs never shift)
+    [34] = { 0.92, 0.62, 0.28 },  -- Vulpera — desert amber
+    [35] = { 0.90, 0.25, 0.35 },  -- Holiday — festive red (Aesthetic)
 }
 
 -- Fallback for any theme without an explicit color.

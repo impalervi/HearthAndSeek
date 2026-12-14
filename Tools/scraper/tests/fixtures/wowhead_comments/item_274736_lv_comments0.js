@@ -1,0 +1,2 @@
+// Verbatim lv_comments0 statement from https://www.wowhead.com/item=274736 (saved 2026-12-12).
+var lv_comments0 = [{"commentv2":1,"number":0,"id":6394443,"nreplies":0,"sticky":0,"user":"Krysteen","body":"Richmond was not present today at the Silvermoon location.","date":"2026-08-12T19:03:39-05:00","rating":5,"indent":0,"roles":0,"deleted":0,"outofdate":0,"userRating":0,"replies":[],"dataTree":1,"markupDisabledEnvironments":{"ptr":false,"ptr2":false,"beta":false,"d4ptr":false,"d4beta":false,"classicptr":false,"classicplusptr":false}}];

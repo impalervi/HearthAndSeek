@@ -34,8 +34,6 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-import requests
-
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -48,14 +46,10 @@ OUTPUT_FILE = DATA_DIR / "faction_quest_overrides.json"
 
 REQUEST_DELAY = 2.0
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+# Identified pipeline UA via plain `requests` (wowhead_http). Browser UAs now
+# get an HTTP 202 AWS-WAF bot-check page from Wowhead.
+from wowhead_http import BLOCKED, HEADERS  # noqa: F401
+import wowhead_http
 
 logging.basicConfig(
     level=logging.INFO,
@@ -139,43 +133,22 @@ _last_request_time = 0.0
 
 
 def _rate_limited_get(url: str) -> Optional[str]:
+    """
+    Fetch a Wowhead URL with rate limiting (identified UA).
+    Returns text for a genuine 200, None for a 404/410 (cacheable "not
+    found"), or BLOCKED for a 202 bot check / 403 / 429 / 5xx / network
+    error -- callers must log + skip and NOT cache.
+    """
     global _last_request_time
+
     elapsed = time.time() - _last_request_time
     if elapsed < REQUEST_DELAY:
         time.sleep(REQUEST_DELAY - elapsed)
 
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=30)
-            _last_request_time = time.time()
-
-            if resp.status_code in (429, 403):
-                backoff = 30 * (attempt + 1)
-                if attempt < max_retries - 1:
-                    logger.warning(
-                        "HTTP %d for %s. Waiting %ds...",
-                        resp.status_code, url, backoff,
-                    )
-                    time.sleep(backoff)
-                    continue
-                return None
-
-            if resp.status_code in (404, 302):
-                logger.debug("Not found: %s", url)
-                return None
-
-            if resp.status_code != 200:
-                logger.warning("HTTP %d for %s", resp.status_code, url)
-                return None
-
-            return resp.text
-
-        except requests.RequestException as exc:
-            logger.error("Request failed: %s: %s", url, exc)
-            return None
-
-    return None
+    try:
+        return wowhead_http.fetch(url, timeout=30, retry_delays=(30, 60))
+    finally:
+        _last_request_time = time.time()
 
 
 # ---------------------------------------------------------------------------
@@ -256,7 +229,8 @@ def fetch_decor_sources(decor_id: int, name: str, force: bool = False) -> Option
     """
     Fetch quest sources for a decor item from Wowhead.
 
-    Returns list of quest source dicts, or None.
+    Returns list of quest source dicts, or None when BLOCKED with nothing
+    cached (a BLOCKED re-fetch falls back to the cached entry).
     """
     cache_name = str(decor_id)
 
@@ -269,7 +243,19 @@ def fetch_decor_sources(decor_id: int, name: str, force: bool = False) -> Option
     url = f"https://www.wowhead.com/decor/{slug}-{decor_id}"
     html = _rate_limited_get(url)
 
-    if not html:
+    if html == BLOCKED:
+        # Never cache. Under --force the cache still holds the last good
+        # result -- keep it rather than reclassifying the item as single-faction.
+        prior = cache_get("decor_sources", cache_name)
+        if prior is not None:
+            logger.warning("Wowhead blocked decor %d (%s) — keeping previously cached data",
+                           decor_id, name)
+            wowhead_http.note_fallback()
+            return prior
+        logger.warning("Wowhead blocked decor %d (%s) — skipping (not cached)", decor_id, name)
+        return None
+
+    if not html:  # genuine 404
         cache_put("decor_sources", cache_name, [])
         return []
 
@@ -297,9 +283,19 @@ def main() -> None:
         help="Re-fetch all decor pages, ignoring cache",
     )
     args = parser.parse_args()
+    wowhead_http.report_health_at_exit("enrich_faction_quests")
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Previous output: fallback for items whose page is BLOCKED (uncached).
+    previous_overrides: dict = {}
+    if OUTPUT_FILE.exists():
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                previous_overrides = json.load(f) or {}
+        except (OSError, ValueError) as exc:
+            logger.warning("Could not read previous %s: %s", OUTPUT_FILE.name, exc)
 
     if not INPUT_FILE.exists():
         logger.error("Input not found: %s", INPUT_FILE)
@@ -346,6 +342,15 @@ def main() -> None:
         # Fetch decor page
         quest_sources = fetch_decor_sources(decor_id, name, force=args.force)
         fetched += 1
+
+        if quest_sources is None and str(decor_id) in previous_overrides:
+            # BLOCKED and uncached: keep last run's cross-faction entry.
+            overrides[str(decor_id)] = previous_overrides[str(decor_id)]
+            cross_faction += 1
+            wowhead_http.note_fallback()
+            logger.warning("  [STALE]  %s (decorID %d) — blocked, kept previous entry",
+                           name, decor_id)
+            continue
 
         if not quest_sources or len(quest_sources) < 2:
             single_faction += 1

@@ -164,6 +164,79 @@ local function GetOpenableMapID(zoneName)
     return GetZoneMapID(zoneName)
 end
 
+--- Vendor lines carry the explicit uiMapID their coordinates were measured on
+--- (the item's / additional vendor's mapID). Prefer it over resolving the zone
+--- NAME: names are ambiguous across expansions ("Dalaran" = Legion 627 vs the
+--- zone table's value), and coords are only valid on their own map. The point
+--- is projected onto a waypoint-capable ancestor when needed (floors, class
+--- halls). Returns true if a waypoint was set; false -> caller falls back.
+local function TrySetVendorWaypointByMap(hit)
+    if not (hit and hit._vendorMapID and hit._vendorX and hit._vendorY) then
+        return false
+    end
+    local nav = NS.Navigation
+    if not (nav and nav.ResolveWaypoint and nav.SetWaypoint) then return false end
+    local who = hit._vendorName or "Vendor"
+    local where = hit._vendorZone or ""
+    local inWhere = where ~= "" and (" in " .. where) or ""
+    local coordText = string.format("%.1f, %.1f", hit._vendorX, hit._vendorY)
+    local say = (NS.Utils and NS.Utils.PrintMessage) or function() end
+
+    local wpMap, wx, wy = nav.ResolveWaypoint(hit._vendorMapID, hit._vendorX, hit._vendorY)
+    if wpMap then
+        nav.SetWaypoint(wpMap, wx, wy, who .. (where ~= "" and (" (" .. where .. ")") or ""))
+        -- A pin placed on an ancestor normally renders on the vendor's own map
+        -- too (a user waypoint is a world position: Dalaran -> Broken Isles).
+        -- If WoW can't show it there, add the coordinates so the spot is
+        -- still findable.
+        local shown = wpMap == hit._vendorMapID
+            or not C_Map.GetUserWaypointPositionForMap
+            or C_Map.GetUserWaypointPositionForMap(hit._vendorMapID) ~= nil
+        say("Waypoint set: " .. who .. inWhere
+            .. (shown and "" or (" (" .. coordText .. " on this map)")))
+    else
+        -- WoW allows no user waypoint on this map or any ancestor that could
+        -- show it (e.g. instanced class halls: Hall of the Guardian -> Dalaran
+        -- are both instance maps, and the hall doesn't project onto Broken
+        -- Isles). Still open the right map, and give the coordinates. Plain
+        -- ASCII only: WoW's chat font lacks the em dash.
+        say(who .. " is at " .. coordText .. inWhere
+            .. " (WoW doesn't allow map pins there).")
+    end
+    -- Open the VENDOR'S OWN map (Dalaran, the Guardian's Library...), never
+    -- the ancestor the pin had to be placed on.
+    ForceOpenWorldMap(hit._vendorMapID)
+    -- Handled either way: with a known map + coords, the zone-name fallback
+    -- can only do worse (it would resolve an ambiguous name).
+    return true
+end
+
+-- Item fields that describe WHERE to buy it. Navigation reads these through
+-- NavViewOf, so they follow the vendor picked in the vendor dropdown.
+local NAV_VENDOR_KEYS = {
+    vendorName = true, npcID = true, npcX = true, npcY = true,
+    zone = true, mapID = true, _navMapID = true,
+}
+
+--- The item as navigation should see it. When the item is sold by several
+--- vendors and one is selected (detailPanel._navVendor), returns a read-
+--- through view whose vendor fields are that vendor's -- a field the vendor
+--- lacks reads as nil, never as the primary vendor's value. `_navMapID`
+--- marks the view: the vendor's coords are only valid on that map.
+--- Otherwise returns the item itself.
+local function NavViewOf(item)
+    local v = detailPanel and detailPanel._navVendor
+    if not (item and v) then return item end
+    local view = {
+        vendorName = v.name, npcID = v.npcID, npcX = v.x, npcY = v.y,
+        zone = v.zone, mapID = v.mapID, _navMapID = v.mapID,
+    }
+    return setmetatable(view, { __index = function(_, k)
+        if NAV_VENDOR_KEYS[k] then return nil end
+        return item[k]
+    end })
+end
+
 -------------------------------------------------------------------------------
 -- Continent resolver: walk up the map parent chain to find the continent.
 -- Returns the continent-level uiMapID, or nil if unresolvable.
@@ -483,93 +556,35 @@ end
 -- Quest Chain Helpers
 -------------------------------------------------------------------------------
 
+-- Chain building / step completion live in Core/QuestChainSteps.lua so they
+-- can be unit-tested. A step with variants (faction / race / class versions
+-- of one quest) is complete when ANY version is, and each entry's questID is
+-- already resolved to the version worth showing / navigating to.
+local Steps = NS.QuestChainSteps
+
 --- Walk prereqs from a decor quest back to the chain root, return ordered list.
--- Each entry: { questID = int, name = str, isDecorQuest = bool }
+-- Each entry: { questID = int, name = str, isDecorQuest = bool, variants = {..}|nil }
 -- Returns nil only if questID is nil. Always returns a chain (even single-entry)
 -- so that quest completion status is shown for ALL items with a questID.
 local function BuildQuestChainList(questID, fallbackName)
-    if not questID then return nil end
-
-    if NS.QuestChains and NS.QuestChains[questID] then
-        -- Walk backwards from the decor quest following first prereq
-        local chain = {}
-        local current = questID
-        local seen = {}
-        while current and NS.QuestChains[current] and not seen[current] do
-            seen[current] = true
-            local entry = NS.QuestChains[current]
-            table.insert(chain, 1, {
-                questID = current,
-                name = entry.name or fallbackName
-                    or C_QuestLog.GetTitleForQuestID(current)
-                    or ("Quest " .. current),
-                isDecorQuest = entry.isDecorQuest or false,
-            })
-            local prereqs = entry.prereqs
-            if prereqs and #prereqs > 0 then
-                current = prereqs[1]  -- follow first prereq (primary chain)
-            else
-                current = nil
-            end
-        end
-        return chain  -- includes single-entry chains
-    end
-
-    -- Not in QuestChains: synthetic single-entry chain
-    local questName = fallbackName
-        or C_QuestLog.GetTitleForQuestID(questID)
-        or ("Quest " .. questID)
-    return {{ questID = questID, name = questName, isDecorQuest = false }}
+    return Steps.BuildChain(questID, fallbackName)
 end
 
 --- Build a chain list from the seriesChain field (short alternative path).
 -- Returns nil if the decor quest has no seriesChain.
 local function BuildSeriesChainList(questID, fallbackName)
-    if not questID or not NS.QuestChains then return nil end
-    local decorEntry = NS.QuestChains[questID]
-    if not decorEntry or not decorEntry.seriesChain then return nil end
-    local chain = {}
-    for _, sid in ipairs(decorEntry.seriesChain) do
-        local se = NS.QuestChains[sid]
-        chain[#chain + 1] = {
-            questID = sid,
-            name = se and se.name or C_QuestLog.GetTitleForQuestID(sid) or ("Quest " .. sid),
-            isDecorQuest = se and se.isDecorQuest or false,
-        }
-    end
-    -- Append the decor quest itself as the final entry
-    chain[#chain + 1] = {
-        questID = questID,
-        name = decorEntry.name or fallbackName
-            or C_QuestLog.GetTitleForQuestID(questID) or ("Quest " .. questID),
-        isDecorQuest = true,
-    }
-    return chain
+    return Steps.BuildSeriesChain(questID, fallbackName)
 end
 
 --- Find the first incomplete quest in a chain (for waypointing).
--- Returns questID or nil.
+-- Returns questID (the step's resolved version) or nil.
 local function GetFirstIncompleteQuestID(questID)
-    local chain = BuildQuestChainList(questID)
-    if not chain then return nil end
-    for _, entry in ipairs(chain) do
-        if not C_QuestLog.IsQuestFlaggedCompleted(entry.questID) then
-            return entry.questID
-        end
-    end
-    return nil  -- all complete
+    return Steps.FirstIncomplete(BuildQuestChainList(questID))
 end
 
 --- Same as above but uses the series chain.
 local function GetFirstIncompleteQuestIDSeries(questID, fallbackName)
-    local chain = BuildSeriesChainList(questID, fallbackName)
-    if not chain then return nil end
-    for _, entry in ipairs(chain) do
-        if not C_QuestLog.IsQuestFlaggedCompleted(entry.questID) then
-            return entry.questID
-        end
-    end
-    return nil  -- all complete
+    return Steps.FirstIncomplete(BuildSeriesChainList(questID, fallbackName))
 end
 
 -- Expose for external use (CatalogGrid waypoint logic)
@@ -767,6 +782,28 @@ local FACTION_ICONS = {
     Alliance = "|TInterface\\FriendsFrame\\PlusManz-Alliance:14:14:0:0|t",
     Horde    = "|TInterface\\FriendsFrame\\PlusManz-Horde:14:14:0:0|t",
 }
+
+--- Shared "Purchase from" zone/faction formatting: a leading faction icon
+--- (when the vendor's faction is known) and the zone name tinted by its
+--- neighborhood/city color (FACTION_ZONE_COLORS), falling back to plain
+--- text when the zone has no known color. Used for the primary/dropdown
+--- vendor line, additionalVendors pool entries, and the opposite-faction
+--- line -- the vendor block's three "who/where" lines that used to compute
+--- this separately.
+--- @param zone string|nil
+--- @param faction string|nil  "Alliance" | "Horde" | nil (drives the icon)
+--- @param hexFallback string|nil  color hex for a zone with no known color
+---   (nil = show that zone name uncolored)
+--- @return string icon, string|nil zoneDisplay
+local function FormatVendorZoneAndIcon(zone, faction, hexFallback)
+    local icon = faction and ((FACTION_ICONS[faction] or "") .. " ") or ""
+    local zoneDisplay = nil
+    if zone and zone ~= "" then
+        local hex = FACTION_ZONE_COLORS[zone] or hexFallback
+        zoneDisplay = hex and ("|cff" .. hex .. zone .. "|r") or zone
+    end
+    return icon, zoneDisplay
+end
 
 -- Portal room redirects for zones that can't accept waypoint pins directly
 local PORTAL_REDIRECTS = {
@@ -1260,7 +1297,8 @@ function NS.UI.InitCatalogDetail(parent)
     parent._waypointBtn:SetText("Set Waypoint")
     parent._waypointBtn:SetScript("OnClick", function()
         DismissAllPopups()
-        local item = parent._currentItem
+        -- Vendor fields follow the vendor dropdown's selection (NavViewOf).
+        local item = NavViewOf(parent._currentItem)
         if not item then return end
 
         -- Shop items: open the in-game Battle.net store. The store UI lives
@@ -1400,8 +1438,9 @@ function NS.UI.InitCatalogDetail(parent)
             end
         end
 
-        -- Determine navigation target: quest giver or item/vendor coords
-        local navX, navY, navZone, navLabel, navMsg
+        -- Determine navigation target: quest giver or item/vendor coords.
+        -- navMapID: set only for a dropdown-selected vendor (see below).
+        local navX, navY, navZone, navLabel, navMsg, navMapID
 
         if firstIncomplete and not chainComplete then
             -- Try quest-giver coordinates for the next incomplete quest
@@ -1428,6 +1467,9 @@ function NS.UI.InitCatalogDetail(parent)
             navX = item.npcX
             navY = item.npcY
             navZone = item.zone
+            -- A dropdown-selected vendor carries the map its coords were
+            -- measured on; pin through it rather than the zone NAME.
+            navMapID = item._navMapID
 
             if (isQuestVendor and chainComplete)
                 or item.sourceType == "Achievement"
@@ -1499,6 +1541,7 @@ function NS.UI.InitCatalogDetail(parent)
                     navX = redirect.x
                     navY = redirect.y
                     navZone = redirect.zone
+                    navMapID = nil  -- portal-room coords are on the capital's map
                     local vendorLabel = (item.vendorName and item.vendorName ~= "")
                         and item.vendorName or item.sourceDetail or item.name
                     navLabel = vendorLabel
@@ -1510,9 +1553,32 @@ function NS.UI.InitCatalogDetail(parent)
 
         -- Set waypoint if we have coordinates
         if navX and navY and navZone then
-            local mapID, coordsTrusted = ResolveNavigableMap(navZone)
+            local mapID, coordsTrusted
+            local byMap = navMapID and NS.Navigation and NS.Navigation.ResolveWaypoint
+                and NS.Navigation.SetWaypoint
+            if byMap then
+                mapID = navMapID
+            else
+                mapID, coordsTrusted = ResolveNavigableMap(navZone)
+            end
             if mapID then
-                if coordsTrusted and NS.Navigation and NS.Navigation.SetWaypoint then
+                if byMap then
+                    -- Same as the vendor line's CTRL+Right: project onto a
+                    -- waypoint-capable ancestor when the vendor's own map
+                    -- takes none; the map opened below is the vendor's own.
+                    local wpMap, wx, wy = NS.Navigation.ResolveWaypoint(mapID, navX, navY)
+                    local coordText = string.format("%.1f, %.1f", navX, navY)
+                    if wpMap then
+                        NS.Navigation.SetWaypoint(wpMap, wx, wy, navLabel)
+                        if NS.Utils and NS.Utils.PrintMessage then
+                            NS.Utils.PrintMessage(navMsg .. " (" .. coordText .. ")")
+                        end
+                    elseif NS.Utils and NS.Utils.PrintMessage then
+                        NS.Utils.PrintMessage((item.vendorName or "Vendor") .. " is at "
+                            .. coordText .. " in " .. navZone
+                            .. " (WoW doesn't allow map pins there).")
+                    end
+                elseif coordsTrusted and NS.Navigation and NS.Navigation.SetWaypoint then
                     -- Coords can be pinned accurately on the resolved map
                     NS.Navigation.SetWaypoint(mapID, navX, navY, navLabel)
                     if NS.Utils and NS.Utils.PrintMessage then
@@ -1570,6 +1636,13 @@ function NS.UI.InitCatalogDetail(parent)
         end
     end)
     parent._waypointBtn:Disable()
+
+    -- Vendor picker for items sold by 2+ vendors (stacked above the Navigate
+    -- button by ShowItem). The selection drives the "Purchase from" line and
+    -- the Navigate button; the menu is (re)built per item in ShowItem.
+    parent._vendorDropdown = CreateFrame("DropdownButton", nil, bottomSection,
+        "WowStyle1DropdownTemplate")
+    parent._vendorDropdown:Hide()
 
     -- Tooltip-on-hover for vendor-specific hints (e.g. roaming-vendor patrol
     -- notes). Hooked rather than Set so the UIPanelButton's built-in highlight
@@ -2486,6 +2559,7 @@ function NS.UI.InitCatalogDetail(parent)
                 ForceOpenWorldMap(mapID)
             end
         elseif button == "RightButton" and self._vendorZone and self._vendorZone ~= "Arcantina" then
+            if TrySetVendorWaypointByMap(self) then return end
             local mapID, coordsTrusted = ResolveNavigableMap(self._vendorZone)
             if mapID and coordsTrusted and self._vendorX and self._vendorY then
                 if NS.Navigation and NS.Navigation.SetWaypoint then
@@ -2590,7 +2664,7 @@ function NS.UI.InitCatalogDetail(parent)
     zoneHit:SetScript("OnMouseUp", function(self, button)
         if button ~= "RightButton" or not IsControlKeyDown() then return end
         if not self._zoneName then return end
-        local mapID = GetOpenableMapID(self._zoneName)
+        local mapID = self._zoneMapID or GetOpenableMapID(self._zoneName)
         ForceOpenWorldMap(mapID)
     end)
     zoneHit:Hide()
@@ -2657,6 +2731,7 @@ function NS.UI.InitCatalogDetail(parent)
             ShowCopyableURL("https://www.wowhead.com/npc=" .. self._npcID)
         elseif button == "RightButton" and self._vendorZone
                 and self._vendorZone ~= "Arcantina" then
+            if TrySetVendorWaypointByMap(self) then return end
             local mapID, coordsTrusted = ResolveNavigableMap(self._vendorZone)
             if mapID and coordsTrusted and self._vendorX and self._vendorY then
                 if NS.Navigation and NS.Navigation.SetWaypoint then
@@ -2708,7 +2783,7 @@ function NS.UI.InitCatalogDetail(parent)
     vendorZoneHit:SetScript("OnMouseUp", function(self, button)
         if button ~= "RightButton" or not IsControlKeyDown() then return end
         if not self._zoneName or self._zoneName == "Arcantina" then return end
-        local mapID = GetOpenableMapID(self._zoneName)
+        local mapID = self._zoneMapID or GetOpenableMapID(self._zoneName)
         ForceOpenWorldMap(mapID)
     end)
     vendorZoneHit:Hide()
@@ -2852,7 +2927,7 @@ function NS.UI.InitCatalogDetail(parent)
     treasureZoneHit:SetScript("OnMouseUp", function(self, button)
         if button ~= "RightButton" or not IsControlKeyDown() then return end
         if not self._zoneName then return end
-        local mapID = GetOpenableMapID(self._zoneName)
+        local mapID = self._zoneMapID or GetOpenableMapID(self._zoneName)
         ForceOpenWorldMap(mapID)
     end)
     treasureZoneHit:Hide()
@@ -3082,6 +3157,13 @@ local function ResolveFactionVendor(item)
     item.npcX = fv.x
     item.npcY = fv.y
     item.zone = fv.zone or ""
+    -- Keep the map in step with the coords: the waypoint prefers an explicit
+    -- mapID, and a stale one would pin these coords on another vendor's map.
+    -- Deliberately NO `or item.mapID` fallback: that would keep the OTHER
+    -- faction's map under this faction's coords. A nil map instead makes the
+    -- waypoint fall back to the zone name, which is safe. Shipped data always
+    -- carries fv.mapID (guarded by Tests/test_catalog_integrity.py).
+    item.mapID = fv.mapID
 end
 
 local function ResolveFactionQuestChain(item)
@@ -3223,8 +3305,9 @@ end
 --- @param y number|nil  Vendor Y coordinate
 --- @param zone string|nil  Raw zone name
 --- @param zoneDisplay string|nil  Formatted zone text for display (nil = hide zone)
+--- @param mapID number|nil  uiMapID the coords were measured on (preferred over the zone name)
 --- @return boolean zoneWrapped, Frame bottomAnchor
-local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName, npcID, x, y, zone, zoneDisplay, prefixText)
+local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName, npcID, x, y, zone, zoneDisplay, prefixText, mapID)
     -- Prefix: "Purchase from " (callers may override, e.g. with a "Recipe:" label)
     entry.prefix:SetText(prefixText or "|cff40b0ffPurchase from|r ")
     entry.prefix:SetWidth(entry.prefix:GetStringWidth() or 80)
@@ -3246,6 +3329,7 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
     entry.hit._vendorX = x
     entry.hit._vendorY = y
     entry.hit._vendorZone = zone
+    entry.hit._vendorMapID = mapID
     entry.hit:ClearAllPoints()
     entry.hit:SetPoint("TOPLEFT", entry.line, "TOPLEFT", 0, 0)
     entry.hit:SetPoint("BOTTOMRIGHT", entry.line, "BOTTOMRIGHT", 0, 0)
@@ -3289,6 +3373,7 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
         end
         entry.zonePart:Show()
         entry.zoneHit._zoneName = zone
+        entry.zoneHit._zoneMapID = mapID
         entry.zoneHit:ClearAllPoints()
         entry.zoneHit:SetPoint("TOPLEFT", entry.zonePart, "TOPLEFT", 0, 0)
         entry.zoneHit:SetPoint("BOTTOMRIGHT", entry.zonePart, "BOTTOMRIGHT", 0, 0)
@@ -3297,6 +3382,7 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
         entry.zoneIn:Hide()
         entry.zonePart:Hide()
         entry.zoneHit._zoneName = nil
+        entry.zoneHit._zoneMapID = nil
         entry.zoneHit:Hide()
     end
 
@@ -3310,6 +3396,90 @@ local function ShowPurchaseFromLine(entry, anchor, yOffset, npcText, vendorName,
     -- line 1's zone wrap caused line 2's "Purchase from Gronthul" to
     -- start mid-line instead of flush-left.
     return zoneWrapped, zoneWrapped and entry.zoneIn or entry.prefix
+end
+
+--- Pick which vendor should be selected by default when a multi-vendor
+--- dropdown item is first shown. Moved to Core/MapVendorIndex.lua (same
+--- rule as the world map pins; pure, unit-tested there) -- called here with
+--- the player's current map and C_Map itself as the mapID->parent lookup.
+local function ChooseDefaultVendorIndex(vendors)
+    local playerMapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    return NS.MapVendorIndex.ChooseDefaultVendor(vendors, playerMapID, C_Map)
+end
+
+--- Identity of one vendor LOCATION (Core/MapVendorIndex.lua, so VendorsFor
+--- Item's faces and this file's persisted dropdown selection agree on it).
+--- The same NPC can sell in two zones (Zuronar: Naigtal and Val, one NPC
+--- ID), so the NPC ID alone isn't one; an entry without an NPC ID falls
+--- back to its name.
+local VendorKey = NS.MapVendorIndex.VendorKey
+
+--- The vendor dropdown's menu: one radio per vendor ("Name - Zone", with a
+--- faction icon when the vendor has one). Picking one re-renders the item,
+--- so the "Purchase from" line, its hover tooltip, CTRL+Left (Wowhead),
+--- CTRL+Right (waypoint) and the Navigate button all target that vendor.
+--- @param rootDescription table  Menu root description
+--- @param vendors table  Array of vendor descriptors
+local function BuildVendorMenu(rootDescription, vendors)
+    -- "Name - Zone" labels; when two entries would read the same (one NPC
+    -- listed at two spots in one zone), add the coordinates to tell them apart.
+    local labelCount = {}
+    for _, v in ipairs(vendors) do
+        local zoneText = (v.zone and v.zone ~= "") and v.zone or "Unknown"
+        v._label = v.name .. " - " .. zoneText
+        labelCount[v._label] = (labelCount[v._label] or 0) + 1
+    end
+    for _, v in ipairs(vendors) do
+        local label = v._label
+        if labelCount[label] > 1 and v.x and v.y then
+            label = label .. string.format(" (%.1f, %.1f)", v.x, v.y)
+        end
+        rootDescription:CreateRadio((v.icon or "") .. label,
+            function()
+                return v.key == detailPanel._vendorDropdownKey
+            end,
+            function()
+                -- Persisted by vendor key so it survives a re-render of the
+                -- SAME item.
+                detailPanel._vendorDropdownKey = v.key
+                -- Re-render next frame, not inside the menu's own callback:
+                -- the re-render rebuilds this very menu.
+                local item = detailPanel._currentItem
+                C_Timer.After(0, function()
+                    if detailPanel._currentItem == item then
+                        NS.UI.CatalogDetail_ShowItem(item)
+                    end
+                end)
+            end)
+    end
+end
+
+--- Render the "Purchase from <Name>" line for a multi-vendor item as the
+--- currently SELECTED vendor (hover/CTRL+Left/CTRL+Right target it), and
+--- fill + show the vendor dropdown (ShowItem stacks it above the Navigate
+--- button).
+--- @param vendors table  Array of vendor descriptors
+--- @param selectedIdx number  Index into `vendors` of the selected entry
+--- @param anchor Frame  Anchor frame (same meaning as in ShowPurchaseFromLine)
+--- @param yOffset number  Vertical offset from anchor
+--- @return boolean zoneWrapped
+local function ShowVendorDropdownLine(vendors, selectedIdx, anchor, yOffset)
+    local sel = vendors[selectedIdx]
+    local zoneWrapped = ShowPurchaseFromLine(
+        detailPanel._primaryVendorEntry, anchor, yOffset,
+        (sel.icon or "") .. sel.name, sel.name, sel.npcID, sel.x, sel.y, sel.zone,
+        sel.zoneDisplay, nil, sel.mapID
+    )
+
+    -- The selected radio's text becomes the dropdown's label.
+    local dd = detailPanel._vendorDropdown
+    dd:SetupMenu(function(_, rootDescription)
+        BuildVendorMenu(rootDescription, vendors)
+    end)
+    dd:Show()
+    -- Navigation (NavViewOf) follows the selection.
+    detailPanel._navVendor = sel
+    return zoneWrapped
 end
 
 --- Create (or reuse) an additional vendor pool entry at index `idx` (1-based).
@@ -3357,6 +3527,7 @@ local function EnsureAdditionalVendorEntry(idx)
             ShowCopyableURL("https://www.wowhead.com/npc=" .. self._npcID)
         elseif button == "RightButton" and self._vendorZone
                 and self._vendorZone ~= "Arcantina" then
+            if TrySetVendorWaypointByMap(self) then return end
             local mapID, coordsTrusted = ResolveNavigableMap(self._vendorZone)
             if mapID and coordsTrusted and self._vendorX and self._vendorY then
                 if NS.Navigation and NS.Navigation.SetWaypoint then
@@ -3404,7 +3575,7 @@ local function EnsureAdditionalVendorEntry(idx)
     zoneHit:SetScript("OnMouseUp", function(self, button)
         if button ~= "RightButton" or not IsControlKeyDown() then return end
         if not self._zoneName or self._zoneName == "Arcantina" then return end
-        local mapID = GetOpenableMapID(self._zoneName)
+        local mapID = self._zoneMapID or GetOpenableMapID(self._zoneName)
         ForceOpenWorldMap(mapID)
     end)
     zoneHit:Hide()
@@ -3426,10 +3597,12 @@ local function HideAllAdditionalVendors()
             e.hit._vendorX = nil
             e.hit._vendorY = nil
             e.hit._vendorZone = nil
+            e.hit._vendorMapID = nil
             e.hit:Hide()
             e.zoneIn:Hide()
             e.zonePart:Hide()
             e.zoneHit._zoneName = nil
+            e.zoneHit._zoneMapID = nil
             e.zoneHit:Hide()
             e.zoneWrapped = false
         end
@@ -3730,11 +3903,45 @@ local function LayoutDetailTags(parent, item)
     parent._tagContainer:SetHeight(TAG_PAD_TOP + rowsBlock + TAG_PAD_BOTTOM)
 end
 
+--- Format one vendorCosts entry ({amount, currencyID, iconPath}; currencyID
+--- 0 = gold) as "<amount> <inline icon>". Shared by the info row's per-
+--- segment cost display below and NS.UI.FormatVendorCosts (the map hover
+--- card's single-line version), so both read costs the same way.
+local function FormatCostEntry(cost)
+    if cost.currencyID == 0 then
+        return cost.amount .. " |TINTERFACE\\MONEYFRAME\\UI-GOLDICON.BLP:14:14|t"
+    end
+    local iconPath = cost.iconPath
+        or (NS.CatalogData.CurrencyInfo and NS.CatalogData.CurrencyInfo[cost.currencyID])
+        or "Interface\\Icons\\INV_Misc_QuestionMark"
+    return cost.amount .. " |T" .. iconPath .. ":14:14|t"
+end
+
+--- NS.UI.FormatVendorCosts(item) -> string|nil
+--- Single-line "<amount> <icon> + <amount> <icon>" rendering of
+--- item.vendorCosts, same look as the detail panel's info row (just one
+--- string instead of separately positioned/tooltipped segments) -- for the
+--- map hover card, which has no room for per-currency hit frames.
+--- Returns nil when the item has no vendor costs.
+function NS.UI.FormatVendorCosts(item)
+    local costs = item and item.vendorCosts
+    if type(costs) ~= "table" or #costs == 0 then return nil end
+    local parts = {}
+    for i, cost in ipairs(costs) do
+        parts[i] = FormatCostEntry(cost)
+    end
+    return table.concat(parts, " |cff808080+|r ")
+end
+
 function NS.UI.CatalogDetail_ShowItem(item)
     if not detailPanel or not item then return end
-    -- Reset chain view when switching to a different item
+    -- Reset chain view and vendor-dropdown selection when switching to a
+    -- different item. A re-render of the SAME item (e.g. picking a vendor
+    -- from the dropdown menu, or a collection/quest/achievement refresh)
+    -- keeps whatever vendor was selected -- see the dropdown build below.
     if detailPanel._currentItem ~= item then
         detailPanel._activeChainView = nil
+        detailPanel._vendorDropdownKey = nil
     end
     detailPanel._currentItem = item
     NS.UI._currentDetailItem = item  -- for external refresh (e.g. faction debug)
@@ -3819,6 +4026,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     ah._tipTitle = nil
     ah._vendorName = nil
     ah._vendorZone = nil
+    ah._vendorMapID = nil
     ah._vendorX = nil
     ah._vendorY = nil
     ah._achievementName = nil
@@ -3888,6 +4096,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     -- _vendorZonePart instead, and pure Vendor items also use _vendorZonePart)
     local zh = detailPanel._zoneHit
     zh._zoneName = nil
+    zh._zoneMapID = nil
     local hasVendor = item.vendorName and item.vendorName ~= ""
     local showZoneLine = item.zone and item.zone ~= ""
         and item.sourceType == "Quest" and not hasVendor
@@ -3895,6 +4104,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._zoneLine:SetText("|cff888888Zone:|r " .. item.zone)
         detailPanel._zoneLine:Show()
         zh._zoneName = item.zone
+        zh._zoneMapID = item.mapID
         zh:Show()
     else
         detailPanel._zoneLine:SetText("")
@@ -3966,6 +4176,10 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local treasureZoneWrapped = false
     local vendorNoteText = nil
     detailPanel._vendorHit._isDropLocation = false
+    -- Vendor dropdown + the vendor navigation follows: set again below only
+    -- for multi-vendor items (ShowVendorDropdownLine).
+    detailPanel._navVendor = nil
+    detailPanel._vendorDropdown:Hide()
 
     -- Reset treasure elements (re-shown if Treasure item)
     detailPanel._treasureLine:Hide()
@@ -4037,31 +4251,82 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local vendorZoneWrapped = false
 
     if vendorName then
-        local factionIcon = ""
-        if item.factionVendors then
-            local pf = GetPlayerFaction()
-            factionIcon = (FACTION_ICONS[pf] or "") .. " "
+        -- Faction alt vendor (shown for items in both neighborhoods).
+        -- Resolved up front: its key excludes it (and any additionalVendors
+        -- entry that duplicates it) from the dropdown set built below --
+        -- it always gets its own separate line, further down.
+        local playerFaction = GetPlayerFaction()
+        local altFaction = (playerFaction == "Alliance") and "Horde" or "Alliance"
+        local altFv = item.factionVendors and item.factionVendors[altFaction]
+        local altKey = (altFv and altFv.name and altFv.name ~= "")
+            and VendorKey(altFv.npcID, altFv.name, altFv.mapID, altFv.zone) or nil
+
+        -- The dropdown's vendor set (MapVendorIndex.DetailVendors, tested):
+        -- the shared VendorsForItem rule for the OTHER sellers (faction
+        -- filter, merging -- e.g. First Arcanist Thalyssra's two NPC IDs are
+        -- one seller, as on the map), plus this item's primary exactly as
+        -- ResolveFactionVendor left it. No separate "faction" faces (the
+        -- player's one is the primary; the other faction's has its own line
+        -- below, excluded via altKey), so a vendor is never listed twice.
+        local nonFactionVendors = NS.MapVendorIndex.DetailVendors(item, {
+            faction = playerFaction, primaryName = vendorName, excludeKey = altKey,
+        })
+
+        -- Zone color + faction icon (FormatVendorZoneAndIcon): the primary
+        -- face's icon reflects the PLAYER's own faction whenever the item
+        -- has factionVendors at all (it's that faction's vendor, whichever
+        -- face it was merged from); every other face uses its own tag.
+        for _, v in ipairs(nonFactionVendors) do
+            local iconFaction = (v.kind == "primary")
+                and (item.factionVendors and playerFaction or nil) or v.faction
+            v.icon, v.zoneDisplay = FormatVendorZoneAndIcon(v.zone, iconFaction)
         end
 
-        local primaryZoneHex = item.zone and FACTION_ZONE_COLORS[item.zone]
-        local zoneDisplay = (item.zone and item.zone ~= "")
-            and (primaryZoneHex and ("|cff" .. primaryZoneHex .. item.zone .. "|r") or item.zone)
-            or nil
-        vendorZoneWrapped = ShowPurchaseFromLine(
-            detailPanel._primaryVendorEntry,
-            lastAcquireElem, -6,
-            factionIcon .. vendorName,
-            vendorName, item.npcID, item.npcX, item.npcY, item.zone,
-            zoneDisplay
-        )
+        local dropdownActive = #nonFactionVendors >= 2
+        if dropdownActive then
+            -- Preserve the chosen vendor across a re-render of the SAME
+            -- item (picking from the menu re-runs ShowItem; so does a
+            -- collection/quest/achievement refresh) by vendor key.
+            -- Showing a different item always recomputes the default (see
+            -- the `_currentItem ~= item` reset near the top of this function).
+            local selIdx
+            for i, v in ipairs(nonFactionVendors) do
+                if v.key == detailPanel._vendorDropdownKey then
+                    selIdx = i
+                    break
+                end
+            end
+            selIdx = selIdx or ChooseDefaultVendorIndex(nonFactionVendors)
+            detailPanel._vendorDropdownKey = nonFactionVendors[selIdx].key
+
+            vendorZoneWrapped = ShowVendorDropdownLine(
+                nonFactionVendors, selIdx, lastAcquireElem, -6
+            )
+        else
+            detailPanel._vendorDropdownKey = nil
+            -- nonFactionVendors[1] is the primary, or the only real seller
+            -- when VendorsForItem dropped a placeholder primary -- navigate
+            -- to that seller then, not to the placeholder.
+            local v = nonFactionVendors[1]
+            if v.kind ~= "primary" then detailPanel._navVendor = v end
+            vendorZoneWrapped = ShowPurchaseFromLine(
+                detailPanel._primaryVendorEntry,
+                lastAcquireElem, -6,
+                v.icon .. v.name,
+                v.name, v.npcID, v.x, v.y, v.zone,
+                v.zoneDisplay, nil, v.mapID
+            )
+        end
         detailPanel._vendorHit._active = true
         detailPanel._vendorHit._isRotatingVendor = item.isRotatingVendor
         showVendorLine = true
 
-        -- Additional vendors: faction alt vendor + additionalVendors (multi-zone)
+        -- Additional lines: the faction-alt vendor gets its own pooled line.
+        -- Every other seller is in the dropdown above (2+ vendors always
+        -- means a dropdown).
         HideAllAdditionalVendors()
-        -- When the primary vendor's zone wrapped to a second row, anchor
-        -- to _vendorZoneIn (left edge of that row) rather than
+        -- When the primary/dropdown vendor's zone wrapped to a second row,
+        -- anchor to _vendorZoneIn (left edge of that row) rather than
         -- _vendorZonePart (mid-row) so additional "Purchase from" lines
         -- sit flush-left. See ShowPurchaseFromLine for the same fix on
         -- pool entries.
@@ -4069,74 +4334,19 @@ function NS.UI.CatalogDetail_ShowItem(item)
             and detailPanel._vendorZoneIn or detailPanel._vendorPrefix
         local avIdx = 0
 
-        -- Track NPCs we've already rendered so the multi-zone
-        -- additionalVendors pass below can skip duplicates. Some items
-        -- (e.g. Tusked Candleholder, decorID 2454) list the same NPC in
-        -- both factionVendors.Horde and additionalVendors with slightly
-        -- different coord precision — without this, the NPC rendered
-        -- twice with mismatched indentation.
-        local renderedVendorNpcIDs = {}
-        if item.vendorName and item.npcID then
-            renderedVendorNpcIDs[item.npcID] = true
+        if altFv and altFv.name and altFv.name ~= "" then
+            avIdx = avIdx + 1
+            local e = EnsureAdditionalVendorEntry(avIdx)
+            local altIcon, altZoneDisplay = FormatVendorZoneAndIcon(altFv.zone, altFaction, "AAAAAA")
+            local _, bottomAnchor = ShowPurchaseFromLine(
+                e, altAnchor, -1,
+                altIcon .. altFv.name,
+                altFv.name, altFv.npcID, altFv.x, altFv.y, altFv.zone,
+                altZoneDisplay, nil, altFv.mapID
+            )
+            altAnchor = bottomAnchor
         end
 
-        -- Faction alt vendor (shown for items in both neighborhoods)
-        if item.factionVendors then
-            local playerFaction = GetPlayerFaction()
-            local altFaction = (playerFaction == "Alliance") and "Horde" or "Alliance"
-            local altFv = item.factionVendors[altFaction]
-            if altFv and altFv.name and altFv.name ~= "" then
-                avIdx = avIdx + 1
-                local e = EnsureAdditionalVendorEntry(avIdx)
-                local altZone = altFv.zone or ""
-                local altIcon = (FACTION_ICONS[altFaction] or "") .. " "
-
-                local zoneHex = FACTION_ZONE_COLORS[altZone] or "AAAAAA"
-                local altZoneDisplay = altZone ~= ""
-                    and ("|cff" .. zoneHex .. altZone .. "|r") or nil
-                local _, bottomAnchor = ShowPurchaseFromLine(
-                    e, altAnchor, -1,
-                    altIcon .. altFv.name,
-                    altFv.name, altFv.npcID, altFv.x, altFv.y, altFv.zone,
-                    altZoneDisplay
-                )
-                altAnchor = bottomAnchor
-                if altFv.npcID then
-                    renderedVendorNpcIDs[altFv.npcID] = true
-                end
-            end
-        end
-
-        -- Additional vendors from multi-zone vendor discovery
-        if item.additionalVendors then
-            for _, av in ipairs(item.additionalVendors) do
-                if av.name and av.name ~= ""
-                        and not (av.npcID and renderedVendorNpcIDs[av.npcID]) then
-                    avIdx = avIdx + 1
-                    local e = EnsureAdditionalVendorEntry(avIdx)
-                    local avZone = av.zone or ""
-                    local factionIcon = ""
-                    if av.faction then
-                        factionIcon = (FACTION_ICONS[av.faction] or "") .. " "
-                    end
-
-                    local avZoneHex = FACTION_ZONE_COLORS[avZone]
-                    local avZoneDisplay = avZone ~= ""
-                        and (avZoneHex and ("|cff" .. avZoneHex .. avZone .. "|r") or avZone)
-                        or nil
-                    local _, bottomAnchor = ShowPurchaseFromLine(
-                        e, altAnchor, -1,
-                        factionIcon .. av.name,
-                        av.name, av.npcID, av.x, av.y, av.zone,
-                        avZoneDisplay
-                    )
-                    altAnchor = bottomAnchor
-                    if av.npcID then
-                        renderedVendorNpcIDs[av.npcID] = true
-                    end
-                end
-            end
-        end
         detailPanel._additionalVendorCount = avIdx
 
         -- Note below vendor line (e.g. "available after completing the quest")
@@ -4363,6 +4573,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._vendorHit._vendorName = item.zone
         detailPanel._vendorHit._npcID = nil
         detailPanel._vendorHit._vendorZone = nil
+        detailPanel._vendorHit._vendorMapID = nil
         detailPanel._vendorHit._vendorX = nil
         detailPanel._vendorHit._vendorY = nil
         local entrance = NS.CatalogData and NS.CatalogData.DungeonEntrances
@@ -4395,6 +4606,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         detailPanel._vendorZoneIn:Hide()
         detailPanel._vendorZonePart:Hide()
         detailPanel._vendorZoneHit._zoneName = nil
+        detailPanel._vendorZoneHit._zoneMapID = nil
         detailPanel._vendorZoneHit:Hide()
         HideAllAdditionalVendors()
         detailPanel._vendorNote:Hide()
@@ -4490,7 +4702,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 local _, bottomAnchor = ShowPurchaseFromLine(
                     e, rAnchor, rYOff,
                     rv.name, rv.name, rv.npcID, rv.x, rv.y, rv.zone,
-                    zoneDisplay, prefixText
+                    zoneDisplay, prefixText, rv.mapID
                 )
                 rAnchor = bottomAnchor
                 rYOff = -1
@@ -4622,11 +4834,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
 
     -- When the decor reward quest is completed, strip incomplete quests from
     -- the chain display — they weren't true prerequisites.
-    if chain and item.questID and C_QuestLog.IsQuestFlaggedCompleted(item.questID) then
+    if chain and item.questID and Steps.IsStepComplete(item.questID, true) then
         local filtered = {}
         for _, entry in ipairs(chain) do
             if not entry.questID
-                or C_QuestLog.IsQuestFlaggedCompleted(entry.questID) then
+                or Steps.IsStepComplete(entry.questID, entry.decorOnly) then
                 filtered[#filtered + 1] = entry
             end
         end
@@ -4634,16 +4846,9 @@ function NS.UI.CatalogDetail_ShowItem(item)
     end
 
     if chain and #chain >= 1 then
-        -- Count completed quests
-        local completed = 0
-        local firstIncompleteIdx = nil
-        for idx, entry in ipairs(chain) do
-            if entry.questID and C_QuestLog.IsQuestFlaggedCompleted(entry.questID) then
-                completed = completed + 1
-            elseif not firstIncompleteIdx then
-                firstIncompleteIdx = idx
-            end
-        end
+        -- Count completed steps (a variant step counts once, done if any
+        -- of its versions is done)
+        local completed, firstIncompleteIdx = Steps.CountCompleted(chain)
 
         -- Header: "Quest:" for single, "Quest Chain:" for multi-step
         -- Vendor-unlock chains use "Unlock Quest:" / "Unlock Quest Chain:"
@@ -4827,7 +5032,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 local ci = displayEntry.chainIdx
                 local entry = chain[ci]
                 local isComplete = entry.questID
-                    and C_QuestLog.IsQuestFlaggedCompleted(entry.questID)
+                    and Steps.IsStepComplete(entry.questID, entry.decorOnly)
                 local prefix, color
 
                 if not entry.questID then
@@ -4862,6 +5067,16 @@ function NS.UI.CatalogDetail_ShowItem(item)
                     tipLines[#tipLines + 1] = "|cff888888Quest ID: " .. entry.questID .. "|r"
                 else
                     tipLines[#tipLines + 1] = "|cff888888Quest ID unknown|r"
+                end
+                if entry.variants and #entry.variants > 1 then
+                    -- Faction / race / class versions of the same step
+                    local others = {}
+                    for _, vid in ipairs(entry.variants) do
+                        if vid ~= entry.questID then others[#others + 1] = vid end
+                    end
+                    tipLines[#tipLines + 1] = "|cff888888Other versions: "
+                        .. table.concat(others, ", ")
+                        .. " (any one completes this step)|r"
                 end
                 if isComplete then
                     tipLines[#tipLines + 1] = "|cff1eff00Completed|r"
@@ -5017,16 +5232,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
         for idx = 1, numCosts do
             local cost = item.vendorCosts[idx]
             local seg = detailPanel._costSegs[idx]
-            local costStr
-            if cost.currencyID == 0 then
-                costStr = cost.amount .. " |TINTERFACE\\MONEYFRAME\\UI-GOLDICON.BLP:14:14|t"
-            else
-                local iconPath = cost.iconPath
-                    or (NS.CatalogData.CurrencyInfo and NS.CatalogData.CurrencyInfo[cost.currencyID])
-                    or "Interface\\Icons\\INV_Misc_QuestionMark"
-                costStr = cost.amount .. " |T" .. iconPath .. ":14:14|t"
-            end
-            seg.text:SetText(costStr)
+            seg.text:SetText(FormatCostEntry(cost))
             seg.hit._currencyID = cost.currencyID
             local w = seg.text:GetStringWidth() or 40
             segWidths[idx] = w
@@ -5098,6 +5304,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
     end
     GameTooltip:Hide()
 
+    -- Navigation follows the vendor picked in the vendor dropdown: from here
+    -- on, `item`'s vendor fields (name, NPC, coords, zone, map) are the
+    -- selected vendor's. Identity-free code only below this point.
+    item = NavViewOf(item)
+
     -- Reset "Open Map" fallback state and dungeon entrance data
     detailPanel._waypointBtn._openMapID = nil
     detailPanel._waypointBtn._openMapDrop = nil
@@ -5163,7 +5374,7 @@ function NS.UI.CatalogDetail_ShowItem(item)
     -- If the final quest (the one that rewards the decor) is already completed,
     -- treat the chain as complete even if earlier quests are incomplete.
     -- Those earlier quests were not true prerequisites.
-    if chainAffectsNav and C_QuestLog.IsQuestFlaggedCompleted(item.questID) then
+    if chainAffectsNav and Steps.IsStepComplete(item.questID, true) then
         chainComplete = true
         firstIncomplete = nil
     end
@@ -5739,7 +5950,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
                 destZone = giverEntry.giverZone
             end
         end
-        local destMapID = destZone and GetZoneMapID(destZone)
+        -- An entrance carries its own map (some, e.g. "The Underbelly", have
+        -- no entry in the zone-name table)
+        local entranceData = detailPanel._waypointBtn._entranceData
+        local destMapID = (not portalRedirect and entranceData and entranceData.mapID)
+            or (destZone and GetZoneMapID(destZone))
         if destMapID then
             local isCross, continentName = GetCrossContinentInfo(destMapID)
             if isCross then
@@ -5826,6 +6041,11 @@ function NS.UI.CatalogDetail_ShowItem(item)
     local showZidormi = zInfo ~= nil
     local navStack = {}
 
+    -- Vendor dropdown first: pick a vendor, then the status/Navigate below
+    -- describe that vendor.
+    if detailPanel._vendorDropdown:IsShown() then
+        navStack[#navStack + 1] = { elem = detailPanel._vendorDropdown, gap = -4, isBtn = true }
+    end
     -- Optional text elements first
     if detailPanel._zidormiWarning:IsShown() then
         navStack[#navStack + 1] = { elem = detailPanel._zidormiWarning, gap = -4, isBtn = false }
